@@ -13,6 +13,23 @@ jobs:
       matrix:
         node: [20, 22]
         app: [velora-api, velora-web]
+    services:
+      mariadb:
+        image: mariadb:10.6
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root
+          MARIADB_DATABASE: velora_test
+          MARIADB_USER: velora_user
+          MARIADB_PASSWORD: ci-only
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: velora_user
+      DB_PASS: ci-only
     defaults:
       run:
         working-directory: ${{ matrix.app }}
