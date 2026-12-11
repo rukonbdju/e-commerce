@@ -2,13 +2,13 @@
 
 Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale notes.
 
-**Next:** T-03
+**Next:** T-04
 
 | Task | What | Needs | Status | Agent |
 |---|---|---|---|---|
 | T-01 | Scaffold both apps, strict TS, lint, tests | - | DONE | Claude |
 | T-02 | Sequelize, migrations, test database | 01 | DONE | Claude |
-| T-03 | JWT auth and password-reset email | 02 | TODO | |
+| T-03 | JWT auth and password-reset email | 02 | DONE | Claude |
 | T-04 | Plesk smoke deploy | 01 02 | TODO | |
 | T-05 | Catalog schema and admin API | 02 03 | TODO | |
 | T-06 | ImageKit media module | 05 | TODO | |
@@ -28,9 +28,11 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 | T-20 | Production launch | 04 19 | TODO | |
 
 ## Notes
-- Local MariaDB 12.3 is not on PATH; production is 10.6+. Before `npm run test:e2e`, create `velora_dev`, `velora_test` and `velora_user`, then `velora-api/.env` (not done yet; T-02 was verified on a throwaway instance).
+- Local MariaDB 12.3 is not on PATH; production is 10.6+. `npm run test:e2e` works locally. Running the app needs `JWT_ACCESS_SECRET` (64+ characters) in `velora-api/.env`; email needs `SMTP_*`.
 - T-04 and T-20 need the user's Plesk access and credentials.
-- T-03: add `db:seed:init` with the Admin account (doc 05 §6). T-05 and T-12 extend it with sizes, age groups, settings and zones once those tables exist.
+- Seed: `db:seed:init` creates the Admin from `ADMIN_*` env vars. T-05 and T-12 extend that seeder (doc 05 §6) with sizes, age groups, settings and zones; it currently returns early once an admin exists.
+- T-07/T-09 web auth: run one `/auth/refresh` at a time across tabs (e.g. `navigator.locks`); a reused refresh token ends all of that user's sessions. Logout needs the cookie, not the bearer token.
+- Helmet (doc 09 §4.3) is not set up yet; add it before launch (T-19). Rate limits are per Node process.
 - T-04: Node 20 is end-of-life; both apps also allow 22, so check whether Plesk offers it. Builds need devDependencies (`nest`, Tailwind), which a production-mode NPM install may skip.
 - Versions held back on purpose: Nest 11 (12 is ESM-only), TypeScript 5.9, Vitest 4, jsdom 26 (newer need Node 22 or break tooling).
 - CI now runs the e2e tests on MariaDB 10.6; check its first run after the next push to `origin`.
