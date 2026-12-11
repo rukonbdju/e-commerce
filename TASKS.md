@@ -1,6 +1,6 @@
 # How to do a task
 
-1. **Claim:** in `PROGRESS.md`, check dependencies are DONE, then set the row to WIP with your agent name. Skip rows another agent has claimed.
+1. **Claim:** in `PROGRESS.md`, check dependencies are DONE. Create the task branch (see Git in `AGENTS.md`), then set the row to WIP with your agent name. Skip rows another agent has claimed.
 2. **Fetch specs:** run `node scripts/spec.mjs get <doc> <keys>` for the task's row below. Fetch more only if something is missing.
 3. **Plan:** list the files to touch in five lines or fewer. If the task won't fit one session, finish a working slice and note the rest in `PROGRESS.md`.
 4. **Test first:** write a failing test, implement, rerun just that test.

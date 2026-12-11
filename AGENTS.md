@@ -19,6 +19,11 @@ node scripts/q.mjs npm --prefix velora-api test   # quiet: full log in .logs/
 cd velora-api && node ../scripts/q.mjs npm install   # install from inside the app (--prefix breaks on Windows)
 ```
 
+## Git
+- Never work on `main`. One branch per task, from an up-to-date `main`: `feat/t-02-database` (or `fix/`, `docs/`, `chore/`).
+- Commit, merge or push only when asked. Merge only after all checks pass and the user approves; use a pull request once there is a remote.
+- Small logical commits with Conventional Commit messages (`feat(api): ...`), ending with `Refs: T-02`.
+
 ## Save tokens
 - Run tests, builds, lint and installs through `q.mjs`. On failure, grep the log; don't print it.
 - Search first, then read only the lines needed. Don't reread files you just edited.
@@ -36,4 +41,4 @@ cd velora-api && node ../scripts/q.mjs npm install   # install from inside the a
 - **Secrets:** never in `NEXT_PUBLIC_*`, code, logs or git.
 - **TDD:** failing test first. Transaction tests use real MariaDB (`velora_test`); mock ImageKit and SMTP.
 - **Out of scope (P2):** courier APIs, SMS, staff roles, multi-warehouse, partial returns, Bangla UI, native apps.
-- If specs conflict or are unclear, ask; don't guess. Commit or push only when asked.
+- If specs conflict or are unclear, ask; don't guess.
