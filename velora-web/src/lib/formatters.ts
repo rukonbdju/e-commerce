@@ -1,0 +1,22 @@
+// Locale and time zone are explicit so server and browser output match during hydration.
+const LOCALE = 'en-BD';
+
+/** Formats an amount in BDT, showing decimals only when there are any. */
+export function formatBDT(amount: number | string): string {
+  const value = Number(amount);
+  const digits = Number.isInteger(value) ? 0 : 2;
+  return new Intl.NumberFormat(LOCALE, {
+    style: 'currency',
+    currency: 'BDT',
+    currencyDisplay: 'narrowSymbol',
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(value);
+}
+
+const dateFormat = new Intl.DateTimeFormat(LOCALE, { timeZone: 'Asia/Dhaka', dateStyle: 'medium' });
+
+/** Formats a UTC timestamp as a date in Dhaka. */
+export function formatDate(value: string | Date): string {
+  return dateFormat.format(new Date(value));
+}
