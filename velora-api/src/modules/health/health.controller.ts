@@ -1,7 +1,11 @@
 import { Controller, Get, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/sequelize';
+import { SkipThrottle } from '@nestjs/throttler';
 import { Sequelize } from 'sequelize-typescript';
+import { RawResponse } from '../../common/decorators/raw-response.decorator';
 
+@SkipThrottle()
+@RawResponse()
 @Controller('health')
 export class HealthController {
   private readonly logger = new Logger(HealthController.name);

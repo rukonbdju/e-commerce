@@ -19,6 +19,6 @@ export function sequelizeCli(...args: string[]): string {
   return execFileSync(
     process.execPath,
     [require.resolve('sequelize-cli/lib/sequelize'), ...args, '--env', 'test'],
-    { cwd: path.resolve(__dirname, '..'), encoding: 'utf8' },
+    { cwd: path.resolve(__dirname, '..'), encoding: 'utf8', env: process.env },
   );
 }

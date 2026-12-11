@@ -1,16 +1,30 @@
-import type { INestApplication } from '@nestjs/common';
+import type { INestApplication, Type } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { getConnectionToken } from '@nestjs/sequelize';
 import { Test } from '@nestjs/testing';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import type { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
+import { MAIL_TRANSPORT, type MailTransport } from '../src/modules/mail/mail.service';
 import { assertTestDatabase } from './test-database';
 
-export async function createTestApp(): Promise<INestApplication<App>> {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-  const app = moduleRef.createNestApplication<INestApplication<App>>();
+interface TestAppOptions {
+  /** Extra test-only routes. */
+  controllers?: Type[];
+  sendMail?: MailTransport['sendMail'];
+}
+
+/** The real app, except that no email leaves it. */
+export async function createTestApp({
+  controllers = [],
+  sendMail = () => Promise.resolve(),
+}: TestAppOptions = {}): Promise<NestExpressApplication> {
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule], controllers })
+    .overrideProvider(MAIL_TRANSPORT)
+    .useValue({ sendMail } satisfies MailTransport)
+    .compile();
+  const app = moduleRef.createNestApplication<NestExpressApplication>();
   configureApp(app);
   await app.init();
   return app;
