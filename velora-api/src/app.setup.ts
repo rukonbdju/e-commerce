@@ -1,4 +1,4 @@
-import { ValidationPipe } from '@nestjs/common';
+import { ValidationPipe, type ValidationError } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -7,6 +7,15 @@ import { apiError } from './common/api-error';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { frontendOrigin } from './common/guards/origin.guard';
 import { TransformResponseInterceptor } from './common/interceptors/transform-response.interceptor';
+
+/** One entry per invalid field, with nested ones named like `attributes.0.value`. */
+function fieldErrors(errors: ValidationError[], prefix = ''): object[] {
+  return errors.flatMap(({ property, constraints, children = [] }) => {
+    const field = prefix + property;
+    const own = constraints ? [{ field, messages: Object.values(constraints) }] : [];
+    return [...own, ...fieldErrors(children, `${field}.`)];
+  });
+}
 
 /** Shared by main.ts and e2e tests so both run the same app. */
 export function configureApp(app: NestExpressApplication): void {
@@ -24,10 +33,7 @@ export function configureApp(app: NestExpressApplication): void {
           400,
           'VALIDATION_ERROR',
           'Please check the highlighted fields.',
-          errors.map(({ property, constraints }) => ({
-            field: property,
-            messages: Object.values(constraints ?? {}),
-          })),
+          fieldErrors(errors),
         ),
     }),
   );
