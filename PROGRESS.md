@@ -2,7 +2,7 @@
 
 Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale notes.
 
-**Next:** T-04
+**Next:** T-06 (T-04 needs the user's Plesk access)
 
 | Task | What | Needs | Status | Agent |
 |---|---|---|---|---|
@@ -10,7 +10,7 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 | T-02 | Sequelize, migrations, test database | 01 | DONE | Claude |
 | T-03 | JWT auth and password-reset email | 02 | DONE | Claude |
 | T-04 | Plesk smoke deploy | 01 02 | TODO | |
-| T-05 | Catalog schema and admin API | 02 03 | TODO | |
+| T-05 | Catalog schema and admin API | 02 03 | DONE | Claude |
 | T-06 | ImageKit media module | 05 | TODO | |
 | T-07 | Admin UI: catalog, inventory, uploads | 03 05 06 | TODO | |
 | T-08 | Design tokens and UI library | 01 | TODO | |
@@ -30,7 +30,11 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 ## Notes
 - Local MariaDB 12.3 is not on PATH; production is 10.6+. `npm run test:e2e` works locally. Running the app needs `JWT_ACCESS_SECRET` (64+ characters) in `velora-api/.env`; email needs `SMTP_*`.
 - T-04 and T-20 need the user's Plesk access and credentials.
-- Seed: `db:seed:init` creates the Admin from `ADMIN_*` env vars. T-05 and T-12 extend that seeder (doc 05 §6) with sizes, age groups, settings and zones; it currently returns early once an admin exists.
+- Seed: `db:seed:init` creates the Admin from `ADMIN_*` env vars, plus settings, age groups and sizes, each only if missing. T-12 adds delivery zones to it (doc 05 §6).
+- T-05 also built inventory, settings, `audit_logs` and the public catalog API (`/categories`, `/products`, `/products/filters`, `/products/:slug`). Left for later: `/seo/sitemap-data` and revalidation calls on admin changes, TC-PRD-02 (T-10); `/products/:slug/related` (T-17).
+- Stock: change it only via `InventoryService.applyChange` on a locked variant. T-13 must add the foreign key `inventory_movements.order_id` -> `orders`. Audit admin actions with `recordAudit`.
+- T-07: products start as DRAFT and need an active variant to publish. Variant PATCH rejects `stockQuantity`; use `/admin/inventory/adjust` with reasons `MANUAL_RESTOCK|MANUAL_DAMAGED|MANUAL_CORRECTION`.
+- T-09: the API allows 100 requests a minute per IP, and server-rendered pages all come from one IP; exempt the web server or rely on ISR. The "Sale" nav link has no API filter yet.
 - T-07/T-09 web auth: run one `/auth/refresh` at a time across tabs (e.g. `navigator.locks`); a reused refresh token ends all of that user's sessions. Logout needs the cookie, not the bearer token.
 - Helmet (doc 09 §4.3) is not set up yet; add it before launch (T-19). Rate limits are per Node process.
 - T-04: Node 20 is end-of-life; both apps also allow 22, so check whether Plesk offers it. Builds need devDependencies (`nest`, Tailwind), which a production-mode NPM install may skip.
