@@ -18,6 +18,7 @@ import { models } from './models';
         define: { underscored: true, charset: 'utf8mb4', collate: 'utf8mb4_unicode_ci' },
         pool: { max: 10, min: 2, acquire: 30000, idle: 10000 },
         logging: false,
+        dialectOptions: { decimalNumbers: true }, // DECIMAL(10,2) fits a JS number exactly
         synchronize: false, // schema changes go through migrations only
         models,
       }),

@@ -1,0 +1,91 @@
+import { applyDecorators } from '@nestjs/common';
+import { Transform, Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsInt,
+  IsISO8601,
+  IsNotEmpty,
+  IsNumber,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  ValidateBy,
+  ValidateIf,
+} from 'class-validator';
+import { isValidBdPhone, normalizeBdPhone } from '../utils/bd-phone.util';
+
+/** Transforms strings and leaves anything else for validation to reject. */
+export const TransformString = (fn: (value: string) => unknown) =>
+  Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? fn(value) : value));
+
+/** May be left out but not set to null. For nullable fields use IsOptional. */
+export const MayOmit = () => ValidateIf((_dto, value) => value !== undefined);
+
+/** Trimmed, non-empty text. */
+export const IsText = (maxLength: number) =>
+  applyDecorators(
+    TransformString((value) => value.trim()),
+    IsString(),
+    IsNotEmpty(),
+    MaxLength(maxLength),
+  );
+
+export const IsSlug = (maxLength: number) =>
+  applyDecorators(
+    MaxLength(maxLength),
+    Matches(/^[a-z0-9]+(-[a-z0-9]+)*$/, {
+      message: '$property may only contain a-z, 0-9 and single hyphens',
+    }),
+  );
+
+export const IsId = () => applyDecorators(IsInt(), Min(1));
+
+/** A BDT amount that fits DECIMAL(10,2). */
+export const IsMoney = () =>
+  applyDecorators(IsNumber({ maxDecimalPlaces: 2 }), Min(0), Max(99_999_999.99));
+
+export const IsBdPhone = () =>
+  applyDecorators(
+    TransformString((value) => (isValidBdPhone(value) ? normalizeBdPhone(value) : value)),
+    ValidateBy({
+      name: 'isBdPhone',
+      validator: {
+        validate: (value) => typeof value === 'string' && isValidBdPhone(value),
+        defaultMessage: () => 'phone must be a Bangladesh mobile number',
+      },
+    }),
+  );
+
+// Query strings hold only text, so these convert before validating.
+
+export const QueryId = () =>
+  applyDecorators(
+    Type(() => Number),
+    IsId(),
+  );
+
+export const QueryMoney = () =>
+  applyDecorators(
+    Type(() => Number),
+    IsMoney(),
+  );
+
+export const QueryBoolean = () =>
+  applyDecorators(
+    TransformString((value) => ({ true: true, false: false })[value] ?? value),
+    IsBoolean(),
+  );
+
+/** `a,b` becomes `['a', 'b']`. */
+export const QueryList = () =>
+  applyDecorators(
+    TransformString((value) => value.split(',').map((item) => item.trim())),
+    IsString({ each: true }),
+    MaxLength(120, { each: true }),
+  );
+
+/** A calendar day such as 2026-01-31. */
+export const QueryDay = () =>
+  applyDecorators(Matches(/^\d{4}-\d{2}-\d{2}$/), IsISO8601({ strict: true }));

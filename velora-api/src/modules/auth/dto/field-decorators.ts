@@ -1,10 +1,6 @@
 import { applyDecorators } from '@nestjs/common';
-import { Transform } from 'class-transformer';
 import { IsEmail, IsString, Matches, MaxLength, MinLength, ValidateBy } from 'class-validator';
-
-/** Transforms strings and leaves anything else for validation to reject. */
-export const TransformString = (fn: (value: string) => string) =>
-  Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? fn(value) : value));
+import { TransformString } from '../../../common/dto/field-decorators';
 
 export const IsAccountEmail = () =>
   applyDecorators(

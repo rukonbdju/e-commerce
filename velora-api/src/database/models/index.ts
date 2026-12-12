@@ -1,10 +1,58 @@
 import { Address } from './address.model';
+import { AgeGroup } from './age-group.model';
+import { AuditLog } from './audit-log.model';
 import { BlacklistedPhone } from './blacklisted-phone.model';
+import { Brand } from './brand.model';
+import { Category } from './category.model';
+import { Color } from './color.model';
+import { InventoryMovement } from './inventory-movement.model';
 import { PasswordResetToken } from './password-reset-token.model';
+import { ProductAttribute } from './product-attribute.model';
+import { ProductImage } from './product-image.model';
+import { ProductVariant } from './product-variant.model';
+import { Product } from './product.model';
 import { RefreshToken } from './refresh-token.model';
+import { Size } from './size.model';
+import { StoreSetting } from './store-setting.model';
 import { User } from './user.model';
 
 /** Every model, registered by DatabaseModule. */
-export const models = [Address, BlacklistedPhone, PasswordResetToken, RefreshToken, User];
+export const models = [
+  Address,
+  AgeGroup,
+  AuditLog,
+  BlacklistedPhone,
+  Brand,
+  Category,
+  Color,
+  InventoryMovement,
+  PasswordResetToken,
+  Product,
+  ProductAttribute,
+  ProductImage,
+  ProductVariant,
+  RefreshToken,
+  Size,
+  StoreSetting,
+  User,
+];
 
-export { Address, BlacklistedPhone, PasswordResetToken, RefreshToken, User };
+export {
+  Address,
+  AgeGroup,
+  AuditLog,
+  BlacklistedPhone,
+  Brand,
+  Category,
+  Color,
+  InventoryMovement,
+  PasswordResetToken,
+  Product,
+  ProductAttribute,
+  ProductImage,
+  ProductVariant,
+  RefreshToken,
+  Size,
+  StoreSetting,
+  User,
+};

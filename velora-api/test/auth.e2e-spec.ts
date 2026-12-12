@@ -8,7 +8,14 @@ import { CurrentUser, type AuthUser } from '../src/common/decorators/current-use
 import { Roles } from '../src/common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../src/common/guards/jwt-auth.guard';
 import { RolesGuard } from '../src/common/guards/roles.guard';
-import { PasswordResetToken, RefreshToken, User } from '../src/database/models';
+import {
+  AgeGroup,
+  PasswordResetToken,
+  RefreshToken,
+  Size,
+  StoreSetting,
+  User,
+} from '../src/database/models';
 import { sequelizeCli } from './test-database';
 import { createTestApp, getSequelize, truncateTables } from './test-utils';
 
@@ -340,8 +347,14 @@ describe('Auth', () => {
       expect(seed).toThrow();
       process.env.ADMIN_PASSWORD = 'a-long-passphrase-1';
       seed();
-      seed(); // safe to rerun
+      await AgeGroup.destroy({ where: { slug: 'teens' } });
+      seed(); // safe to rerun, and keeps the admin's edits
       expect(await User.count()).toBe(1);
+      expect(await AgeGroup.count()).toBe(3);
+      expect(await Size.count()).toBe(16);
+      expect(await StoreSetting.findAll()).toMatchObject([
+        { id: 1, storeName: 'VELORA', maxCodAmount: 25000, freeDeliveryThreshold: 3000 },
+      ]);
 
       const customer = (await post('register', rahim).expect(201)).body as AuthBody;
       const admin = (await login('a-long-passphrase-1', 'owner@example.com').expect(200))
