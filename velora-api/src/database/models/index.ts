@@ -7,6 +7,9 @@ import { CartItem } from './cart-item.model';
 import { Cart } from './cart.model';
 import { Category } from './category.model';
 import { Color } from './color.model';
+import { Coupon } from './coupon.model';
+import { DeliveryZoneDistrict } from './delivery-zone-district.model';
+import { DeliveryZone } from './delivery-zone.model';
 import { InventoryMovement } from './inventory-movement.model';
 import { PasswordResetToken } from './password-reset-token.model';
 import { ProductAttribute } from './product-attribute.model';
@@ -29,6 +32,9 @@ export const models = [
   CartItem,
   Category,
   Color,
+  Coupon,
+  DeliveryZone,
+  DeliveryZoneDistrict,
   InventoryMovement,
   PasswordResetToken,
   Product,
@@ -51,6 +57,9 @@ export {
   CartItem,
   Category,
   Color,
+  Coupon,
+  DeliveryZone,
+  DeliveryZoneDistrict,
   InventoryMovement,
   PasswordResetToken,
   Product,

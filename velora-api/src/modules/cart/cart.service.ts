@@ -4,6 +4,7 @@ import { InjectConnection } from '@nestjs/sequelize';
 import { Op, type Transaction, type WhereOptions } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { apiError } from '../../common/api-error';
+import { toMoney } from '../../common/utils/money.util';
 import { Cart, CartItem, Color, Product, ProductVariant, Size } from '../../database/models';
 import { WITH_IMAGES } from '../catalog/product-includes';
 import { SettingsService } from '../settings/settings.service';
@@ -19,9 +20,6 @@ export type CartView = Awaited<ReturnType<CartService['view']>>;
 const WITH_PRODUCT = { model: Product, paranoid: false };
 
 const guestExpiry = () => new Date(Date.now() + GUEST_CART_TTL_MS);
-
-/** Adding decimals can leave errors such as 0.30000000000000004. */
-const toMoney = (amount: number) => Math.round(amount * 100) / 100;
 
 const isPublished = ({ isActive, product }: ProductVariant) =>
   isActive && product?.status === 'ACTIVE' && !product.isSoftDeleted();

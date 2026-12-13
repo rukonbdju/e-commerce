@@ -2,6 +2,7 @@ import { applyDecorators } from '@nestjs/common';
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
+  IsDate,
   IsInt,
   IsISO8601,
   IsNotEmpty,
@@ -51,6 +52,15 @@ export const IsMoney = () =>
     ),
     Min(0),
     Max(99_999_999.99),
+  );
+
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+
+/** An ISO 8601 time with its offset, such as 2026-01-31T18:00:00Z. Becomes a Date. */
+export const IsInstant = () =>
+  applyDecorators(
+    TransformString((value) => (INSTANT.test(value) ? new Date(value) : value)),
+    IsDate({ message: '$property must be a date and time' }),
   );
 
 export const IsBdPhone = () =>

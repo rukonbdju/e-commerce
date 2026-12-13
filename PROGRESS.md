@@ -2,7 +2,7 @@
 
 Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale notes.
 
-**Next:** T-12 (T-04 needs the user's Plesk access)
+**Next:** T-13 (T-04 needs the user's Plesk access)
 
 | Task | What | Needs | Status | Agent |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 | T-09 | Storefront pages | 05 08 | DONE | Claude |
 | T-10 | ISR, SEO, sitemap, revalidate | 09 | DONE | Claude |
 | T-11 | Cart API and UI | 05 09 | DONE | Claude |
-| T-12 | Delivery zones, coupons, BD phone | 02 | TODO | |
+| T-12 | Delivery zones, coupons, BD phone | 02 | DONE | Claude |
 | T-13 | Atomic COD checkout API | 11 12 | TODO | |
 | T-14 | Checkout UI and confirmation | 13 | TODO | |
 | T-15 | Admin orders, status, cash, invoice | 07 13 | TODO | |
@@ -30,7 +30,7 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 ## Notes
 - Local MariaDB 12.3 is not on PATH; production is 10.6+. `npm run test:e2e` works locally. Running the app needs `JWT_ACCESS_SECRET` (64+ characters) in `velora-api/.env`; email needs `SMTP_*`; image uploads need `IMAGEKIT_PRIVATE_KEY` (the line must exist, but may be empty).
 - T-04 and T-20 need the user's Plesk access and credentials.
-- Seed: `db:seed:init` creates the Admin from `ADMIN_*` env vars, plus settings, age groups and sizes, each only if missing. T-12 adds delivery zones to it (doc 05 §6).
+- Seed: `db:seed:init` creates the Admin from `ADMIN_*` env vars, plus settings, age groups, sizes and delivery zones, each only if missing.
 - T-05 also built inventory, settings, `audit_logs` and the public catalog API (`/categories`, `/products`, `/products/filters`, `/products/:slug`). Left for later: `/products/:slug/related` (T-17).
 - Stock: change it only via `InventoryService.applyChange` on a locked variant. T-13 must add the foreign key `inventory_movements.order_id` -> `orders`. Audit admin actions with `recordAudit`.
 - Web auth: call the API only through `velora-web/src/lib/api-client.ts`; it runs one `/auth/refresh` at a time across tabs. A page load costs one refresh, and the API allows 20 per 15 minutes per IP.
@@ -41,12 +41,14 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 - SEO (T-10): a page that sets `openGraph` must use `openGraph()` from `lib/seo.ts`. T-16: add `/track-order` to `app/sitemap.ts`.
 - Don't add `loading.tsx` to category or product routes: streaming turns their 404s into 200s.
 - Cart (T-11): on the web, use it only through `lib/cart.ts`. `CartSync` merges the guest cart as soon as a customer session appears, so T-16's login needs no cart code, but T-16 must restore the customer's session on the storefront after a reload. The price-change alert compares with prices kept in `localStorage`. The API deletes expired guest carts (30 days) when it creates new ones.
-- T-13: lock the cart row first, then the variants in ID order. COD caps are checked at checkout, not in the cart. Send `Idempotency-Key` through the `headers` argument of `api.post`. `/checkout` is a 404 until T-14.
+- T-13: lock the cart row first, then the variants in ID order, then the coupon. COD caps are checked at checkout, not in the cart. Send `Idempotency-Key` through the `headers` argument of `api.post`. `/checkout` is a 404 until T-14.
+- Delivery and coupons (T-12): T-13 uses `DeliveryService.resolveZone`, `CouponsService.apply` (pass the transaction, then increment `usedCount`) and `orderTotals`, and builds `POST /orders/preview`. A coupon's use is not given back when an order is cancelled; the specs don't say, so ask in T-15.
+- T-14: `GET /delivery-zones` returns the zones and all divisions with their districts. Zones match areas by exact name (Savar, Dhamrai...), so offer the mapped areas as choices; a misspelled one pays its district's charge.
 - T-17: wishlist hearts go in `ProductCard`'s `action`.
 - Before launch (T-20): the user must review the trust page texts (returns: complete order, within 7 days) and supply a hero photo. `POST /contact` mails `ADMIN_ALERT_EMAIL`; sending through real SMTP is untested.
 - The web build downloads its fonts from Google, so the build machine needs internet access (T-04).
 - Load ImageKit images with `lib/imagekit.ts`. `products.sizeGuide` is `{ columns, rows, note? }`, one cell per column in every row.
-- Admin pages: add each new page to `PAGES` in `components/admin/admin-shell.tsx`. `/admin` redirects to products until the KPI overview exists. The Settings page has an API but no task; build it with T-12 or T-15.
+- Admin pages: add each new page to `PAGES` in `components/admin/admin-shell.tsx`. `/admin` redirects to products until the KPI overview exists. T-15 also builds the Settings page, whose API exists.
 - The admin UI uploads one image per request, so Nginx's 10 MB limit is enough. Uploading to the real ImageKit is untested.
 - Helmet (doc 09 §4.3) is not set up yet; add it before launch (T-19). Rate limits are per Node process.
 - T-04: Node 20 is end-of-life; both apps also allow 22, so check whether Plesk offers it. Builds need devDependencies (`nest`, Tailwind), which a production-mode NPM install may skip.

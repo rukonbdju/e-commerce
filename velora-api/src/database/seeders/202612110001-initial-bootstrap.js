@@ -28,6 +28,37 @@ const STORE_SETTINGS = [
   { id: 1, support_email: 'support@velorashop.com', support_phone: '01700000000' },
 ];
 
+const districtsOf = (...names) => names.map((district) => ({ district, area: null }));
+const DHAKA_AREAS_OUTSIDE_CITY = ['Savar', 'Keraniganj', 'Dhamrai', 'Dohar', 'Nawabganj'];
+
+// All of these districts are in the Dhaka division.
+const DELIVERY_ZONES = [
+  {
+    zone: { name: 'Inside Dhaka City', charge_bdt: 80, estimated_days: '1-2 Business Days' },
+    districts: districtsOf('Dhaka'),
+  },
+  {
+    zone: {
+      name: 'Dhaka Suburbs (Savar, Gazipur, Narayanganj, Keraniganj)',
+      charge_bdt: 100,
+      estimated_days: '2-3 Business Days',
+    },
+    districts: [
+      ...districtsOf('Gazipur', 'Narayanganj'),
+      ...DHAKA_AREAS_OUTSIDE_CITY.map((area) => ({ district: 'Dhaka', area })),
+    ],
+  },
+  {
+    zone: {
+      name: 'Outside Dhaka (All Other Districts)',
+      charge_bdt: 140,
+      estimated_days: '3-5 Business Days',
+      is_default_outside: true,
+    },
+    districts: [],
+  },
+];
+
 function adminFromEnv() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD ?? '';
@@ -55,10 +86,33 @@ async function seedAdmin(queryInterface) {
   ]);
 }
 
+async function isEmpty(queryInterface, table) {
+  const [existing] = await queryInterface.sequelize.query(`SELECT 1 FROM \`${table}\` LIMIT 1`);
+  return existing.length === 0;
+}
+
 /** Only fills an empty table, so rows the admin edited or removed stay that way. */
 async function seedIfEmpty(queryInterface, table, rows) {
-  const [existing] = await queryInterface.sequelize.query(`SELECT 1 FROM \`${table}\` LIMIT 1`);
-  if (existing.length === 0) await queryInterface.bulkInsert(table, rows);
+  if (await isEmpty(queryInterface, table)) await queryInterface.bulkInsert(table, rows);
+}
+
+async function seedDeliveryZones(queryInterface) {
+  if (!(await isEmpty(queryInterface, 'delivery_zones'))) return;
+  await queryInterface.sequelize.transaction(async (transaction) => {
+    for (const { zone, districts } of DELIVERY_ZONES) {
+      await queryInterface.bulkInsert('delivery_zones', [zone], { transaction });
+      const [[{ id }]] = await queryInterface.sequelize.query(
+        'SELECT id FROM delivery_zones WHERE name = ?',
+        { replacements: [zone.name], transaction },
+      );
+      if (districts.length === 0) continue;
+      await queryInterface.bulkInsert(
+        'delivery_zone_districts',
+        districts.map((row) => ({ ...row, division: 'Dhaka', delivery_zone_id: id })),
+        { transaction },
+      );
+    }
+  });
 }
 
 module.exports = {
@@ -68,9 +122,10 @@ module.exports = {
     await seedIfEmpty(queryInterface, 'store_settings', STORE_SETTINGS);
     await seedIfEmpty(queryInterface, 'age_groups', AGE_GROUPS);
     await seedIfEmpty(queryInterface, 'sizes', SIZES);
+    await seedDeliveryZones(queryInterface);
   },
 
-  // Keeps the store's settings, age groups and sizes: products depend on them.
+  // Keeps everything else: products and orders depend on it.
   async down(queryInterface) {
     const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
     if (!email) throw new Error('Set ADMIN_EMAIL to the admin to remove');
