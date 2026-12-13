@@ -51,7 +51,7 @@ The system supports **Cash on Delivery (COD) ONLY**.
 ### 4. Anti-Fraud & Duplicate Order Prevention
 * **Idempotency Key:** Checkout requires `Idempotency-Key: <UUIDv4>`. Retries with the same key return the existing order (`200 OK`).
 * **Rate Limiting:** Maximum 5 order submissions per IP per 15 minutes (`429 Too Many Requests`).
-* **Phone Cooldown Guard:** Rejects identical cart total + same normalized phone within 2 minutes to prevent accidental double-submission across tabs.
+* **Phone Cooldown Guard:** Rejects identical cart total + same normalized phone within 2 minutes to prevent accidental double-submission across tabs (`409 DUPLICATE_ORDER`; cancelled orders do not count).
 * **Phone Blacklist:** Normalized phone numbers in `blacklisted_phones` receive `403 Forbidden`.
 
 ---
@@ -260,7 +260,7 @@ The system supports **Cash on Delivery (COD) ONLY**.
   }
 }
 ```
-**Errors:** `400` (`COD_CAP_EXCEEDED`, `INVALID_COUPON`, `INVALID_PAYMENT_METHOD`, `EMPTY_CART`), `403` (`PHONE_BLACKLISTED`), `409` (`INSUFFICIENT_STOCK`), `429` (`RATE_LIMITED`).
+**Errors:** `400` (`COD_CAP_EXCEEDED`, `INVALID_COUPON`, `INVALID_PAYMENT_METHOD`, `INVALID_BD_PHONE`, `INVALID_DISTRICT`, `INVALID_IDEMPOTENCY_KEY`, `EMPTY_CART`), `403` (`PHONE_BLACKLISTED`), `409` (`INSUFFICIENT_STOCK`, `DUPLICATE_ORDER`), `429` (`RATE_LIMITED`).
 
 ### 6. Customer Profile, Addresses, Wishlist & Verified Reviews
 
