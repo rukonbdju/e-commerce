@@ -1,21 +1,78 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, MouseEvent } from 'react';
 
 const VARIANTS = {
-  primary: 'bg-ink text-white hover:bg-ink/85',
-  secondary: 'border border-line bg-surface hover:bg-subtle',
-  danger: 'border border-line bg-surface text-danger hover:bg-danger/5',
-  icon: 'min-w-9 text-lg hover:text-gold-dark',
-  link: 'px-1 underline underline-offset-4 hover:text-gold-dark',
+  primary: 'bg-ink text-canvas not-disabled:hover:bg-[#333333]',
+  secondary: 'border border-ink not-disabled:hover:bg-ink not-disabled:hover:text-canvas',
+  danger: 'bg-danger text-white not-disabled:hover:bg-danger/90',
+  icon: 'text-lg not-disabled:hover:text-gold-text',
+  link: 'underline underline-offset-4 not-disabled:hover:text-gold-text',
 };
 
-export const buttonClass = (variant: keyof typeof VARIANTS = 'primary') =>
-  `inline-flex min-h-11 items-center justify-center gap-2 rounded px-4 text-sm font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 md:min-h-9 ${VARIANTS[variant]}`;
+const SIZES = {
+  /** Compact, for the admin pages. */
+  sm: 'min-h-11 text-sm font-medium md:min-h-9',
+  md: 'min-h-12 label-micro tracking-[0.12em] md:min-h-11',
+};
+
+const PADDING = {
+  sm: { primary: 'px-4', secondary: 'px-4', danger: 'px-4', icon: 'min-w-9 px-4', link: 'px-1' },
+  md: { primary: 'px-6', secondary: 'px-6', danger: 'px-6', icon: 'min-w-11', link: 'px-1' },
+};
+
+interface ButtonStyle {
+  variant?: keyof typeof VARIANTS;
+  size?: keyof typeof SIZES;
+}
+
+/** Also for links that look like buttons. */
+export const buttonClass = ({ variant = 'primary', size = 'sm' }: ButtonStyle = {}) =>
+  `inline-flex items-center justify-center gap-2 rounded-sm whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40 aria-busy:cursor-progress ${SIZES[size]} ${PADDING[size][variant]} ${VARIANTS[variant]}`;
+
+const ignoreClick = (event: MouseEvent) => event.preventDefault();
 
 export function Button({
   variant,
+  size,
+  loading,
   className = '',
   type = 'button',
+  onClick,
+  children,
   ...props
-}: ComponentProps<'button'> & { variant?: keyof typeof VARIANTS }) {
-  return <button type={type} className={`${buttonClass(variant)} ${className}`} {...props} />;
+}: ComponentProps<'button'> &
+  ButtonStyle & {
+    /** Pass `false`, not nothing, when idle: that reserves the width of "Processing...". */
+    loading?: boolean;
+  }) {
+  return (
+    <button
+      type={type}
+      className={`${buttonClass({ variant, size })} ${className}`}
+      // Not `disabled`, which would drop keyboard focus.
+      aria-busy={loading || undefined}
+      aria-disabled={loading || undefined}
+      onClick={loading ? ignoreClick : onClick}
+      {...props}
+    >
+      {loading === undefined ? (
+        children
+      ) : (
+        <span className="grid place-items-center *:col-start-1 *:row-start-1">
+          <span
+            aria-hidden={loading}
+            className={`inline-flex items-center gap-2 ${loading ? 'invisible' : ''}`}
+          >
+            {children}
+          </span>
+          <span
+            aria-hidden={!loading}
+            className={`inline-flex items-center gap-2 ${loading ? '' : 'invisible'}`}
+          >
+            <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+            Processing...
+          </span>
+        </span>
+      )}
+    </button>
+  );
 }

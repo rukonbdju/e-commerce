@@ -37,3 +37,9 @@ export function formatEnum(value: string): string {
   const words = value.toLowerCase().replaceAll('_', ' ');
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
+
+/** Whole percent off, rounded down so that it never overstates the discount. */
+export function discountPercent(price: number, salePrice: number): number {
+  const [full, reduced] = [Math.round(price * 100), Math.round(salePrice * 100)];
+  return Math.floor(((full - reduced) * 100) / full);
+}
