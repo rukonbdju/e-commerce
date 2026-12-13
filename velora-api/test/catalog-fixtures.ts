@@ -27,6 +27,12 @@ export interface Client {
     path: string,
     body?: object,
   ): Promise<{ status: number; body: Body<T> }>;
+  /** Posts each content as a file named `photo.jpg`. */
+  upload<T = unknown>(
+    path: string,
+    field: string,
+    contents: Buffer[],
+  ): Promise<{ status: number; body: Body<T> }>;
 }
 
 let ipCount = 0;
@@ -45,13 +51,20 @@ export async function createClient(
     role,
   });
   const token = await app.get(JwtService).signAsync({ sub: id, role });
+  const headers = { Authorization: `Bearer ${token}`, 'X-Forwarded-For': ip };
   return {
     userId: id,
     async send<T>(method: Method, path: string, body?: object) {
       const agent = request(app.getHttpServer() as never);
-      const res = await agent[method](`/api/v1${path}`)
-        .set({ Authorization: `Bearer ${token}`, 'X-Forwarded-For': ip })
-        .send(body);
+      const res = await agent[method](`/api/v1${path}`).set(headers).send(body);
+      return { status: res.status, body: res.body as Body<T> };
+    },
+    async upload<T>(path: string, field: string, contents: Buffer[]) {
+      const req = request(app.getHttpServer() as never)
+        .post(`/api/v1${path}`)
+        .set(headers);
+      for (const content of contents) req.attach(field, content, 'photo.jpg');
+      const res = await req;
       return { status: res.status, body: res.body as Body<T> };
     },
   };
