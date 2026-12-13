@@ -214,6 +214,7 @@ The system supports **Cash on Delivery (COD) ONLY**.
 | `POST` | `/coupons/validate` | Validate coupon code against current cart subtotal. | Public / Optional JWT |
 | `POST` | `/orders/preview` | Preview exact subtotal, coupon discount, delivery charge, and total payable before submit. | Optional JWT or `X-Cart-Token` |
 | `POST` | `/orders` | **Place COD Order** (requires `Idempotency-Key` header; strictly COD only). | Optional JWT or `X-Cart-Token` |
+| `POST` | `/orders/claim` | Move a guest order into the customer's account (requires the order's `Idempotency-Key` header). Saves its address as the default if the customer has none. `404` (`ORDER_NOT_FOUND`) for an unknown key or someone else's order. | `CUSTOMER` JWT |
 | `POST` | `/orders/track` | Public order tracking by `orderNumber` + normalized BD `phone`. | Public (Rate limited: 15/15m) |
 | `GET` | `/orders` | List authenticated customer's order history (paginated). | `CUSTOMER` JWT |
 | `GET` | `/orders/:id` | Get full details of customer's own order. | `CUSTOMER` JWT (Owner only) |

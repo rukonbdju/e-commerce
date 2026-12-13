@@ -6,12 +6,14 @@ import { apiError } from '../../common/api-error';
 import { isBdDistrict } from '../../common/bd-locations';
 import { formatBdt, toMoney } from '../../common/utils/money.util';
 import {
+  Address,
   BlacklistedPhone,
   CartItem,
   Order,
   OrderAddress,
   OrderItem,
   OrderStatusHistory,
+  User,
   type StoreSetting,
 } from '../../database/models';
 import type { CartOwner } from '../cart/cart-owner';
@@ -134,6 +136,47 @@ export class OrdersService {
     }
     this.notifications.orderPlaced(order.id);
     return { order, created: true };
+  }
+
+  /** Gives a guest's order to a customer, and its address if they have saved none yet. */
+  claim(userId: number, idempotencyKey: string): Promise<Order> {
+    return this.sequelize.transaction(async (transaction) => {
+      const order = await Order.findOne({
+        where: { idempotencyKey },
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (!order || (order.userId !== null && order.userId !== userId)) {
+        throw apiError(404, 'ORDER_NOT_FOUND', 'We could not find this order.');
+      }
+      if (order.userId === userId) return order;
+      await order.update({ userId }, { transaction });
+      // Locked so that two claims at once don't both save a default address.
+      await User.findByPk(userId, { transaction, lock: transaction.LOCK.UPDATE });
+      if ((await Address.count({ where: { userId }, transaction })) === 0) {
+        const { recipientName, phone, division, district, area, streetAddress, postalCode } =
+          await OrderAddress.findOne({
+            where: { orderId: order.id },
+            rejectOnEmpty: true,
+            transaction,
+          });
+        await Address.create(
+          {
+            userId,
+            recipientName,
+            phone,
+            division,
+            district,
+            area,
+            streetAddress,
+            postalCode,
+            isDefault: true,
+          },
+          { transaction },
+        );
+      }
+      return order;
+    });
   }
 
   private findByKey(idempotencyKey: string): Promise<Order | null> {

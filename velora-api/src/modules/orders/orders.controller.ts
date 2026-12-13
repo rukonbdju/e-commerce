@@ -2,11 +2,24 @@ import { Body, Controller, Headers, HttpCode, Post, Res, UseGuards } from '@nest
 import { isUUID } from 'class-validator';
 import type { Response } from 'express';
 import { apiError } from '../../common/api-error';
+import { CurrentUser, type AuthUser } from '../../common/decorators/current-user.decorator';
 import { LimitPer15Min } from '../../common/decorators/limit.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
+import { RolesGuard } from '../../common/guards/roles.guard';
 import { CurrentCartOwner, type CartOwner } from '../cart/cart-owner';
 import { PlaceOrderDto, PreviewOrderDto } from './orders.dto';
 import { OrdersService } from './orders.service';
+
+function assertKey(key: string | undefined): asserts key is string {
+  if (key && isUUID(key, '4')) return;
+  throw apiError(
+    400,
+    'INVALID_IDEMPOTENCY_KEY',
+    'The Idempotency-Key header must be a version 4 UUID.',
+  );
+}
 
 @Controller('orders')
 export class OrdersController {
@@ -31,13 +44,7 @@ export class OrdersController {
     @Body() dto: PlaceOrderDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    if (!key || !isUUID(key, '4')) {
-      throw apiError(
-        400,
-        'INVALID_IDEMPOTENCY_KEY',
-        'The Idempotency-Key header must be a version 4 UUID.',
-      );
-    }
+    assertKey(key);
     const { order, created } = await this.orders.place(owner, key, dto);
     if (!created) res.status(200);
     return {
@@ -51,5 +58,17 @@ export class OrdersController {
       totalPayable: order.totalPayable,
       createdAt: order.createdAt,
     };
+  }
+
+  /** Moves a guest's order into their account. Its key proves that they placed it. */
+  @Post('claim')
+  @HttpCode(200)
+  @LimitPer15Min(20)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('CUSTOMER')
+  async claim(@CurrentUser() { id }: AuthUser, @Headers('idempotency-key') key?: string) {
+    assertKey(key);
+    const { orderNumber } = await this.orders.claim(id, key);
+    return { orderNumber };
   }
 }
