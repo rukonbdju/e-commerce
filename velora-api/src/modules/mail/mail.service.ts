@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { formatBdt } from '../../common/utils/money.util';
+import type { Order } from '../../database/models';
 
 export const MAIL_TRANSPORT = 'MAIL_TRANSPORT';
 
@@ -34,6 +36,36 @@ export interface ContactMessage {
   message: string;
 }
 
+/** The items, cost and address of an order loaded with its items and address. */
+function orderLines(order: Order): string[][] {
+  const { items = [], customerNote, subtotal, discountAmount, deliveryCharge } = order;
+  const { recipientName, phone, streetAddress, area, district, postalCode, division } =
+    order.address!;
+  return [
+    items.map(
+      (item) =>
+        `${item.quantity} × ${item.productNameSnapshot} (${item.sizeSnapshot}, ${item.colorSnapshot}): ${formatBdt(item.lineTotal)}`,
+    ),
+    [
+      `Subtotal: ${formatBdt(subtotal)}`,
+      ...(discountAmount > 0 ? [`Discount: -${formatBdt(discountAmount)}`] : []),
+      `Delivery: ${deliveryCharge > 0 ? formatBdt(deliveryCharge) : 'Free'}`,
+      `Total to pay in cash on delivery: ${formatBdt(order.totalPayable)} (VAT included)`,
+    ],
+    [
+      `Deliver to: ${recipientName}, ${phone}`,
+      [streetAddress, area, district, postalCode, division].filter(Boolean).join(', '),
+      ...(customerNote ? [`Note: ${customerNote}`] : []),
+    ],
+  ];
+}
+
+/** Each inner list becomes a paragraph. */
+const toBody = (paragraphs: string[][]) => ({
+  text: `${paragraphs.map((lines) => lines.join('\n')).join('\n\n')}\n`,
+  html: paragraphs.map((lines) => `<p>${lines.map(escapeHtml).join('<br>')}</p>`).join('\n'),
+});
+
 @Injectable()
 export class MailService {
   constructor(
@@ -56,6 +88,33 @@ export class MailService {
 <p><a href="${link.href}">Set a new password</a></p>
 <p>${expiry}<br>${ignore}</p>`,
     });
+  }
+
+  orderConfirmation(order: Order, to: string): MailMessage {
+    return {
+      from: this.config.getOrThrow<string>('MAIL_FROM'),
+      to,
+      subject: `We received your order ${order.orderNumber}`,
+      ...toBody([
+        [`Hi ${order.address!.recipientName},`],
+        [`Thank you for your order ${order.orderNumber}. We will confirm it soon.`],
+        ...orderLines(order),
+      ]),
+    };
+  }
+
+  newOrderAlert(order: Order): MailMessage {
+    return {
+      from: this.config.getOrThrow<string>('MAIL_FROM'),
+      to: this.config.getOrThrow<string>('ADMIN_ALERT_EMAIL'),
+      subject: `New order ${order.orderNumber}: ${formatBdt(order.totalPayable)}`,
+      ...toBody([[`New order ${order.orderNumber}`], ...orderLines(order)]),
+    };
+  }
+
+  /** For callers that record the outcome themselves. */
+  async send(message: MailMessage): Promise<void> {
+    await this.transport.sendMail(message);
   }
 
   /** Sends a visitor's message to the store owner, who can reply to it directly. */

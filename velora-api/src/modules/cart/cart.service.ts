@@ -5,7 +5,16 @@ import { Op, type Transaction, type WhereOptions } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { apiError } from '../../common/api-error';
 import { toMoney } from '../../common/utils/money.util';
-import { Cart, CartItem, Color, Product, ProductVariant, Size } from '../../database/models';
+import {
+  Brand,
+  Cart,
+  CartItem,
+  Color,
+  Product,
+  ProductVariant,
+  Size,
+  type ProductImage,
+} from '../../database/models';
 import { WITH_IMAGES } from '../catalog/product-includes';
 import { SettingsService } from '../settings/settings.service';
 import type { CartOwner } from './cart-owner';
@@ -24,7 +33,9 @@ const guestExpiry = () => new Date(Date.now() + GUEST_CART_TTL_MS);
 const isPublished = ({ isActive, product }: ProductVariant) =>
   isActive && product?.status === 'ACTIVE' && !product.isSoftDeleted();
 
-const availableOf = (variant: ProductVariant) => (isPublished(variant) ? variant.stockQuantity : 0);
+/** How many can be sold: none when the product or variant is hidden. */
+export const availableOf = (variant: ProductVariant) =>
+  isPublished(variant) ? variant.stockQuantity : 0;
 
 function toQuantity(value: unknown): number {
   if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 1) return value;
@@ -48,10 +59,15 @@ const itemNotFound = () =>
 const whereOwner = ({ userId, cartToken }: CartOwner): WhereOptions<Cart> =>
   userId ? { userId } : { cartToken: cartToken ?? '', expiresAt: { [Op.gt]: new Date() } };
 
+/** The product's image in the variant's color, else its first one. */
+export function imageOf({ product, colorId }: ProductVariant): ProductImage | undefined {
+  const images = product?.images ?? [];
+  return images.find((image) => image.colorId === colorId) ?? images[0];
+}
+
 function itemView({ id, quantity, variant }: CartItem) {
-  const { product, size, color, colorId, price, salePrice, effectivePrice, sku } = variant!;
-  const images = product!.images ?? [];
-  const image = images.find((candidate) => candidate.colorId === colorId) ?? images[0];
+  const { product, size, color, price, salePrice, effectivePrice, sku } = variant!;
+  const image = imageOf(variant!);
   const available = availableOf(variant!);
   return {
     id,
@@ -87,19 +103,7 @@ export class CartService {
       this.settings.get(),
       Cart.findOne({ where: whereOwner(owner) }),
     ]);
-    const rows = cart
-      ? await CartItem.findAll({
-          where: { cartId: cart.id },
-          include: [
-            {
-              model: ProductVariant,
-              required: true,
-              include: [Size, Color, { ...WITH_PRODUCT, include: [WITH_IMAGES] }],
-            },
-          ],
-          order: ['id'],
-        })
-      : [];
+    const rows = cart ? await this.loadItems(cart) : [];
     const items = rows.map(itemView);
     const subtotal = toMoney(
       items.reduce((sum, item) => sum + (item.available > 0 ? item.lineTotal : 0), 0),
@@ -113,6 +117,19 @@ export class CartService {
       amountToFreeDelivery: toMoney(Math.max(0, (freeDeliveryThreshold ?? 0) - subtotal)),
       items,
     };
+  }
+
+  /**
+   * The items to order. In a transaction the cart and its variants stay locked, so the stock
+   * and prices returned can be relied on until it ends.
+   */
+  async checkoutItems(owner: CartOwner, transaction?: Transaction): Promise<CartItem[]> {
+    const cart = transaction
+      ? await this.lock(owner, transaction)
+      : await Cart.findOne({ where: whereOwner(owner) });
+    if (!cart) return [];
+    if (transaction) await this.lockVariants(cart, transaction);
+    return this.loadItems(cart, transaction);
   }
 
   async add(owner: CartOwner, dto: AddCartItemDto): Promise<CartView> {
@@ -192,6 +209,48 @@ export class CartService {
       if (item) await item.update({ quantity: total }, { transaction });
       else await this.createItem(to, variantId, total, transaction);
     }
+  }
+
+  private loadItems({ id: cartId }: Cart, transaction?: Transaction): Promise<CartItem[]> {
+    return CartItem.findAll({
+      where: { cartId },
+      include: [
+        {
+          model: ProductVariant,
+          required: true,
+          include: [Size, Color, { ...WITH_PRODUCT, include: [Brand, WITH_IMAGES] }],
+        },
+      ],
+      order: ['id'],
+      transaction,
+    });
+  }
+
+  /**
+   * Everyone locks in the same order, so that orders can't deadlock: products before variants,
+   * each by ID. Products are only shared, because order items refer to them.
+   */
+  private async lockVariants({ id: cartId }: Cart, transaction: Transaction): Promise<void> {
+    const items = await CartItem.findAll({
+      where: { cartId },
+      include: [{ model: ProductVariant, attributes: ['productId'], required: true }],
+      transaction,
+    });
+    await Product.findAll({
+      attributes: ['id'],
+      where: { id: items.map(({ variant }) => variant!.productId) },
+      order: ['id'],
+      paranoid: false,
+      transaction,
+      lock: transaction.LOCK.SHARE,
+    });
+    await ProductVariant.findAll({
+      attributes: ['id'],
+      where: { id: items.map(({ variantId }) => variantId) },
+      order: ['id'],
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
   }
 
   private createItem(cart: Cart, variantId: number, quantity: number, transaction: Transaction) {

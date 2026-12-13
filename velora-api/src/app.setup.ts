@@ -17,6 +17,13 @@ function fieldErrors(errors: ValidationError[], prefix = ''): object[] {
   });
 }
 
+/** The code a field asked for with `withCode`, if nothing else is wrong. */
+function errorCode(errors: ValidationError[]): string {
+  const [first, ...others] = errors;
+  const contexts = Object.values(first?.contexts ?? {}) as { code?: string }[];
+  return (others.length === 0 && contexts[0]?.code) || 'VALIDATION_ERROR';
+}
+
 /** Shared by main.ts and e2e tests so both run the same app. */
 export function configureApp(app: NestExpressApplication): void {
   app.set('trust proxy', 1); // Plesk's Nginx: gives rate limiting the visitor's real IP
@@ -31,7 +38,7 @@ export function configureApp(app: NestExpressApplication): void {
       exceptionFactory: (errors) =>
         apiError(
           400,
-          'VALIDATION_ERROR',
+          errorCode(errors),
           'Please check the highlighted fields.',
           fieldErrors(errors),
         ),
