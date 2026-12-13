@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, toQueryString, type ApiResult, type Query } from '@/lib/api-client';
 
-const asApiError = (error: unknown) =>
+export const asApiError = (error: unknown) =>
   error instanceof ApiError
     ? error
     : new ApiError(0, 'UNKNOWN', 'Something went wrong. Please try again.');
