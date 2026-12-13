@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { isWebServerRead } from './common/web-server';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { CartModule } from './modules/cart/cart.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { ContactModule } from './modules/contact/contact.module';
 import { HealthModule } from './modules/health/health.module';
@@ -27,6 +28,7 @@ import { SettingsModule } from './modules/settings/settings.module';
     }),
     DatabaseModule,
     AuthModule,
+    CartModule,
     CatalogModule,
     ContactModule,
     HealthModule,
