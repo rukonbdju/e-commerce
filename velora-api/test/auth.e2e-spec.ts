@@ -10,6 +10,8 @@ import { JwtAuthGuard } from '../src/common/guards/jwt-auth.guard';
 import { RolesGuard } from '../src/common/guards/roles.guard';
 import {
   AgeGroup,
+  DeliveryZone,
+  DeliveryZoneDistrict,
   PasswordResetToken,
   RefreshToken,
   Size,
@@ -348,9 +350,13 @@ describe('Auth', () => {
       process.env.ADMIN_PASSWORD = 'a-long-passphrase-1';
       seed();
       await AgeGroup.destroy({ where: { slug: 'teens' } });
+      expect(await DeliveryZone.count()).toBe(3);
+      expect(await DeliveryZoneDistrict.count()).toBe(8);
+      await DeliveryZone.destroy({ where: { chargeBdt: 100 } });
       seed(); // safe to rerun, and keeps the admin's edits
       expect(await User.count()).toBe(1);
       expect(await AgeGroup.count()).toBe(3);
+      expect(await DeliveryZone.count()).toBe(2);
       expect(await Size.count()).toBe(16);
       expect(await StoreSetting.findAll()).toMatchObject([
         { id: 1, storeName: 'VELORA', maxCodAmount: 25000, freeDeliveryThreshold: 3000 },

@@ -24,6 +24,11 @@ const DUPLICATES: Record<string, { code: string; field: string; message: string 
     message: 'This product already has a variant with this size and color.',
   },
   UQ_var_sku: { code: 'DUPLICATE_SKU', field: 'sku', message: 'This SKU is already in use.' },
+  UQ_coupon_code: {
+    code: 'COUPON_CODE_TAKEN',
+    field: 'code',
+    message: 'This coupon code is already in use.',
+  },
   ...Object.fromEntries(
     ['UQ_age_slug', 'UQ_cat_slug', 'UQ_brand_slug', 'UQ_prod_slug'].map((index) => [
       index,
@@ -35,10 +40,12 @@ const DUPLICATES: Record<string, { code: string; field: string; message: string 
     ]),
   ),
   ...Object.fromEntries(
-    ['UQ_age_name', 'UQ_brand_name', 'UQ_color_name', 'UQ_size_name_group'].map((index) => [
-      index,
-      { code: 'NAME_TAKEN', field: 'name', message: 'This name is already in use.' },
-    ]),
+    ['UQ_age_name', 'UQ_brand_name', 'UQ_color_name', 'UQ_dz_name', 'UQ_size_name_group'].map(
+      (index) => [
+        index,
+        { code: 'NAME_TAKEN', field: 'name', message: 'This name is already in use.' },
+      ],
+    ),
   ),
 };
 

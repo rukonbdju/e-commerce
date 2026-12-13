@@ -8,6 +8,8 @@ import { AuthModule } from './modules/auth/auth.module';
 import { CartModule } from './modules/cart/cart.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { ContactModule } from './modules/contact/contact.module';
+import { CouponsModule } from './modules/coupons/coupons.module';
+import { DeliveryModule } from './modules/delivery/delivery.module';
 import { HealthModule } from './modules/health/health.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { SettingsModule } from './modules/settings/settings.module';
@@ -31,6 +33,8 @@ import { SettingsModule } from './modules/settings/settings.module';
     CartModule,
     CatalogModule,
     ContactModule,
+    CouponsModule,
+    DeliveryModule,
     HealthModule,
     InventoryModule,
     SettingsModule,
