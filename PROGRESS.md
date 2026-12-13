@@ -2,7 +2,7 @@
 
 Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale notes.
 
-**Next:** T-10, T-11 or T-12 (T-04 needs the user's Plesk access)
+**Next:** T-11 or T-12 (T-04 needs the user's Plesk access)
 
 | Task | What | Needs | Status | Agent |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 | T-07 | Admin UI: catalog, inventory, uploads | 03 05 06 | DONE | Claude |
 | T-08 | Design tokens and UI library | 01 | DONE | Claude |
 | T-09 | Storefront pages | 05 08 | DONE | Claude |
-| T-10 | ISR, SEO, sitemap, revalidate | 09 | TODO | |
+| T-10 | ISR, SEO, sitemap, revalidate | 09 | DONE | Claude |
 | T-11 | Cart API and UI | 05 09 | TODO | |
 | T-12 | Delivery zones, coupons, BD phone | 02 | TODO | |
 | T-13 | Atomic COD checkout API | 11 12 | TODO | |
@@ -31,12 +31,14 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 - Local MariaDB 12.3 is not on PATH; production is 10.6+. `npm run test:e2e` works locally. Running the app needs `JWT_ACCESS_SECRET` (64+ characters) in `velora-api/.env`; email needs `SMTP_*`; image uploads need `IMAGEKIT_PRIVATE_KEY` (the line must exist, but may be empty).
 - T-04 and T-20 need the user's Plesk access and credentials.
 - Seed: `db:seed:init` creates the Admin from `ADMIN_*` env vars, plus settings, age groups and sizes, each only if missing. T-12 adds delivery zones to it (doc 05 §6).
-- T-05 also built inventory, settings, `audit_logs` and the public catalog API (`/categories`, `/products`, `/products/filters`, `/products/:slug`). Left for later: `/seo/sitemap-data` and revalidation calls on admin changes, TC-PRD-02 (T-10); `/products/:slug/related` (T-17).
+- T-05 also built inventory, settings, `audit_logs` and the public catalog API (`/categories`, `/products`, `/products/filters`, `/products/:slug`). Left for later: `/products/:slug/related` (T-17).
 - Stock: change it only via `InventoryService.applyChange` on a locked variant. T-13 must add the foreign key `inventory_movements.order_id` -> `orders`. Audit admin actions with `recordAudit`.
 - Web auth: call the API only through `velora-web/src/lib/api-client.ts`; it runs one `/auth/refresh` at a time across tabs. A page load costs one refresh, and the API allows 20 per 15 minutes per IP.
 - UI library (T-08): `components/ui/` and `components/storefront/`. Pass `size="md"` to buttons and fields on the storefront; the default is the compact admin size. `showToast` (`store/toast.ts`) works anywhere, but a toast sits behind an open modal or drawer, so show errors inside those.
 - Storefront (T-09): server data comes from `lib/api-server.ts`. It sends `REVALIDATE_SECRET`, which exempts it from the API's rate limit, so it must equal `NEXT_REVALIDATE_SECRET`. `/categories/[slug]` also serves age groups. URLs with a key from `lib/filter-keys.ts` are rewritten to the dynamic `filtered/` route, which keeps the plain page on ISR.
-- `next build` works without the API: pages then start with empty content and refresh on a visit after 5 minutes. T-10: call `/api/revalidate` after a deploy. Tags in use: `home`, `products`, `product:<slug>`, `categories`, `category:<slug>`, `settings`.
+- `next build` works without the API: pages then start with empty content. After each deploy, once both apps are up, run `npm run revalidate` in `velora-web` (T-04, T-20). Tags in use: `home`, `products`, `product:<slug>`, `categories`, `category:<slug>`, `settings`.
+- Revalidation (T-10): new admin controllers that change storefront data need `@ClearsStorefront(...tags)` or `@ClearsProduct()` (`modules/revalidation/clears-storefront.ts`). `InventoryService.applyChange` already clears a product that sells out or is restocked, so T-13 needs nothing. The API needs `NEXT_REVALIDATE_URL`; a failed call is only logged.
+- SEO (T-10): a page that sets `openGraph` must use `openGraph()` from `lib/seo.ts`. T-16: add `/track-order` to `app/sitemap.ts`.
 - Don't add `loading.tsx` to category or product routes: streaming turns their 404s into 200s.
 - T-11: connect the bag in `addToBag` in `components/storefront/product-view.tsx`, and pass `bagCount` to `Header` from a client component. T-17: wishlist hearts go in `ProductCard`'s `action`.
 - Before launch (T-20): the user must review the trust page texts (returns: complete order, within 7 days) and supply a hero photo. `POST /contact` mails `ADMIN_ALERT_EMAIL`; sending through real SMTP is untested.
