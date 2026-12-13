@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import {
+  Address,
   BlacklistedPhone,
   Brand,
   CartItem,
@@ -284,6 +285,67 @@ describe('Orders', () => {
       await variant.update({ salePrice: 750.5 });
       const { body } = await order({}, { token: await cartWith([variant, 2]) });
       expect(body.data).toMatchObject({ subtotal: 1501, totalPayable: 1581 });
+    });
+  });
+
+  describe('claiming a guest order', () => {
+    const claim = (bearer: string | undefined, key: string) =>
+      post('/orders/claim', {}, { bearer, key });
+
+    async function guestOrder() {
+      const key = randomUUID();
+      // With an email: a claimed order without one would look like it still has to get it.
+      const values = { email: 'farhana@example.com', postalCode: '1209' };
+      const { body } = await order(values, { key, token: await cartWith([variant, 1]) });
+      return { key, orderNumber: body.data.orderNumber };
+    }
+
+    it('gives the order to the customer and saves its address as the default', async () => {
+      const { key, orderNumber } = await guestOrder();
+      const { token, userId } = await createClient(app, 'CUSTOMER');
+      expect(await claim(token, key)).toMatchObject({
+        status: 200,
+        body: { data: { orderNumber } },
+      });
+      expect(await Order.findOne()).toMatchObject({ userId });
+      const saved = { ...address, postalCode: '1209', userId, isDefault: true };
+      expect(await Address.findAll()).toMatchObject([saved]);
+    });
+
+    it('changes nothing the second time', async () => {
+      const { key } = await guestOrder();
+      const { token } = await createClient(app, 'CUSTOMER');
+      const results = await times(3, () => claim(token, key));
+      expect(results.map(({ status }) => status)).toEqual([200, 200, 200]);
+      expect(await Address.count()).toBe(1);
+    });
+
+    it('keeps the addresses the customer already has', async () => {
+      const { key } = await guestOrder();
+      const { token, userId } = await createClient(app, 'CUSTOMER');
+      await Address.create({ ...address, userId, area: 'Banani' });
+      expect((await claim(token, key)).status).toBe(200);
+      expect(await Address.findAll()).toMatchObject([{ area: 'Banani' }]);
+    });
+
+    it("refuses someone else's order and unknown keys alike", async () => {
+      const { key } = await guestOrder();
+      const owner = await createClient(app, 'CUSTOMER');
+      const other = await createClient(app, 'CUSTOMER');
+      await claim(owner.token, key);
+      const notFound = failure(404, 'ORDER_NOT_FOUND');
+      expect(await claim(other.token, key)).toMatchObject(notFound);
+      expect(await claim(other.token, randomUUID())).toMatchObject(notFound);
+      expect(await claim(other.token, 'x')).toMatchObject(failure(400, 'INVALID_IDEMPOTENCY_KEY'));
+      expect(await Order.findOne()).toMatchObject({ userId: owner.userId });
+    });
+
+    it('is only for customers', async () => {
+      const { key } = await guestOrder();
+      const admin = await createClient(app, 'ADMIN');
+      expect((await claim(undefined, key)).status).toBe(401);
+      expect((await claim(admin.token, key)).status).toBe(403);
+      expect(await Order.findOne()).toMatchObject({ userId: null });
     });
   });
 

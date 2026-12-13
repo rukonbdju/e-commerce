@@ -67,13 +67,23 @@ export function restoreSession(): Promise<void> {
   return refreshing;
 }
 
-export async function login(email: string, password: string): Promise<Session> {
-  return withSessionLock(async () => {
-    const { data } = await send<Session>('POST', '/auth/login', { body: { email, password } });
+const startSession = (path: string, body: object): Promise<Session> =>
+  withSessionLock(async () => {
+    const { data } = await send<Session>('POST', path, { body });
     setSession(data);
     return data;
   });
-}
+
+export const login = (email: string, password: string): Promise<Session> =>
+  startSession('/auth/login', { email, password });
+
+/** Creates a customer account and logs in. */
+export const register = (account: {
+  fullName: string;
+  email: string;
+  phone: string;
+  password: string;
+}): Promise<Session> => startSession('/auth/register', account);
 
 export async function logout(): Promise<void> {
   await withSessionLock(() => send('POST', '/auth/logout'));

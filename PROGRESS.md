@@ -2,7 +2,7 @@
 
 Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale notes.
 
-**Next:** T-14 (T-04 needs the user's Plesk access)
+**Next:** T-15 (T-04 needs the user's Plesk access)
 
 | Task | What | Needs | Status | Agent |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 | T-11 | Cart API and UI | 05 09 | DONE | Claude |
 | T-12 | Delivery zones, coupons, BD phone | 02 | DONE | Claude |
 | T-13 | Atomic COD checkout API | 11 12 | DONE | Claude |
-| T-14 | Checkout UI and confirmation | 13 | TODO | |
+| T-14 | Checkout UI and confirmation | 13 | DONE | Claude |
 | T-15 | Admin orders, status, cash, invoice | 07 13 | TODO | |
 | T-16 | Order tracking and customer account | 03 13 | TODO | |
 | T-17 | Wishlist, reviews, related, blacklist | 15 16 | TODO | |
@@ -42,9 +42,9 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 - Don't add `loading.tsx` to category or product routes: streaming turns their 404s into 200s.
 - Cart (T-11): on the web, use it only through `lib/cart.ts`. `CartSync` merges the guest cart as soon as a customer session appears, so T-16's login needs no cart code, but T-16 must restore the customer's session on the storefront after a reload. The price-change alert compares with prices kept in `localStorage`. The API deletes expired guest carts (30 days) when it creates new ones.
 - Orders (T-13): `POST /orders` and `/orders/preview`, in `modules/orders`. Every transaction that needs several locks takes them in this order: cart, products, variants (by ID), coupon, settings. T-15/T-16: lock the order row before its variants, and restore stock only if `stockRestored` is false.
-- T-14: send a v4 UUID as `Idempotency-Key` through the `headers` argument of `api.post`; keep it for retries and make a new one after a changed form. `POST /orders` returns only number, status and totals, so keep the items for the confirmation page. Leave empty optional fields out. `/checkout` is a 404 until then.
+- Checkout (T-14): place orders only through `lib/checkout.ts`. It keeps the last attempt in `sessionStorage`: with an unknown result it is sent again with the same key, and once placed it is the receipt on `/order-confirmation/[orderNumber]` (that tab only). `POST /orders/claim` moves a guest's order into their new account, with the `Idempotency-Key` as proof, and saves its address as the default if they have none.
 - Coupons (T-12): a coupon's use is not given back when an order is cancelled; the specs don't say, so ask in T-15.
-- T-14: `GET /delivery-zones` returns the zones and all divisions with their districts. Zones match areas by exact name (Savar, Dhamrai...), so offer the mapped areas as choices; a misspelled one pays its district's charge.
+- T-16 must build `/login` (checkout links to it with `?next=/checkout`) and `/track-order`, which checkout and confirmation link to, and add choosing a saved address to the checkout. The form already fills in name, phone and email from a customer's session.
 - Order emails (T-13): sent after the commit by `OrderNotificationsService`, which records each in `notifications`. T-15 can add status emails there. Password-reset and contact emails are not recorded yet, though doc 11 expects it (T-19).
 - T-17: wishlist hearts go in `ProductCard`'s `action`.
 - Before launch (T-20): the user must review the trust page texts (returns: complete order, within 7 days) and supply a hero photo. `POST /contact` mails `ADMIN_ALERT_EMAIL`; sending through real SMTP is untested.

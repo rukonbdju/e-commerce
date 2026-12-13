@@ -63,7 +63,8 @@ function StepButton({
   );
 }
 
-function stockMessage({ available, stockWarning }: CartItem): string | null {
+/** Why this much of an item cannot be ordered, or null if it can. */
+export function stockMessage({ available, stockWarning }: CartItem): string | null {
   if (!stockWarning) return null;
   return available > 0
     ? `Only ${available} left. Please reduce the quantity.`
