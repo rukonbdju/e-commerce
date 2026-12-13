@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { AnnouncementBar } from '@/components/storefront/announcement-bar';
+import { CartDrawer } from '@/components/storefront/cart-drawer';
+import { CartSync } from '@/components/storefront/cart-sync';
 import { Footer } from '@/components/storefront/footer';
 import { Header } from '@/components/storefront/header';
 import { getFacets, getSettings, getTaxonomy } from '@/lib/api-server';
@@ -50,6 +52,8 @@ export default async function StorefrontLayout({ children }: { children: ReactNo
         {children}
       </main>
       <Footer storeName={settings.storeName} tagline={settings.tagline} links={FOOTER_LINKS} />
+      <CartSync />
+      <CartDrawer />
     </div>
   );
 }

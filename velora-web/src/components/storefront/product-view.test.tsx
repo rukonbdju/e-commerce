@@ -2,6 +2,9 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, ApiError } from '@/lib/api-client';
+import { addToCart } from '@/lib/cart';
+import { useCart } from '@/store/cart';
+import { useToasts } from '@/store/toast';
 import type { ProductDetail, StorefrontVariant } from '@/types/storefront';
 import { ProductView } from './product-view';
 
@@ -9,6 +12,8 @@ vi.mock('@/lib/api-client', async (original) => ({
   ...(await original<typeof import('@/lib/api-client')>()),
   api: { get: vi.fn() },
 }));
+
+vi.mock('@/lib/cart', () => ({ addToCart: vi.fn(async () => {}) }));
 
 const BLACK = { id: 1, name: 'Black', hexCode: '#1A1A1A' };
 const NAVY = { id: 2, name: 'Navy', hexCode: '#1F2A44' };
@@ -91,6 +96,32 @@ describe('ProductView', () => {
     expect(screen.getAllByText('Please select an available size.')).not.toHaveLength(0);
     await choose('Select size M');
     expect(screen.queryByText('Please select an available size.')).not.toBeInTheDocument();
+  });
+
+  it('adds the chosen variant and opens the bag', async () => {
+    render(<ProductView product={product} />);
+    await choose('Select size M');
+    await userEvent.click(addButtons(/^add to bag/i)[0]!);
+    expect(addToCart).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 4, effectivePrice: 1300 }),
+    );
+    await waitFor(() => expect(useCart.getState().drawerOpen).toBe(true));
+  });
+
+  it('shows a toast when the variant cannot be added', async () => {
+    useCart.setState({ drawerOpen: false });
+    vi.mocked(addToCart).mockRejectedValueOnce(
+      new ApiError(409, 'INSUFFICIENT_STOCK', 'Only 5 in stock.'),
+    );
+    render(<ProductView product={product} />);
+    await choose('Select size M');
+    await userEvent.click(addButtons(/^add to bag/i)[0]!);
+    await waitFor(() =>
+      expect(useToasts.getState().toasts).toMatchObject([
+        { message: 'Only 5 in stock.', tone: 'error' },
+      ]),
+    );
+    expect(useCart.getState().drawerOpen).toBe(false);
   });
 
   it('disables the button when nothing is in stock (TC-PRD-05)', () => {
