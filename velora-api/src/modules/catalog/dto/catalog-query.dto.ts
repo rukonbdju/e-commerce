@@ -32,6 +32,15 @@ export class CatalogScopeDto {
   @MayOmit()
   @QueryList()
   brand?: string[];
+
+  /** Only variants with a sale price. */
+  @MayOmit()
+  @QueryBoolean()
+  onSale?: boolean;
+
+  @MayOmit()
+  @QueryBoolean()
+  featured?: boolean;
 }
 
 export const SORTS = ['newest', 'price_asc', 'price_desc'] as const;
