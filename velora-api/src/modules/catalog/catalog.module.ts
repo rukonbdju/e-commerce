@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { InventoryModule } from '../inventory/inventory.module';
 import { MediaModule } from '../media/media.module';
+import { RevalidationModule } from '../revalidation/revalidation.module';
 import { CatalogController } from './catalog.controller';
 import { CatalogService } from './catalog.service';
 import { CategoryImagesService } from './category-images.service';
@@ -17,7 +18,7 @@ import {
 } from './taxonomy.controllers';
 
 @Module({
-  imports: [InventoryModule, MediaModule],
+  imports: [InventoryModule, MediaModule, RevalidationModule],
   controllers: [
     CatalogController,
     AdminCategoriesController,

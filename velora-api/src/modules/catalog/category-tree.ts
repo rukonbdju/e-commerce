@@ -26,10 +26,13 @@ export function buildCategoryTree(
     }));
 }
 
+/** The IDs of all categories in the tree. */
+export const categoryIds = (tree: CategoryNode[]): number[] =>
+  tree.flatMap(({ id, children }) => [id, ...categoryIds(children)]);
+
 /** The IDs of the category with this slug and everything below it; empty if there is none. */
 export function categoryIdsUnder(tree: CategoryNode[], slug: string): number[] {
-  const collect = (node: CategoryNode): number[] => [node.id, ...node.children.flatMap(collect)];
   return tree.flatMap((node) =>
-    node.slug === slug ? collect(node) : categoryIdsUnder(node.children, slug),
+    node.slug === slug ? categoryIds([node]) : categoryIdsUnder(node.children, slug),
   );
 }

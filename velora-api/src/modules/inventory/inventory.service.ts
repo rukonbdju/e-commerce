@@ -16,6 +16,7 @@ import {
 } from '../../database/models';
 import type { MovementType } from '../../database/models/inventory-movement.model';
 import { recordAudit, type Actor } from '../audit/audit';
+import { RevalidationService } from '../revalidation/revalidation.service';
 import type { AdjustStockDto, InventoryQueryDto, MovementQueryDto } from './inventory.dto';
 
 interface StockChange {
@@ -28,7 +29,10 @@ interface StockChange {
 
 @Injectable()
 export class InventoryService {
-  constructor(@InjectConnection() private readonly sequelize: Sequelize) {}
+  constructor(
+    private readonly revalidation: RevalidationService,
+    @InjectConnection() private readonly sequelize: Sequelize,
+  ) {}
 
   /**
    * The only place that changes stock. The caller must have locked the variant in this
@@ -42,6 +46,9 @@ export class InventoryService {
     const previousStock = variant.stockQuantity;
     const newStock = previousStock + changeAmount;
     await variant.update({ stockQuantity: newStock }, { transaction });
+    if (previousStock > 0 !== newStock > 0) {
+      transaction.afterCommit(() => this.revalidation.clearProductStock(variant.productId));
+    }
     return InventoryMovement.create(
       { ...movement, variantId: variant.id, previousStock, changeAmount, newStock },
       { transaction },

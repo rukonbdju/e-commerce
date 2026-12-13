@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { AdminOnly } from '../../common/decorators/admin-only.decorator';
 import { CurrentActor, type Actor } from '../audit/audit';
+import { ClearsProduct } from '../revalidation/clears-storefront';
 import {
   CreateProductDto,
   CreateVariantDto,
@@ -22,6 +23,7 @@ import { ProductsService } from './products.service';
 
 @Controller('admin/products')
 @AdminOnly()
+@ClearsProduct()
 export class AdminProductsController {
   constructor(private readonly products: ProductsService) {}
 
