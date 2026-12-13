@@ -20,3 +20,20 @@ const dateFormat = new Intl.DateTimeFormat(LOCALE, { timeZone: 'Asia/Dhaka', dat
 export function formatDate(value: string | Date): string {
   return dateFormat.format(new Date(value));
 }
+
+const dateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
+  timeZone: 'Asia/Dhaka',
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
+
+/** Formats a UTC timestamp as a date and time in Dhaka. */
+export function formatDateTime(value: string | Date): string {
+  return dateTimeFormat.format(new Date(value));
+}
+
+/** `MANUAL_RESTOCK` becomes `Manual restock`. */
+export function formatEnum(value: string): string {
+  const words = value.toLowerCase().replaceAll('_', ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}

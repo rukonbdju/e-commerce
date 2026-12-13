@@ -2,7 +2,7 @@
 
 Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale notes.
 
-**Next:** T-07, T-08 or T-12 (T-04 needs the user's Plesk access)
+**Next:** T-08 or T-12 (T-04 needs the user's Plesk access)
 
 | Task | What | Needs | Status | Agent |
 |---|---|---|---|---|
@@ -12,7 +12,7 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 | T-04 | Plesk smoke deploy | 01 02 | TODO | |
 | T-05 | Catalog schema and admin API | 02 03 | DONE | Claude |
 | T-06 | ImageKit media module | 05 | DONE | Claude |
-| T-07 | Admin UI: catalog, inventory, uploads | 03 05 06 | TODO | |
+| T-07 | Admin UI: catalog, inventory, uploads | 03 05 06 | DONE | Claude |
 | T-08 | Design tokens and UI library | 01 | TODO | |
 | T-09 | Storefront pages | 05 08 | TODO | |
 | T-10 | ISR, SEO, sitemap, revalidate | 09 | TODO | |
@@ -33,11 +33,12 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 - Seed: `db:seed:init` creates the Admin from `ADMIN_*` env vars, plus settings, age groups and sizes, each only if missing. T-12 adds delivery zones to it (doc 05 §6).
 - T-05 also built inventory, settings, `audit_logs` and the public catalog API (`/categories`, `/products`, `/products/filters`, `/products/:slug`). Left for later: `/seo/sitemap-data` and revalidation calls on admin changes, TC-PRD-02 (T-10); `/products/:slug/related` (T-17).
 - Stock: change it only via `InventoryService.applyChange` on a locked variant. T-13 must add the foreign key `inventory_movements.order_id` -> `orders`. Audit admin actions with `recordAudit`.
-- T-07: products start as DRAFT and need an active variant to publish. Variant PATCH rejects `stockQuantity`; use `/admin/inventory/adjust` with reasons `MANUAL_RESTOCK|MANUAL_DAMAGED|MANUAL_CORRECTION`.
-- T-07 images: `POST /admin/products/:id/images` takes 1-8 files in the form field `images` (all saved or none). `PATCH .../:imageId` takes `sortOrder`, `altText`, `colorId` and `isPrimary: true`; `false` is rejected. Category images have columns but no endpoint in the specs.
-- T-04/T-07: the specs set Nginx `client_max_body_size 10M`, but 8 images of 5 MB need 41M. Raise it on the API, or have the admin UI send one file per request.
 - T-09: the API allows 100 requests a minute per IP, and server-rendered pages all come from one IP; exempt the web server or rely on ISR. The "Sale" nav link has no API filter yet.
-- T-07/T-09 web auth: run one `/auth/refresh` at a time across tabs (e.g. `navigator.locks`); a reused refresh token ends all of that user's sessions. Logout needs the cookie, not the bearer token.
+- Web auth: call the API only through `velora-web/src/lib/api-client.ts`; it runs one `/auth/refresh` at a time across tabs. A page load costs one refresh, and the API allows 20 per 15 minutes per IP.
+- T-08: the color tokens (`globals.css`) and basic `components/ui/` parts exist since T-07; extend them. Fonts are not set up, and there is no favicon.
+- T-09: `products.sizeGuide` is `{ columns, rows, note? }`, one cell per column in every row. Load ImageKit images with `lib/imagekit.ts`.
+- Admin pages: add each new page to `PAGES` in `components/admin/admin-shell.tsx`. `/admin` redirects to products until the KPI overview exists. The Settings page has an API but no task; build it with T-12 or T-15.
+- The admin UI uploads one image per request, so Nginx's 10 MB limit is enough. Uploading to the real ImageKit is untested.
 - Helmet (doc 09 §4.3) is not set up yet; add it before launch (T-19). Rate limits are per Node process.
 - T-04: Node 20 is end-of-life; both apps also allow 22, so check whether Plesk offers it. Builds need devDependencies (`nest`, Tailwind), which a production-mode NPM install may skip.
 - Versions held back on purpose: Nest 11 (12 is ESM-only), TypeScript 5.9, Vitest 4, jsdom 26 (newer need Node 22 or break tooling).

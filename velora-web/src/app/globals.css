@@ -1,1 +1,33 @@
 @import 'tailwindcss';
+
+/* Doc 07 §5.1. `gold` and `ink-muted` are too light for small text; use `gold-dark` or `ink-soft`. */
+@theme {
+  --color-canvas: #faf8f5;
+  --color-surface: #ffffff;
+  --color-subtle: #f3f0eb;
+  --color-line: #e5e0d8;
+  --color-ink: #1a1a1a;
+  --color-ink-soft: #5c5852;
+  --color-ink-muted: #8a847c;
+  --color-gold: #c5a47e;
+  --color-gold-dark: #9a7b56;
+  --color-success: #2e6b4e;
+  --color-warning: #b4690e;
+  --color-danger: #b3261e;
+  --color-admin: #f8f7f4;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink;
+  }
+
+  /* The arrows take room from the digits and are easy to hit by accident. */
+  input[type='number'] {
+    appearance: textfield;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-gold-dark;
+  }
+}

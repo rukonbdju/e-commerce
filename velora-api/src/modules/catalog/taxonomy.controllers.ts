@@ -1,10 +1,23 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  UploadedFiles,
+  UseInterceptors,
+} from '@nestjs/common';
 import type { Model, ModelStatic, OrderItem } from 'sequelize';
 import { apiError } from '../../common/api-error';
 import { AdminOnly } from '../../common/decorators/admin-only.decorator';
 import { slugFor } from '../../common/utils/slug.util';
 import { definedOnly, findOrFail } from '../../database/model-helpers';
 import { AgeGroup, Brand, Category, Color, Size } from '../../database/models';
+import { ImagesInterceptor } from '../media/images-interceptor';
+import { CategoryImagesService } from './category-images.service';
 import {
   CreateAgeGroupDto,
   CreateBrandDto,
@@ -40,6 +53,8 @@ async function removeRow<M extends Model>(model: ModelStatic<M>, id: number): Pr
 @Controller('admin/categories')
 @AdminOnly()
 export class AdminCategoriesController {
+  constructor(private readonly images: CategoryImagesService) {}
+
   @Get()
   list() {
     return Category.findAll({ order: BY_SORT_ORDER });
@@ -63,7 +78,21 @@ export class AdminCategoriesController {
 
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {
-    return removeRow(Category, id);
+    return this.images.removeCategory(id);
+  }
+
+  @Post(':id/image')
+  @UseInterceptors(ImagesInterceptor('image', 1))
+  uploadImage(
+    @Param('id', ParseIntPipe) id: number,
+    @UploadedFiles() files: Express.Multer.File[] | undefined,
+  ) {
+    return this.images.upload(id, files ?? []);
+  }
+
+  @Delete(':id/image')
+  removeImage(@Param('id', ParseIntPipe) id: number) {
+    return this.images.remove(id);
   }
 
   private async assertNoCycle(id: number, parentId: number): Promise<void> {

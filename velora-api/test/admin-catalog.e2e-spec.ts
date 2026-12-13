@@ -214,6 +214,15 @@ describe('Admin catalog', () => {
       expect(await post({ gender: 'OTHER', sizeGuide: [] })).toMatchObject(
         invalid('gender', 'sizeGuide'),
       );
+      const guide = (sizeGuide: object) => post({ sizeGuide });
+      expect(await guide({ columns: [], rows: [['M']] })).toMatchObject(
+        invalid('sizeGuide.columns', 'sizeGuide.rows'),
+      );
+      for (const rows of [[['M']], [['M', 38]], ['M'], []]) {
+        expect(await guide({ columns: ['Size', 'Chest'], rows })).toMatchObject(
+          invalid('sizeGuide.rows'),
+        );
+      }
       expect(await post({ attributes: [{ key: 'Fit', value: '' }] })).toMatchObject(
         invalid('attributes.0.value'),
       );
@@ -280,7 +289,13 @@ describe('Admin catalog', () => {
       });
       const second = await admin.send<Row[]>('get', '/admin/products?limit=1&page=2');
       expect(second.body.data).toMatchObject([
-        { slug: sneaker.slug, variantCount: 2, totalStock: 7, category: { name: 'Sneakers' } },
+        {
+          slug: sneaker.slug,
+          variantCount: 2,
+          totalStock: 7,
+          category: { name: 'Sneakers' },
+          ageGroup: { name: 'Kids' },
+        },
       ]);
       expect(await list('q=runner')).toEqual([sneaker.slug]);
       expect(await list('q=ar-2')).toEqual([sneaker.slug]);

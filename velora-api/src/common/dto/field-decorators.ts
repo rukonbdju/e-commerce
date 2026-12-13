@@ -23,13 +23,13 @@ export const TransformString = (fn: (value: string) => unknown) =>
 /** May be left out but not set to null. For nullable fields use IsOptional. */
 export const MayOmit = () => ValidateIf((_dto, value) => value !== undefined);
 
-/** Trimmed, non-empty text. */
-export const IsText = (maxLength: number) =>
+/** Trimmed, non-empty text, or with `each` a list of them (not trimmed). */
+export const IsText = (maxLength: number, options?: { each: true }) =>
   applyDecorators(
     TransformString((value) => value.trim()),
-    IsString(),
-    IsNotEmpty(),
-    MaxLength(maxLength),
+    IsString(options),
+    IsNotEmpty(options),
+    MaxLength(maxLength, options),
   );
 
 export const IsSlug = (maxLength: number) =>
@@ -44,7 +44,14 @@ export const IsId = () => applyDecorators(IsInt(), Min(1));
 
 /** A BDT amount that fits DECIMAL(10,2). */
 export const IsMoney = () =>
-  applyDecorators(IsNumber({ maxDecimalPlaces: 2 }), Min(0), Max(99_999_999.99));
+  applyDecorators(
+    IsNumber(
+      { maxDecimalPlaces: 2 },
+      { message: '$property must be a number with at most 2 decimals' },
+    ),
+    Min(0),
+    Max(99_999_999.99),
+  );
 
 export const IsBdPhone = () =>
   applyDecorators(

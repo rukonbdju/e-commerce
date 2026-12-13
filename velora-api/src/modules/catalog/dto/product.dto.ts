@@ -2,6 +2,7 @@ import { OmitType, PartialType } from '@nestjs/mapped-types';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
+  ArrayMinSize,
   Equals,
   IsArray,
   IsBoolean,
@@ -11,6 +12,7 @@ import {
   IsOptional,
   Max,
   Min,
+  ValidateBy,
   ValidateNested,
 } from 'class-validator';
 import {
@@ -32,12 +34,47 @@ import {
 } from '../../../database/models/product.model';
 import { MAX_STOCK_CHANGE } from '../../inventory/inventory.dto';
 
+const isTable = (rows: unknown, columns: unknown): boolean =>
+  Array.isArray(rows) &&
+  rows.length >= 1 &&
+  rows.length <= 50 &&
+  rows.every(
+    (row) =>
+      Array.isArray(row) &&
+      row.length > 0 &&
+      row.length === (Array.isArray(columns) ? columns.length : 0) &&
+      row.every((cell) => typeof cell === 'string' && cell.length <= 40),
+  );
+
 export class ProductAttributeDto {
   @IsText(60)
   key!: string;
 
   @IsText(150)
   value!: string;
+}
+
+/** A measurement table, one cell per column in every row. */
+export class SizeGuideDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(10)
+  @IsText(40, { each: true })
+  columns!: string[];
+
+  @ValidateBy({
+    name: 'isSizeGuideRows',
+    validator: {
+      validate: (rows, args) => isTable(rows, (args?.object as SizeGuideDto).columns),
+      defaultMessage: () =>
+        'rows must be 1 to 50 rows with one text of up to 40 letters per column',
+    },
+  })
+  rows!: string[][];
+
+  @MayOmit()
+  @IsText(300)
+  note?: string;
 }
 
 /** New products are drafts; publishing is an update, once there are variants. */
@@ -75,7 +112,9 @@ export class CreateProductDto {
 
   @IsOptional()
   @IsObject()
-  sizeGuide?: Record<string, unknown> | null;
+  @ValidateNested()
+  @Type(() => SizeGuideDto)
+  sizeGuide?: SizeGuideDto | null;
 
   @IsMoney()
   basePrice!: number;
