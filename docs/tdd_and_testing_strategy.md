@@ -115,7 +115,7 @@ flowchart TB
 | **TC-CHK-04** | Delivery fee & Free Delivery calculation | Inside Dhaka = ৳80, Outside Dhaka = ৳140, Free threshold = ৳3,000 | Order A: Dhaka ৳2,000; Order B: Sylhet ৳2,000; Order C: Sylhet ৳3,200 | Order A fee = ৳80; Order B fee = ৳140; Order C fee = ৳0 | P0 |
 | **TC-CHK-05** | Concurrent stock validation (Race Condition) | Variant 401 has `stock_quantity = 1` | 10 parallel `POST /orders` with unique `Idempotency-Key`s | Exactly 1 × `201 Created`, 9 × `409 Conflict`, DB `stock_quantity = 0` | P0 |
 | **TC-CHK-06** | Duplicate submission prevented via Idempotency-Key | Order already created with Key `UUID-1` | Repeat `POST /orders` with same `Idempotency-Key: UUID-1` | `200 OK` returning original order; no duplicate row or double stock deduction | P0 |
-| **TC-CHK-07** | Strict COD-only validation | Cart has 1 item | `POST /orders` with `{ paymentMethod: "BKASH" }` or `"CARD"` | `400 Bad Request` (`ONLY_COD_SUPPORTED`) | P0 |
+| **TC-CHK-07** | Strict COD-only validation | Cart has 1 item | `POST /orders` with `{ paymentMethod: "BKASH" }` or `"CARD"` | `400 Bad Request` (`INVALID_PAYMENT_METHOD`) | P0 |
 | **TC-CHK-08** | COD order cap & blacklisted phone enforced | `max_cod_amount = 25000`; `01900000000` blacklisted | Order 1: total ৳28,000; Order 2: phone `01900000000` | Order 1 → `400` (`COD_CAP_EXCEEDED`); Order 2 → `403` (`PHONE_BLACKLISTED`) | P0 |
 
 ### 4.4 Order Lifecycle & Inventory Restoration Scenarios

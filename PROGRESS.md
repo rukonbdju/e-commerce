@@ -2,7 +2,7 @@
 
 Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale notes.
 
-**Next:** T-13 (T-04 needs the user's Plesk access)
+**Next:** T-14 (T-04 needs the user's Plesk access)
 
 | Task | What | Needs | Status | Agent |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 | T-10 | ISR, SEO, sitemap, revalidate | 09 | DONE | Claude |
 | T-11 | Cart API and UI | 05 09 | DONE | Claude |
 | T-12 | Delivery zones, coupons, BD phone | 02 | DONE | Claude |
-| T-13 | Atomic COD checkout API | 11 12 | TODO | |
+| T-13 | Atomic COD checkout API | 11 12 | DONE | Claude |
 | T-14 | Checkout UI and confirmation | 13 | TODO | |
 | T-15 | Admin orders, status, cash, invoice | 07 13 | TODO | |
 | T-16 | Order tracking and customer account | 03 13 | TODO | |
@@ -32,18 +32,20 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 - T-04 and T-20 need the user's Plesk access and credentials.
 - Seed: `db:seed:init` creates the Admin from `ADMIN_*` env vars, plus settings, age groups, sizes and delivery zones, each only if missing.
 - T-05 also built inventory, settings, `audit_logs` and the public catalog API (`/categories`, `/products`, `/products/filters`, `/products/:slug`). Left for later: `/products/:slug/related` (T-17).
-- Stock: change it only via `InventoryService.applyChange` on a locked variant. T-13 must add the foreign key `inventory_movements.order_id` -> `orders`. Audit admin actions with `recordAudit`.
+- Stock: change it only via `InventoryService.applyChange` on a locked variant. Audit admin actions with `recordAudit`.
 - Web auth: call the API only through `velora-web/src/lib/api-client.ts`; it runs one `/auth/refresh` at a time across tabs. A page load costs one refresh, and the API allows 20 per 15 minutes per IP.
 - UI library (T-08): `components/ui/` and `components/storefront/`. Pass `size="md"` to buttons and fields on the storefront; the default is the compact admin size. `showToast` (`store/toast.ts`) works anywhere, but a toast sits behind an open modal or drawer, so show errors inside those.
 - Storefront (T-09): server data comes from `lib/api-server.ts`. It sends `REVALIDATE_SECRET`, which exempts it from the API's rate limit, so it must equal `NEXT_REVALIDATE_SECRET`. `/categories/[slug]` also serves age groups. URLs with a key from `lib/filter-keys.ts` are rewritten to the dynamic `filtered/` route, which keeps the plain page on ISR.
 - `next build` works without the API: pages then start with empty content. After each deploy, once both apps are up, run `npm run revalidate` in `velora-web` (T-04, T-20). Tags in use: `home`, `products`, `product:<slug>`, `categories`, `category:<slug>`, `settings`.
-- Revalidation (T-10): new admin controllers that change storefront data need `@ClearsStorefront(...tags)` or `@ClearsProduct()` (`modules/revalidation/clears-storefront.ts`). `InventoryService.applyChange` already clears a product that sells out or is restocked, so T-13 needs nothing. The API needs `NEXT_REVALIDATE_URL`; a failed call is only logged.
+- Revalidation (T-10): new admin controllers that change storefront data need `@ClearsStorefront(...tags)` or `@ClearsProduct()` (`modules/revalidation/clears-storefront.ts`). `InventoryService.applyChange` already clears a product that sells out or is restocked. The API needs `NEXT_REVALIDATE_URL`; a failed call is only logged.
 - SEO (T-10): a page that sets `openGraph` must use `openGraph()` from `lib/seo.ts`. T-16: add `/track-order` to `app/sitemap.ts`.
 - Don't add `loading.tsx` to category or product routes: streaming turns their 404s into 200s.
 - Cart (T-11): on the web, use it only through `lib/cart.ts`. `CartSync` merges the guest cart as soon as a customer session appears, so T-16's login needs no cart code, but T-16 must restore the customer's session on the storefront after a reload. The price-change alert compares with prices kept in `localStorage`. The API deletes expired guest carts (30 days) when it creates new ones.
-- T-13: lock the cart row first, then the variants in ID order, then the coupon. COD caps are checked at checkout, not in the cart. Send `Idempotency-Key` through the `headers` argument of `api.post`. `/checkout` is a 404 until T-14.
-- Delivery and coupons (T-12): T-13 uses `DeliveryService.resolveZone`, `CouponsService.apply` (pass the transaction, then increment `usedCount`) and `orderTotals`, and builds `POST /orders/preview`. A coupon's use is not given back when an order is cancelled; the specs don't say, so ask in T-15.
+- Orders (T-13): `POST /orders` and `/orders/preview`, in `modules/orders`. Every transaction that needs several locks takes them in this order: cart, products, variants (by ID), coupon, settings. T-15/T-16: lock the order row before its variants, and restore stock only if `stockRestored` is false.
+- T-14: send a v4 UUID as `Idempotency-Key` through the `headers` argument of `api.post`; keep it for retries and make a new one after a changed form. `POST /orders` returns only number, status and totals, so keep the items for the confirmation page. Leave empty optional fields out. `/checkout` is a 404 until then.
+- Coupons (T-12): a coupon's use is not given back when an order is cancelled; the specs don't say, so ask in T-15.
 - T-14: `GET /delivery-zones` returns the zones and all divisions with their districts. Zones match areas by exact name (Savar, Dhamrai...), so offer the mapped areas as choices; a misspelled one pays its district's charge.
+- Order emails (T-13): sent after the commit by `OrderNotificationsService`, which records each in `notifications`. T-15 can add status emails there. Password-reset and contact emails are not recorded yet, though doc 11 expects it (T-19).
 - T-17: wishlist hearts go in `ProductCard`'s `action`.
 - Before launch (T-20): the user must review the trust page texts (returns: complete order, within 7 days) and supply a hero photo. `POST /contact` mails `ADMIN_ALERT_EMAIL`; sending through real SMTP is untested.
 - The web build downloads its fonts from Google, so the build machine needs internet access (T-04).

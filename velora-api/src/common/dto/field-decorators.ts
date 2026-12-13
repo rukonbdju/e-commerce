@@ -14,6 +14,7 @@ import {
   Min,
   ValidateBy,
   ValidateIf,
+  type ValidationOptions,
 } from 'class-validator';
 import { isValidBdPhone, normalizeBdPhone } from '../utils/bd-phone.util';
 
@@ -63,16 +64,22 @@ export const IsInstant = () =>
     IsDate({ message: '$property must be a date and time' }),
   );
 
-export const IsBdPhone = () =>
+/** Makes a failure respond with this code instead of VALIDATION_ERROR (see app.setup.ts). */
+export const withCode = (code: string): ValidationOptions => ({ context: { code } });
+
+export const IsBdPhone = (options?: ValidationOptions) =>
   applyDecorators(
     TransformString((value) => (isValidBdPhone(value) ? normalizeBdPhone(value) : value)),
-    ValidateBy({
-      name: 'isBdPhone',
-      validator: {
-        validate: (value) => typeof value === 'string' && isValidBdPhone(value),
-        defaultMessage: () => 'phone must be a Bangladesh mobile number',
+    ValidateBy(
+      {
+        name: 'isBdPhone',
+        validator: {
+          validate: (value) => typeof value === 'string' && isValidBdPhone(value),
+          defaultMessage: () => 'phone must be a Bangladesh mobile number',
+        },
       },
-    }),
+      options,
+    ),
   );
 
 // Query strings hold only text, so these convert before validating.
