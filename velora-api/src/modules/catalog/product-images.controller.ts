@@ -11,11 +11,13 @@ import {
 } from '@nestjs/common';
 import { AdminOnly } from '../../common/decorators/admin-only.decorator';
 import { ImagesInterceptor } from '../media/images-interceptor';
+import { ClearsProduct } from '../revalidation/clears-storefront';
 import { UpdateProductImageDto } from './dto/product.dto';
 import { ProductImagesService } from './product-images.service';
 
 @Controller('admin/products/:id/images')
 @AdminOnly()
+@ClearsProduct()
 export class ProductImagesController {
   constructor(private readonly images: ProductImagesService) {}
 

@@ -3,6 +3,7 @@ import type {
   Facets,
   ProductCardData,
   ProductDetail,
+  SitemapData,
   StoreSettings,
   Taxonomy,
 } from '@/types/storefront';
@@ -68,6 +69,17 @@ export const getTaxonomy = async () =>
     await orFallback(fetchApi<Taxonomy>('/categories', { revalidate: 300, tags: ['categories'] }), {
       data: { categories: [], ageGroups: [] },
     })
+  ).data;
+
+export const getSitemapData = async () =>
+  (
+    await orFallback(
+      fetchApi<SitemapData>('/seo/sitemap-data', {
+        revalidate: 3600,
+        tags: ['products', 'categories'],
+      }),
+      { data: { categories: [], ageGroups: [], products: [] } },
+    )
   ).data;
 
 export interface ProductPage {

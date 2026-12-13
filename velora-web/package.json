@@ -2,7 +2,9 @@
   "name": "velora-web",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": ">=20.19 <23" },
+  "engines": {
+    "node": ">=20.19 <23"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -10,7 +12,8 @@
     "lint": "eslint .",
     "format": "prettier --write src",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "revalidate": "node scripts/revalidate.mjs"
   },
   "dependencies": {
     "next": "^16.5.1",

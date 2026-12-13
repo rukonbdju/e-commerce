@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/storefront/breadcrumbs';
+import { JsonLd } from '@/components/storefront/json-ld';
 import { ProductView } from '@/components/storefront/product-view';
 import { Accordion } from '@/components/ui/accordion';
 import { getProduct, getSettings, getTaxonomy } from '@/lib/api-server';
 import { formatBDT } from '@/lib/formatters';
 import { categoryHref, categoryPath } from '@/lib/navigation';
+import { productJsonLd, productMetadata } from '@/lib/seo';
 import type { ProductDetail } from '@/types/storefront';
 
 export const revalidate = 60;
@@ -19,18 +21,11 @@ interface Props {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = await getProduct((await params).slug);
-  if (!product) return { title: 'Product not found' };
-  const { name, slug, metaTitle, metaDescription, shortDescription } = product;
-  return {
-    title: metaTitle ?? name,
-    description:
-      metaDescription ??
-      [`Buy ${name} online in Bangladesh with Cash on Delivery.`, shortDescription]
-        .filter(Boolean)
-        .join(' '),
-    alternates: { canonical: `/products/${slug}` },
-  };
+  const [product, { storeName }] = await Promise.all([
+    getProduct((await params).slug),
+    getSettings(),
+  ]);
+  return product ? productMetadata(product, storeName) : { title: 'Product not found' };
 }
 
 function Details({ product: { description, attributes, brand } }: { product: ProductDetail }) {
@@ -64,6 +59,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="container-page py-4">
+      <JsonLd data={productJsonLd(product)} />
       <Breadcrumbs
         links={parents.map((category) => ({
           label: category.name,

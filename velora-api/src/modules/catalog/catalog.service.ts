@@ -12,7 +12,12 @@ import {
   type ProductImage,
   type ProductVariant,
 } from '../../database/models';
-import { buildCategoryTree, categoryIdsUnder, type CategoryNode } from './category-tree';
+import {
+  buildCategoryTree,
+  categoryIds,
+  categoryIdsUnder,
+  type CategoryNode,
+} from './category-tree';
 import type { CatalogQueryDto, CatalogScopeDto } from './dto/catalog-query.dto';
 import { productDetails, WITH_IMAGES, withVariants } from './product-includes';
 import { toBooleanSearch } from './search-terms';
@@ -107,6 +112,24 @@ export class CatalogService {
       }),
     ]);
     return { categories, ageGroups };
+  }
+
+  /** Every public page whose address depends on data. */
+  async sitemap() {
+    const attributes = ['slug', 'updatedAt'];
+    const [categories, ageGroups, products] = await Promise.all([
+      this.activeCategories(),
+      AgeGroup.findAll({ attributes, where: { isActive: true }, order: BY_SORT_ORDER }),
+      Product.findAll({ attributes, where: { status: 'ACTIVE' }, order: ['id'] }),
+    ]);
+    // The tree leaves out categories inside a hidden one.
+    const visible = new Set(categoryIds(buildCategoryTree(categories)));
+    const page = ({ slug, updatedAt }: { slug: string; updatedAt: Date }) => ({ slug, updatedAt });
+    return {
+      categories: categories.filter(({ id }) => visible.has(id)).map(page),
+      ageGroups: ageGroups.map(page),
+      products: products.map(page),
+    };
   }
 
   async list(query: CatalogQueryDto) {
@@ -279,8 +302,11 @@ export class CatalogService {
   }
 
   private async categoryTree(): Promise<CategoryNode[]> {
-    const categories = await Category.findAll({ where: { isActive: true }, order: BY_SORT_ORDER });
-    return buildCategoryTree(categories);
+    return buildCategoryTree(await this.activeCategories());
+  }
+
+  private activeCategories(): Promise<Category[]> {
+    return Category.findAll({ where: { isActive: true }, order: BY_SORT_ORDER });
   }
 
   private select<T extends object>(sql: string, replacements: Values): Promise<T[]> {

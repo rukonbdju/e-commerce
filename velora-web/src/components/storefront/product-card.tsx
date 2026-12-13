@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { discountPercent } from '@/lib/formatters';
+import { productHref } from '@/lib/navigation';
 import type { ProductCardData } from '@/types/storefront';
 import { ColorDots } from './color-swatch';
 import { Price } from './price';
@@ -61,7 +62,7 @@ export function ProductCard({
       <div className="mt-3 space-y-1.5">
         <h3 className="line-clamp-2 body-sm">
           {/* The link covers the whole card. */}
-          <Link href={`/products/${slug}`} className="after:absolute after:inset-0">
+          <Link href={productHref(slug)} className="after:absolute after:inset-0">
             {name}
           </Link>
         </h3>

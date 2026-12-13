@@ -17,6 +17,7 @@ import { slugFor } from '../../common/utils/slug.util';
 import { definedOnly, findOrFail } from '../../database/model-helpers';
 import { AgeGroup, Brand, Category, Color, Size } from '../../database/models';
 import { ImagesInterceptor } from '../media/images-interceptor';
+import { ClearsStorefront } from '../revalidation/clears-storefront';
 import { CategoryImagesService } from './category-images.service';
 import {
   CreateAgeGroupDto,
@@ -52,6 +53,7 @@ async function removeRow<M extends Model>(model: ModelStatic<M>, id: number): Pr
 
 @Controller('admin/categories')
 @AdminOnly()
+@ClearsStorefront('categories', 'products')
 export class AdminCategoriesController {
   constructor(private readonly images: CategoryImagesService) {}
 
@@ -108,6 +110,7 @@ export class AdminCategoriesController {
 
 @Controller('admin/attributes/age-groups')
 @AdminOnly()
+@ClearsStorefront('categories', 'products')
 export class AgeGroupsController {
   @Get()
   list() {
@@ -132,6 +135,7 @@ export class AgeGroupsController {
 
 @Controller('admin/attributes/sizes')
 @AdminOnly()
+@ClearsStorefront('categories', 'products')
 export class SizesController {
   @Get()
   list() {
@@ -156,6 +160,7 @@ export class SizesController {
 
 @Controller('admin/attributes/colors')
 @AdminOnly()
+@ClearsStorefront('categories', 'products')
 export class ColorsController {
   @Get()
   list() {
@@ -180,6 +185,7 @@ export class ColorsController {
 
 @Controller('admin/attributes/brands')
 @AdminOnly()
+@ClearsStorefront('categories', 'products')
 export class BrandsController {
   @Get()
   list() {

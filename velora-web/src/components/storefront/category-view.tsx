@@ -1,9 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getFacets, getProducts, getTaxonomy, type CachePolicy } from '@/lib/api-server';
+import {
+  getFacets,
+  getProducts,
+  getSettings,
+  getTaxonomy,
+  type CachePolicy,
+} from '@/lib/api-server';
 import { facetQuery, listingHref, PAGE_SIZE, toQuery, type ListingFilters } from '@/lib/listing';
 import { categoryHref, categoryPath, type NavLink } from '@/lib/navigation';
+import { openGraph } from '@/lib/seo';
 import type { Taxonomy } from '@/types/storefront';
 import { Breadcrumbs } from './breadcrumbs';
 import { Listing } from './listing';
@@ -52,14 +59,17 @@ export function findLanding(
 }
 
 export async function categoryMetadata(slug: string, page?: number): Promise<Metadata> {
-  const landing = findLanding(await getTaxonomy(), slug);
+  const [taxonomy, { storeName }] = await Promise.all([getTaxonomy(), getSettings()]);
+  const landing = findLanding(taxonomy, slug);
   if (!landing) return { title: 'Page not found' };
+  const path = listingHref(categoryHref(slug), { page });
   return {
     title: page ? `${landing.name}, page ${page}` : landing.name,
     description:
       landing.description ??
       `Shop ${landing.name} online in Bangladesh with Cash on Delivery nationwide.`,
-    alternates: { canonical: listingHref(categoryHref(slug), { page }) },
+    alternates: { canonical: path },
+    openGraph: openGraph(storeName, path),
   };
 }
 

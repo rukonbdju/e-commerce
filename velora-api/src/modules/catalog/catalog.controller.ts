@@ -11,6 +11,11 @@ export class CatalogController {
     return this.catalog.categories();
   }
 
+  @Get('seo/sitemap-data')
+  sitemap() {
+    return this.catalog.sitemap();
+  }
+
   @Get('products')
   list(@Query() query: CatalogQueryDto) {
     return this.catalog.list(query);

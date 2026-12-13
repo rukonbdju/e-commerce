@@ -8,6 +8,7 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import { MAIL_TRANSPORT, type MailTransport } from '../src/modules/mail/mail.service';
 import { FILE_STORE, type FileStore } from '../src/modules/media/media.service';
+import { TAG_SENDER, type TagSender } from '../src/modules/revalidation/revalidation.service';
 import { assertTestDatabase } from './test-database';
 
 interface TestAppOptions {
@@ -15,21 +16,25 @@ interface TestAppOptions {
   controllers?: Type[];
   sendMail?: MailTransport['sendMail'];
   fileStore?: FileStore;
+  sendTags?: TagSender;
 }
 
 const offline = () => Promise.reject(new Error('Pass a fileStore to this test app'));
 
-/** The real app, except that no email or file leaves it. */
+/** The real app, except that no email, file or request leaves it. */
 export async function createTestApp({
   controllers = [],
   sendMail = () => Promise.resolve(),
   fileStore = { upload: offline, delete: offline },
+  sendTags = () => Promise.resolve(),
 }: TestAppOptions = {}): Promise<NestExpressApplication> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule], controllers })
     .overrideProvider(MAIL_TRANSPORT)
     .useValue({ sendMail } satisfies MailTransport)
     .overrideProvider(FILE_STORE)
     .useValue(fileStore)
+    .overrideProvider(TAG_SENDER)
+    .useValue(sendTags)
     .compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>();
   configureApp(app);
