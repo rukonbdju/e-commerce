@@ -206,7 +206,8 @@ describe('Public catalog', () => {
         isPrimary: true,
       });
       await ProductAttribute.create({ productId: sneaker.id, key: 'Season', value: 'All' });
-      await sneaker.update({ sizeGuide: { rows: [] } });
+      const sizeGuide = { columns: ['EU', 'Foot (cm)'], rows: [['30', '18.5']] };
+      await sneaker.update({ sizeGuide });
       await createVariant(taxonomy, {
         productId: sneaker.id,
         sku: 'HIDDEN',
@@ -223,7 +224,7 @@ describe('Public catalog', () => {
         ageGroup: { name: 'Kids', slug: 'kids', ageRangeLabel: '2-12 Years' },
         gender: 'UNISEX',
         productType: 'FOOTWEAR',
-        sizeGuide: { rows: [] },
+        sizeGuide,
         averageRating: 0,
         images: [
           { url: 'https://ik.example/1.jpg', altText: 'Black', isPrimary: true },

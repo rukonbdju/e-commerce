@@ -3,6 +3,7 @@ import { InventoryModule } from '../inventory/inventory.module';
 import { MediaModule } from '../media/media.module';
 import { CatalogController } from './catalog.controller';
 import { CatalogService } from './catalog.service';
+import { CategoryImagesService } from './category-images.service';
 import { ProductImagesController } from './product-images.controller';
 import { ProductImagesService } from './product-images.service';
 import { AdminProductsController } from './products.controller';
@@ -27,6 +28,6 @@ import {
     AdminProductsController,
     ProductImagesController,
   ],
-  providers: [CatalogService, ProductsService, ProductImagesService],
+  providers: [CatalogService, CategoryImagesService, ProductsService, ProductImagesService],
 })
 export class CatalogModule {}

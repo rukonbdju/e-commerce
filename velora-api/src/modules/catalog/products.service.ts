@@ -7,6 +7,7 @@ import { Page, pageWindow } from '../../common/pagination';
 import { slugFor } from '../../common/utils/slug.util';
 import { contains, definedOnly, findOrFail } from '../../database/model-helpers';
 import {
+  AgeGroup,
   Category,
   Color,
   Product,
@@ -50,6 +51,7 @@ export class ProductsService {
       },
       include: [
         { model: Category, attributes: ['id', 'name'] },
+        { model: AgeGroup, attributes: ['id', 'name'] },
         WITH_IMAGES,
         { model: ProductVariant, separate: true, attributes: ['productId', 'stockQuantity'] },
       ],

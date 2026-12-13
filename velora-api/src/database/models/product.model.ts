@@ -30,6 +30,13 @@ export type ProductType = (typeof PRODUCT_TYPES)[number];
 export const PRODUCT_STATUSES = ['DRAFT', 'ACTIVE', 'ARCHIVED'] as const;
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
 
+/** A measurement table with one cell per column in every row. */
+export interface SizeGuide {
+  columns: string[];
+  rows: string[][];
+  note?: string;
+}
+
 @Table({ tableName: 'products', paranoid: true })
 export class Product extends Model<InferAttributes<Product>, InferCreationAttributes<Product>> {
   @Column({ type: DataType.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true })
@@ -66,7 +73,7 @@ export class Product extends Model<InferAttributes<Product>, InferCreationAttrib
   declare description: string;
 
   @Column(jsonColumn('sizeGuide', 'size_guide_json'))
-  declare sizeGuide: CreationOptional<Record<string, unknown> | null>;
+  declare sizeGuide: CreationOptional<SizeGuide | null>;
 
   @Column({ type: DataType.DECIMAL(10, 2), allowNull: false })
   declare basePrice: number;

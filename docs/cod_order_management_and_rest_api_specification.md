@@ -289,8 +289,9 @@ The system supports **Cash on Delivery (COD) ONLY**.
 | Method | Path | Purpose |
 | :--- | :--- | :--- |
 | `GET` / `POST` / `PATCH` / `DELETE` | `/admin/categories` (`/:id`) | Category & subcategory CRUD. |
+| `POST` / `DELETE` | `/admin/categories/:id/image` | Upload or replace the banner (one file, form field `image`, ≤ 5 MB, JPG/PNG/WEBP), or remove it. The old file is deleted from ImageKit.io. |
 | `GET` / `POST` / `PATCH` / `DELETE` | `/admin/attributes/[age-groups|sizes|colors|brands]` | Manage configurable age groups, sizes, colors, and optional brand reference list. |
-| `GET` / `POST` / `PATCH` / `DELETE` | `/admin/products` (`/:id`) | Product CRUD (with optional `brandId`) + attributes + size guide JSON. |
+| `GET` / `POST` / `PATCH` / `DELETE` | `/admin/products` (`/:id`) | Product CRUD (with optional `brandId`) + attributes + size guide JSON (`{ columns: string[], rows: string[][], note?: string }`, one cell per column in every row). |
 | `POST` / `PATCH` / `DELETE` | `/admin/products/:id/variants` (`/:variantId`) | Variant CRUD (SKU, Size, Color, Price, Sale Price, Stock). |
 | `POST` | `/admin/products/:id/images` | `multipart/form-data` upload → NestJS validates (≤ 5 MB, JPG/PNG/WEBP) → uploads to ImageKit.io → saves `fileId` & `url`. |
 | `PATCH` / `DELETE` | `/admin/products/:id/images/:imageId` | Set `isPrimary` / `sortOrder`, or delete from both ImageKit.io and MariaDB. |

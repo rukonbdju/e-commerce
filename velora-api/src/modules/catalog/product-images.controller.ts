@@ -20,7 +20,7 @@ export class ProductImagesController {
   constructor(private readonly images: ProductImagesService) {}
 
   @Post()
-  @UseInterceptors(ImagesInterceptor)
+  @UseInterceptors(ImagesInterceptor('images', 8))
   upload(
     @Param('id', ParseIntPipe) id: number,
     @UploadedFiles() files: Express.Multer.File[] | undefined,
