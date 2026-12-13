@@ -1,0 +1,128 @@
+'use client';
+
+import { useState, type ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
+import { CheckboxField } from '@/components/ui/field';
+import { useAction, useQuery } from '@/hooks/use-api';
+import { api } from '@/lib/api-client';
+import { ErrorMessage, ListState, Table } from './common';
+import { RecordModal, type RecordField } from './record-modal';
+
+interface ManagedRecord {
+  id: number;
+  name: string;
+  isActive: boolean;
+}
+
+/** The list of a simple record type, with everything needed to change it. */
+export function RecordManager<T extends ManagedRecord>({
+  noun,
+  path,
+  empty,
+  columns,
+  fields,
+  arrange = (records) => records,
+  renderModalExtra,
+}: {
+  noun: string;
+  path: string;
+  empty: string;
+  columns: { label: string; render: (record: T) => ReactNode }[];
+  fields: (record: T | null, all: T[]) => RecordField[];
+  /** Puts the records in the order to show. */
+  arrange?: (records: T[]) => T[];
+  renderModalExtra?: (record: T, reload: () => void) => ReactNode;
+}) {
+  const list = useQuery<T[]>(path);
+  const records = list.data ?? [];
+  const { busy, error, run } = useAction();
+  const [editingId, setEditingId] = useState<number | 'new' | null>(null);
+  const editing = records.find(({ id }) => id === editingId) ?? null;
+
+  async function change(request: () => Promise<unknown>) {
+    await run(request);
+    list.reload();
+  }
+
+  function remove({ id, name }: T) {
+    if (!window.confirm(`Delete "${name}"? This cannot be undone.`)) return;
+    void change(() => api.delete(`${path}/${id}`));
+  }
+
+  return (
+    <>
+      <div className="mb-4 flex justify-end">
+        <Button disabled={!list.data} onClick={() => setEditingId('new')}>
+          Add {noun}
+        </Button>
+      </div>
+      <ErrorMessage error={error} />
+      <ListState list={list} empty={empty}>
+        <Table
+          label={noun}
+          head={[
+            ...columns.map(({ label }) => label),
+            'Active',
+            <span key="x" className="sr-only">
+              Actions
+            </span>,
+          ]}
+        >
+          {arrange(records).map((record) => (
+            <tr key={record.id}>
+              {columns.map(({ label, render }) => (
+                <td key={label}>{render(record)}</td>
+              ))}
+              <td>
+                <CheckboxField
+                  label={`${record.name} is active`}
+                  hideLabel
+                  checked={record.isActive}
+                  disabled={busy}
+                  onChange={({ target }) =>
+                    void change(() =>
+                      api.patch(`${path}/${record.id}`, { isActive: target.checked }),
+                    )
+                  }
+                />
+              </td>
+              <td className="text-right whitespace-nowrap">
+                <Button
+                  variant="link"
+                  aria-label={`Edit ${record.name}`}
+                  onClick={() => setEditingId(record.id)}
+                >
+                  Edit
+                </Button>
+                <Button
+                  variant="link"
+                  className="ml-2 text-danger"
+                  aria-label={`Delete ${record.name}`}
+                  disabled={busy}
+                  onClick={() => remove(record)}
+                >
+                  Delete
+                </Button>
+              </td>
+            </tr>
+          ))}
+        </Table>
+      </ListState>
+      {(editingId === 'new' || editing) && (
+        <RecordModal
+          noun={noun}
+          path={path}
+          record={editing}
+          fields={fields(editing, records)}
+          onClose={() => setEditingId(null)}
+          onSaved={() => {
+            setEditingId(null);
+            list.reload();
+          }}
+        >
+          {editing && renderModalExtra?.(editing, list.reload)}
+        </RecordModal>
+      )}
+    </>
+  );
+}
