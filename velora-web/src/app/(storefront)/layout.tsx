@@ -5,6 +5,7 @@ import { Footer } from '@/components/storefront/footer';
 import { Header } from '@/components/storefront/header';
 import { getFacets, getSettings, getTaxonomy } from '@/lib/api-server';
 import { buildNavigation } from '@/lib/navigation';
+import { openGraph } from '@/lib/seo';
 import { FOOTER_LINKS } from '@/lib/trust-pages';
 
 // No page here may read cookies or headers: that would turn off its caching.
@@ -14,6 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: storeName, template: `%s | ${storeName}` },
     description: tagline ?? undefined,
+    openGraph: openGraph(storeName),
+    twitter: { card: 'summary_large_image' },
   };
 }
 

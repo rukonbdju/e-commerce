@@ -65,6 +65,14 @@ export interface Taxonomy {
   ageGroups: AgeGroupSummary[];
 }
 
+export interface SitemapPage {
+  slug: string;
+  updatedAt: string;
+}
+
+/** `GET /seo/sitemap-data`. */
+export type SitemapData = Record<'categories' | 'ageGroups' | 'products', SitemapPage[]>;
+
 type Counted<T> = T & { count: number };
 
 /** `GET /products/filters`. */

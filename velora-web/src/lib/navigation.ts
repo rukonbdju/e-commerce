@@ -15,6 +15,7 @@ export interface NavItem extends NavLink {
 }
 
 export const categoryHref = (slug: string) => `/categories/${slug}`;
+export const productHref = (slug: string) => `/products/${slug}`;
 
 /** The categories from the home page down to this one; empty if there is none. */
 export function categoryPath(categories: CategoryNode[], slug: string): CategoryNode[] {

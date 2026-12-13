@@ -1,16 +1,21 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { JsonLd } from '@/components/storefront/json-ld';
 import { ProductGrid } from '@/components/storefront/product-grid';
 import { ProductImage } from '@/components/storefront/product-image';
 import { buttonClass } from '@/components/ui/button';
 import { Icon, type IconName } from '@/components/ui/icons';
 import { getProducts, getSettings, getTaxonomy, type CachePolicy } from '@/lib/api-server';
 import { categoryHref } from '@/lib/navigation';
+import { openGraph, storeJsonLd } from '@/lib/seo';
 import type { AgeGroupSummary, ProductCardData, StorefrontImage } from '@/types/storefront';
 
 export const revalidate = 300;
 
-export const metadata: Metadata = { alternates: { canonical: '/' } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { storeName } = await getSettings();
+  return { alternates: { canonical: '/' }, openGraph: openGraph(storeName, '/') };
+}
 
 const CACHE: CachePolicy = { revalidate: 300, tags: ['home', 'products'] };
 
@@ -76,12 +81,13 @@ function ProductRow({
 }
 
 export default async function HomePage() {
-  const [{ storeName, tagline }, { ageGroups }, newest, featured] = await Promise.all([
+  const [settings, { ageGroups }, newest, featured] = await Promise.all([
     getSettings(),
     getTaxonomy(),
     getProducts({ limit: 8 }, CACHE),
     getProducts({ featured: true, limit: 4 }, CACHE),
   ]);
+  const { storeName, tagline } = settings;
   // Age groups have no picture of their own, so each shows its newest product.
   const pictures = await Promise.all(
     ageGroups.map(async ({ slug }) => {
@@ -92,6 +98,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={storeJsonLd(settings)} />
       <section className="bg-subtle">
         <div className="container-page flex min-h-[60vh] flex-col items-center justify-center py-16 text-center">
           <h1 className="max-w-3xl display-xl">{tagline ?? storeName}</h1>
