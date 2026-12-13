@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { ProductCardData } from '@/types/storefront';
@@ -20,6 +20,7 @@ const product: ProductCardData = {
     colorId: null,
     isPrimary: true,
   },
+  hoverImage: null,
   price: 3850,
   salePrice: 3450,
   effectivePrice: 3450,
@@ -117,5 +118,44 @@ describe('Header', () => {
     expect(screen.getByRole('link', { name: 'Bag, 1 item' })).toBeInTheDocument();
     rerender(<Header storeName="VELORA" links={links} />);
     expect(screen.getByRole('link', { name: 'Bag' })).toBeInTheDocument();
+  });
+});
+
+describe('mega menu', () => {
+  const links = [
+    {
+      label: 'Kids',
+      href: '/categories/kids',
+      sections: [
+        {
+          label: 'Footwear',
+          href: '/categories/footwear?ageGroup=kids',
+          links: [{ label: 'Sneakers', href: '/categories/sneakers?ageGroup=kids' }],
+        },
+      ],
+    },
+  ];
+
+  it('opens with its button, and Escape closes it and gives focus back', async () => {
+    render(<Header storeName="VELORA" links={links} />);
+    const button = screen.getByRole('button', { name: 'Kids menu', expanded: false });
+    expect(screen.queryByRole('link', { name: 'Sneakers' })).not.toBeInTheDocument();
+    await userEvent.click(button);
+    act(() => screen.getByRole('link', { name: 'Sneakers' }).focus());
+    await userEvent.keyboard('{Escape}');
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveFocus();
+  });
+
+  it('lists the same links in the mobile menu', async () => {
+    render(<Header storeName="VELORA" links={links} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+    const menu = within(screen.getByRole('dialog', { name: 'Menu' }));
+    await userEvent.click(menu.getByText('Kids'));
+    expect(menu.getByRole('link', { name: 'All Kids' })).toHaveAttribute(
+      'href',
+      '/categories/kids',
+    );
+    expect(menu.getByRole('link', { name: 'Sneakers' })).toBeInTheDocument();
   });
 });

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { NavLink } from './header';
+import type { NavLink } from '@/lib/navigation';
 
 export function Footer({
   storeName,

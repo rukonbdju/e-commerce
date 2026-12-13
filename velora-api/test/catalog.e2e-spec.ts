@@ -1,5 +1,5 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { Brand, ProductAttribute, ProductImage } from '../src/database/models';
+import { Brand, Product, ProductAttribute, ProductImage } from '../src/database/models';
 import {
   createClient,
   createProduct,
@@ -57,6 +57,7 @@ describe('Public catalog', () => {
       ageGroupId: taxonomy.adults.id,
       gender: 'MEN',
       productType: 'CLOTHING',
+      isFeatured: true,
       brandId: brand.id,
     });
     await createVariant(taxonomy, {
@@ -110,6 +111,7 @@ describe('Public catalog', () => {
         slug: SNEAKER,
         category: { id: taxonomy.sneakers.id, name: 'Sneakers', slug: 'sneakers' },
         image: null,
+        hoverImage: null,
         price: 3850,
         salePrice: 3450,
         effectivePrice: 3450,
@@ -141,10 +143,28 @@ describe('Public catalog', () => {
       ['q=%2B%22*-(%40', []],
       ['sort=price_asc', [SHIRT, SNEAKER]],
       ['sort=price_desc', [SNEAKER, SHIRT]],
+      ['onSale=true', [SNEAKER]],
+      ['onSale=true&size=EU-31', []],
+      ['featured=true', [SHIRT]],
       ['limit=1&page=2', [SNEAKER]],
       ['page=9', []],
     ])('filters by %s', async (query, expected) => {
       expect(await slugs(query)).toEqual(expected);
+    });
+
+    it('gives cards a second image for the hover effect', async () => {
+      const { id: productId } = (await Product.findOne({ where: { slug: SNEAKER } }))!;
+      for (const [sortOrder, name] of ['main', 'hover', 'third'].entries()) {
+        const url = `https://ik.example/${name}.jpg`;
+        await ProductImage.create({ productId, imagekitFileId: name, url, sortOrder });
+      }
+      const { body } = await client.send('get', '/products?q=sneaker');
+      expect(body.data).toMatchObject([
+        {
+          image: { url: 'https://ik.example/main.jpg' },
+          hoverImage: { url: 'https://ik.example/hover.jpg' },
+        },
+      ]);
     });
 
     it('needs one variant that matches every filter', async () => {
@@ -237,7 +257,7 @@ describe('Public catalog', () => {
         {
           id: expect.any(Number) as number,
           sku: 'AR-BLK-30',
-          size: { id: taxonomy.eu30.id, name: 'EU 30', sizeGroup: 'FOOTWEAR' },
+          size: { id: taxonomy.eu30.id, name: 'EU 30', sizeGroup: 'FOOTWEAR', sortOrder: 1 },
           color: { id: taxonomy.black.id, name: 'Black', hexCode: '#1A1A1A' },
           price: 3850,
           salePrice: 3450,

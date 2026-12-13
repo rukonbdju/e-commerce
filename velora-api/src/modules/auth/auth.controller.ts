@@ -1,8 +1,8 @@
 import { Body, Controller, HttpCode, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Throttle } from '@nestjs/throttler';
 import type { CookieOptions, Request, Response } from 'express';
 import { apiError } from '../../common/api-error';
+import { LimitPer15Min } from '../../common/decorators/limit.decorator';
 import { OriginGuard } from '../../common/guards/origin.guard';
 import { AuthService, type Session } from './auth.service';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
@@ -11,8 +11,6 @@ import { RegisterDto } from './dto/register.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { REFRESH_COOKIE, REFRESH_TTL_MS, refreshCookieOptions } from './refresh-cookie';
 import { TokenService, type ClientInfo } from './token.service';
-
-const LimitPer15Min = (limit: number) => Throttle({ default: { limit, ttl: 15 * 60_000 } });
 
 const clientInfo = (req: Request): ClientInfo => ({
   ip: req.ip,

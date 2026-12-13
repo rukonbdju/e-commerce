@@ -1,0 +1,141 @@
+'use client';
+
+import { useEffect, useState, type ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
+import { Rating } from '@/components/ui/rating';
+import { api, ApiError } from '@/lib/api-client';
+import { discountPercent, formatBDT } from '@/lib/formatters';
+import {
+  cheapestVariant,
+  findVariant,
+  initialColorId,
+  sizeForColor,
+  stockText,
+} from '@/lib/variants';
+import { showToast } from '@/store/toast';
+import type { ProductDetail, StorefrontVariant } from '@/types/storefront';
+import { Price } from './price';
+import { ProductGallery } from './product-gallery';
+import { SizeGuideModal } from './size-guide-modal';
+import { VariantSelector } from './variant-selector';
+
+/** The page may be a minute old, so this fetches the current prices and stock. */
+function useLiveVariants({ slug, variants }: ProductDetail): StorefrontVariant[] {
+  const [live, setLive] = useState(variants);
+  useEffect(() => {
+    let current = true;
+    api.get<ProductDetail>(`/products/${slug}`).then(
+      ({ data }) => current && setLive(data.variants),
+      (error: unknown) => {
+        // Unpublished a moment ago. For other errors the page's own stock will do.
+        if (!current || !(error instanceof ApiError) || error.status !== 404) return;
+        setLive((previous) =>
+          previous.map((variant) => ({ ...variant, inStock: false, stockQuantity: 0 })),
+        );
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [slug]);
+  return live;
+}
+
+export function ProductView({
+  product,
+  children,
+}: {
+  product: ProductDetail;
+  /** Goes below the button, such as the product details. */
+  children?: ReactNode;
+}) {
+  const { name, images, sizeGuide, averageRating, reviewCount } = product;
+  const variants = useLiveVariants(product);
+  const [colorId, setColorId] = useState(() => initialColorId(variants, images));
+  const [chosenSizeId, setSizeId] = useState<number | null>(null);
+  const [needsSize, setNeedsSize] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+
+  // Drops a size that the color does not have, or that just sold out.
+  const sizeId = sizeForColor(variants, colorId, chosenSizeId);
+  const selected = findVariant(variants, colorId, sizeId);
+  const shown = selected ?? cheapestVariant(variants, colorId);
+  const soldOut = variants.every(({ inStock }) => !inStock);
+  const percentOff =
+    shown && shown.salePrice !== null ? discountPercent(shown.price, shown.salePrice) : 0;
+
+  function addToBag() {
+    if (!selected) {
+      setNeedsSize(true);
+      return;
+    }
+    // T-11 adds the variant to the bag here.
+    showToast('The bag is coming soon. Please check back shortly.');
+  }
+
+  const addButton = (className: string, label: string) => (
+    <Button size="md" disabled={soldOut} onClick={addToBag} className={className}>
+      {soldOut ? 'Out of Stock' : label}
+    </Button>
+  );
+
+  return (
+    <div className="lg:grid lg:grid-cols-[58fr_42fr] lg:items-start lg:gap-12">
+      <div className="min-w-0 lg:sticky lg:top-24">
+        <ProductGallery images={images} productName={name} colorId={colorId} />
+      </div>
+      <div className="mt-6 lg:mt-0">
+        <h1 className="heading-lg">{name}</h1>
+        {shown && (
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Price price={shown.price} salePrice={shown.salePrice} size="lg" />
+            {percentOff > 0 && <span className="text-sm text-danger">{percentOff}% off</span>}
+            {reviewCount > 0 && <Rating value={averageRating} count={reviewCount} />}
+          </div>
+        )}
+        <p className="mt-2 body-sm text-ink-soft">VAT included · Cash on Delivery only</p>
+        <div className="mt-5 border-t border-line pt-5">
+          <VariantSelector
+            variants={variants}
+            colorId={colorId}
+            sizeId={sizeId}
+            onColorChange={setColorId}
+            onSizeChange={(id) => {
+              setSizeId(id);
+              setNeedsSize(false);
+            }}
+            sizeGuide={
+              sizeGuide && (
+                <Button variant="link" onClick={() => setGuideOpen(true)}>
+                  Size guide
+                </Button>
+              )
+            }
+          />
+          <div aria-live="polite" className="mt-4 min-h-11 text-sm">
+            {selected && <p className="text-success">{stockText(selected)}</p>}
+            {soldOut && <p className="text-danger">Out of Stock</p>}
+            {needsSize && !selected && !soldOut && (
+              <p className="text-danger">Please select an available size.</p>
+            )}
+            {selected && <p className="mt-0.5 text-xs text-ink-soft">SKU: {selected.sku}</p>}
+          </div>
+        </div>
+        {addButton('mt-3 w-full max-lg:hidden', 'Add to Bag')}
+        {children && <div className="mt-6 border-t border-line">{children}</div>}
+      </div>
+      <div className="sticky bottom-0 z-30 -mx-4 mt-6 border-t border-line bg-canvas p-4 md:-mx-6 md:px-6 lg:hidden">
+        {needsSize && !selected && !soldOut && (
+          <p className="mb-2 text-center text-sm text-danger">Please select an available size.</p>
+        )}
+        {addButton(
+          'w-full',
+          shown ? `Add to Bag — ${formatBDT(shown.effectivePrice)}` : 'Add to Bag',
+        )}
+      </div>
+      {sizeGuide && guideOpen && (
+        <SizeGuideModal guide={sizeGuide} onClose={() => setGuideOpen(false)} />
+      )}
+    </div>
+  );
+}

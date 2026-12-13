@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { discountPercent } from '@/lib/formatters';
-import type { ProductCardData, StorefrontImage } from '@/types/storefront';
+import type { ProductCardData } from '@/types/storefront';
 import { ColorDots } from './color-swatch';
 import { Price } from './price';
 import { ProductImage } from './product-image';
@@ -23,19 +23,16 @@ function CardBadge({ product: { inStock, price, salePrice } }: { product: Produc
 
 export function ProductCard({
   product,
-  hoverImage,
   action,
   preload,
 }: {
   product: ProductCardData;
-  /** Replaces the main image on hover. */
-  hoverImage?: StorefrontImage;
   /** Goes in the top right corner, such as a `WishlistButton`. */
   action?: ReactNode;
   /** For cards in view when the page loads. */
   preload?: boolean;
 }) {
-  const { name, slug, image, price, salePrice, colors } = product;
+  const { name, slug, image, hoverImage, price, salePrice, colors } = product;
   return (
     <article className="group relative">
       <div className="relative aspect-3/4 overflow-hidden rounded bg-subtle">

@@ -4,11 +4,17 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Drawer } from '@/components/ui/drawer';
 import { Icon } from '@/components/ui/icons';
-import type { NavLink } from './header';
+import { Accordion } from '@/components/ui/accordion';
+import type { NavItem, NavLink } from '@/lib/navigation';
 
-export function MobileMenu({ links }: { links: NavLink[] }) {
+export function MobileMenu({ links }: { links: NavItem[] }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const menuLink = ({ label, href }: NavLink) => (
+    <Link href={href} onClick={close} className="flex min-h-12 items-center">
+      {label}
+    </Link>
+  );
   return (
     <>
       <button
@@ -24,13 +30,31 @@ export function MobileMenu({ links }: { links: NavLink[] }) {
         <Drawer title="Menu" side="left" onClose={close}>
           <nav aria-label="Main">
             <ul className="divide-y divide-line">
-              {links.map(({ label, href }) => (
-                <li key={href}>
-                  <Link href={href} onClick={close} className="flex min-h-12 items-center">
-                    {label}
-                  </Link>
-                </li>
-              ))}
+              {links.map(({ label, href, sections = [] }) =>
+                sections.length === 0 ? (
+                  <li key={href}>{menuLink({ label, href })}</li>
+                ) : (
+                  <li key={href}>
+                    <Accordion title={label}>
+                      <ul>
+                        <li>{menuLink({ label: `All ${label}`, href })}</li>
+                        {sections.map((section) => (
+                          <li key={section.href}>
+                            {menuLink(section)}
+                            {section.links.length > 0 && (
+                              <ul className="border-l border-line pl-4">
+                                {section.links.map((link) => (
+                                  <li key={link.href}>{menuLink(link)}</li>
+                                ))}
+                              </ul>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </Accordion>
+                  </li>
+                ),
+              )}
             </ul>
           </nav>
         </Drawer>

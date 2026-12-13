@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { isWebServerRead } from './common/web-server';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
+import { ContactModule } from './modules/contact/contact.module';
 import { HealthModule } from './modules/health/health.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { SettingsModule } from './modules/settings/settings.module';
@@ -12,10 +14,21 @@ import { SettingsModule } from './modules/settings/settings.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    ThrottlerModule.forRoot([{ limit: 100, ttl: 60_000 }]),
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        throttlers: [{ limit: 100, ttl: 60_000 }],
+        skipIf: (context) =>
+          isWebServerRead(
+            context.switchToHttp().getRequest(),
+            config.get<string>('NEXT_REVALIDATE_SECRET'),
+          ),
+      }),
+    }),
     DatabaseModule,
     AuthModule,
     CatalogModule,
+    ContactModule,
     HealthModule,
     InventoryModule,
     SettingsModule,

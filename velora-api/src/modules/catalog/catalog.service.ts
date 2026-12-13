@@ -183,6 +183,7 @@ export class CatalogService {
           id: variant.sizeId,
           name: variant.size!.name,
           sizeGroup: variant.size!.sizeGroup,
+          sortOrder: variant.size!.sortOrder,
         },
         color: colorView(variant.color!),
         ...priceView(variant),
@@ -198,12 +199,13 @@ export class CatalogService {
     const shown =
       variants.find((variant) => variant.effectivePrice === matchedPrice) ?? variants[0];
     if (!shown) return null; // deactivated since the query that found it
-    const image = product.images?.[0];
+    const [image, hoverImage] = product.images ?? [];
     const colors = new Map(variants.map(({ colorId, color }) => [colorId, colorView(color!)]));
     return {
       ...summary(product),
       category: summary(product.category!),
       image: image ? imageView(image) : null,
+      hoverImage: hoverImage ? imageView(hoverImage) : null,
       ...priceView(shown),
       colors: [...colors.values()],
       inStock: variants.some(inStock),
@@ -256,6 +258,8 @@ export class CatalogService {
     if (query.brand) {
       add('p.brand_id IN (SELECT id FROM brands WHERE slug IN (:brands))', 'brands', query.brand);
     }
+    if (query.onSale) conditions.push('v.sale_price IS NOT NULL');
+    if (query.featured) conditions.push('p.is_featured = 1');
     if (query.size) {
       const ids = "SELECT id FROM sizes WHERE REPLACE(name, ' ', '-') IN (:sizes)";
       add(`v.size_id IN (${ids})`, 'sizes', withHyphens(query.size));
