@@ -2,7 +2,7 @@
 
 Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale notes.
 
-**Next:** T-08 or T-12 (T-04 needs the user's Plesk access)
+**Next:** T-09 or T-12 (T-04 needs the user's Plesk access)
 
 | Task | What | Needs | Status | Agent |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 | T-05 | Catalog schema and admin API | 02 03 | DONE | Claude |
 | T-06 | ImageKit media module | 05 | DONE | Claude |
 | T-07 | Admin UI: catalog, inventory, uploads | 03 05 06 | DONE | Claude |
-| T-08 | Design tokens and UI library | 01 | TODO | |
+| T-08 | Design tokens and UI library | 01 | DONE | Claude |
 | T-09 | Storefront pages | 05 08 | TODO | |
 | T-10 | ISR, SEO, sitemap, revalidate | 09 | TODO | |
 | T-11 | Cart API and UI | 05 09 | TODO | |
@@ -35,7 +35,9 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 - Stock: change it only via `InventoryService.applyChange` on a locked variant. T-13 must add the foreign key `inventory_movements.order_id` -> `orders`. Audit admin actions with `recordAudit`.
 - T-09: the API allows 100 requests a minute per IP, and server-rendered pages all come from one IP; exempt the web server or rely on ISR. The "Sale" nav link has no API filter yet.
 - Web auth: call the API only through `velora-web/src/lib/api-client.ts`; it runs one `/auth/refresh` at a time across tabs. A page load costs one refresh, and the API allows 20 per 15 minutes per IP.
-- T-08: the color tokens (`globals.css`) and basic `components/ui/` parts exist since T-07; extend them. Fonts are not set up, and there is no favicon.
+- UI library (T-08): `components/ui/` and `components/storefront/`. Pass `size="md"` to buttons and fields on the storefront; the default is the compact admin size. `showToast` (`store/toast.ts`) works anywhere, but a toast sits behind an open modal or drawer, so show errors inside those.
+- T-09: `Header`, `Footer` and `AnnouncementBar` take plain props; fetch settings and links in the storefront layout. `GET /products` returns one image per product; `ProductCard` needs a second one (`hoverImage`) for the hover effect. VariantSelector, gallery and size guide modal are still to build.
+- The web build downloads its fonts from Google, so the build machine needs internet access (T-04).
 - T-09: `products.sizeGuide` is `{ columns, rows, note? }`, one cell per column in every row. Load ImageKit images with `lib/imagekit.ts`.
 - Admin pages: add each new page to `PAGES` in `components/admin/admin-shell.tsx`. `/admin` redirects to products until the KPI overview exists. The Settings page has an API but no task; build it with T-12 or T-15.
 - The admin UI uploads one image per request, so Nginx's 10 MB limit is enough. Uploading to the real ImageKit is untested.

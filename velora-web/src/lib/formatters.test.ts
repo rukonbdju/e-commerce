@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatBDT, formatDate } from './formatters';
+import { discountPercent, formatBDT, formatDate } from './formatters';
 
 describe('formatBDT', () => {
   it.each([
@@ -17,5 +17,16 @@ describe('formatDate', () => {
   it('shows UTC timestamps on the Dhaka calendar day', () => {
     expect(formatDate('2026-12-11T17:59:00Z')).toBe('Dec 11, 2026');
     expect(formatDate('2026-12-11T18:00:00Z')).toBe('Dec 12, 2026');
+  });
+});
+
+describe('discountPercent', () => {
+  it.each([
+    [100, 85, 15],
+    [3850, 3450, 10], // never overstates the discount
+    [99.9, 79.92, 20], // no floating-point loss
+    [1000, 995, 0],
+  ])('%d to %d is %d%%', (price, salePrice, expected) => {
+    expect(discountPercent(price, salePrice)).toBe(expected);
   });
 });

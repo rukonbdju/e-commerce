@@ -136,13 +136,15 @@ To satisfy **Section 9** without hardcoding age groups or sizes in application l
 | `bg-subtle` | `#F3F0EB` | `bg-[#F3F0EB]` | Product image frames, secondary sections, table headers | — |
 | `border-subtle` | `#E5E0D8` | `border-[#E5E0D8]` | Hairline dividers, card borders, input strokes | — |
 | `text-primary` | `#1A1A1A` | `text-[#1A1A1A]` | Headings, primary copy, primary CTA fill (Charcoal Black) | **16.4:1 (AAA)** |
-| `text-secondary` | `#5C5852` | `text-[#5C5852]` | Metadata, helper copy, breadcrumbs | **6.8:1 (AA+)** |
-| `text-muted` | `#8A847C` | `text-[#8A847C]` | Placeholders, disabled text, strikethrough prices | 3.6:1 (Large/UI) |
+| `text-secondary` | `#5C5852` | `text-[#5C5852]` | Metadata, helper copy, breadcrumbs | **6.7:1 (AA+)** |
+| `text-muted` | `#8A847C` | `text-[#8A847C]` | Placeholders, disabled text, icons (strikethrough prices use `text-secondary`) | 3.5:1 (Large/UI) |
 | `accent-gold` | `#C5A47E` | `text-[#C5A47E]` | Subtle editorial accents, active borders, star ratings (never small body text on ivory) | — |
-| `accent-gold-dark` | `#9A7B56` | `text-[#9A7B56]` | Accessible gold text/links on white/ivory | **4.6:1 (AA)** |
-| `status-success` | `#2E6B4E` | `text-[#2E6B4E]` | In-stock dot, Delivered badge, COD confirmed toast | **6.1:1 (AA)** |
-| `status-warning` | `#B4690E` | `text-[#B4690E]` | "Only 2 left" low stock, Pending order badge | **4.6:1 (AA)** |
-| `status-danger` | `#B3261E` | `text-[#B3261E]` | Out of stock, Sale price highlight, Validation error, Cancelled | **5.9:1 (AA)** |
+| `accent-gold-dark` | `#9A7B56` | `outline-[#9A7B56]` | Focus rings and borders (never small text) | 3.7:1 (Large/UI) |
+| `accent-gold-text` | `#80653F` | `text-[#80653F]` | Accessible gold text/links and link hover | **5.1:1 (AA)** |
+| `status-success` | `#2E6B4E` | `text-[#2E6B4E]` | In-stock dot, Delivered badge, COD confirmed toast | **6.0:1 (AA)** |
+| `status-warning` | `#B4690E` | `bg-[#B4690E]` | Warning dots and tints (never small text) | 4.0:1 (Large/UI) |
+| `status-warning-text` | `#8F5309` | `text-[#8F5309]` | "Only 2 left" low stock, Pending order badge | **5.8:1 (AA)** |
+| `status-danger` | `#B3261E` | `text-[#B3261E]` | Out of stock, Sale price highlight, Validation error, Cancelled | **6.2:1 (AA)** |
 
 ### 5.2 Typography Scale
 
@@ -180,7 +182,7 @@ To satisfy **Section 9** without hardcoding age groups or sizes in application l
 ### 6.1 Buttons
 * **Primary (`btn-primary`):** Fill `#1A1A1A`, Text `#FAF8F5`, Height `48px` (mobile) / `44px` (desktop), `label-micro` uppercase (`tracking-[0.12em]`), Hover `#333333`. Used for "Add to Bag", "Place COD Order".
 * **Secondary (`btn-secondary`):** Fill transparent, `1px solid #1A1A1A`, Text `#1A1A1A`, Hover fill `#1A1A1A` + text `#FAF8F5`.
-* **Ghost / Text Link (`btn-ghost`):** Underline offset `4px`, Hover `#9A7B56`.
+* **Ghost / Text Link (`btn-ghost`):** Underline offset `4px`, Hover `#80653F`.
 * **Destructive (`btn-danger`):** Fill `#B3261E`, Text `#FFFFFF` (Admin Delete / Cancel Order confirmation).
 * **States:** Default, Hover, Focus (`2px solid #9A7B56` offset `2px`), Disabled (`opacity-40 cursor-not-allowed`), Loading (inline spinner + `"Processing..."`, width preserved).
 
@@ -191,7 +193,7 @@ To satisfy **Section 9** without hardcoding age groups or sizes in application l
 
 ### 6.3 Product Card (`<ProductCard />`)
 * `3:4` aspect ratio ImageKit frame (`bg-[#F3F0EB]`), subtle hover crossfade to 2nd image on desktop.
-* Top-left micro badge (max 1 badge at a time): `SALE -15%` (`#1A1A1A` fill) or `SOLD OUT` (`#8A847C` fill).
+* Top-left micro badge (max 1 badge at a time): `SALE -15%` (`#1A1A1A` fill) or `SOLD OUT` (`#5C5852` fill).
 * Top-right Wishlist Heart icon (`44x44px` tap area, subtle white translucent circle).
 * Below image (left-aligned, clean product-focused hierarchy):
   1. **Product Title** (`body-sm`, `#1A1A1A`, max 2 lines `line-clamp-2`).

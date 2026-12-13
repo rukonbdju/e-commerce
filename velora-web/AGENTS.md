@@ -17,6 +17,6 @@ Layout (doc 03 §4.1): `src/app/` routes, `src/components/{ui,storefront,admin}/
 | `/track-order` | static shell, client lookup |
 | trust pages | static |
 
-Colors (doc 07 §5.1): canvas `#FAF8F5`, surface `#FFFFFF`, subtle `#F3F0EB`, border `#E5E0D8`, text `#1A1A1A` / `#5C5852` / muted `#8A847C`, gold `#C5A47E` (never small text; use `#9A7B56`), success `#2E6B4E`, warning `#B4690E`, danger `#B3261E`. Define as Tailwind tokens once.
+Colors (doc 07 §5.1): canvas `#FAF8F5`, surface `#FFFFFF`, subtle `#F3F0EB`, border `#E5E0D8`, text `#1A1A1A` / `#5C5852` / muted `#8A847C`, gold `#C5A47E`, focus ring `#9A7B56` (neither for small text; use `#80653F`), success `#2E6B4E`, warning `#B4690E` (small text `#8F5309`), danger `#B3261E`. Defined once as Tailwind tokens in `globals.css`, with the type scale (`heading-lg`, `label-micro`, ...), `container-page` and `product-grid`.
 
 Coverage: at least 80% on validators, formatters, VariantSelector, CartDrawer, CheckoutForm.

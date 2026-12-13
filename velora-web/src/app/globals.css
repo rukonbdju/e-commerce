@@ -1,23 +1,49 @@
 @import 'tailwindcss';
 
-/* Doc 07 §5.1. `gold` and `ink-muted` are too light for small text; use `gold-dark` or `ink-soft`. */
+/*
+ * Doc 07 §5. These are too light for small text:
+ * - `gold` and `gold-dark`: use `gold-text`
+ * - `warning`: use `warning-text`
+ * - `ink-muted`: use `ink-soft` (placeholders and disabled text may stay muted)
+ */
 @theme {
   --color-canvas: #faf8f5;
   --color-surface: #ffffff;
   --color-subtle: #f3f0eb;
+  --color-skeleton: #ede9e2;
   --color-line: #e5e0d8;
   --color-ink: #1a1a1a;
   --color-ink-soft: #5c5852;
   --color-ink-muted: #8a847c;
   --color-gold: #c5a47e;
   --color-gold-dark: #9a7b56;
+  --color-gold-text: #80653f;
   --color-success: #2e6b4e;
   --color-warning: #b4690e;
+  --color-warning-text: #8f5309;
   --color-danger: #b3261e;
   --color-admin: #f8f7f4;
+
+  /* Buttons and inputs. Cards and modals use `rounded` (4px). */
+  --radius-sm: 2px;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
 }
 
 @layer base {
+  /*
+   * The page behind an open modal or drawer stays put. Touch screens only: elsewhere the
+   * scrollbar would disappear and shift the page.
+   */
+  @media (pointer: coarse) {
+    html:has(dialog:modal) {
+      overflow: hidden;
+    }
+  }
+
   body {
     @apply bg-canvas text-ink;
   }
@@ -29,5 +55,130 @@
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-gold-dark;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Type scale, doc 07 §5.2. Each one includes its desktop size. */
+@utility display-xl {
+  font:
+    500 2.25rem / 1.15 var(--font-cormorant),
+    ui-serif,
+    Georgia,
+    serif;
+  letter-spacing: -0.02em;
+  @variant md {
+    font-size: 3.5rem;
+    line-height: 1.1;
+  }
+}
+
+@utility heading-lg {
+  font:
+    500 1.75rem / 1.2 var(--font-cormorant),
+    ui-serif,
+    Georgia,
+    serif;
+  letter-spacing: -0.01em;
+  @variant md {
+    font-size: 2.5rem;
+    line-height: 1.15;
+  }
+}
+
+@utility heading-md {
+  font:
+    600 1.375rem / 1.25 var(--font-cormorant),
+    ui-serif,
+    Georgia,
+    serif;
+  @variant md {
+    font-size: 1.75rem;
+    line-height: 1.2;
+  }
+}
+
+@utility heading-sm {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  @variant md {
+    font-size: 1.125rem;
+  }
+}
+
+@utility body-base {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  @variant md {
+    font-size: 0.9375rem;
+  }
+}
+
+@utility body-sm {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+@utility label-micro {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@utility price-lg {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  @variant md {
+    font-size: 1.375rem;
+  }
+}
+
+@utility price-sm {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Layout, doc 07 §5.3. */
+@utility container-page {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @variant md {
+    padding-inline: 1.5rem;
+  }
+  @variant lg {
+    padding-inline: 2.5rem;
+  }
+}
+
+@utility product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  @variant md {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  @variant lg {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
   }
 }
