@@ -1,7 +1,10 @@
 import { Module } from '@nestjs/common';
 import { InventoryModule } from '../inventory/inventory.module';
+import { MediaModule } from '../media/media.module';
 import { CatalogController } from './catalog.controller';
 import { CatalogService } from './catalog.service';
+import { ProductImagesController } from './product-images.controller';
+import { ProductImagesService } from './product-images.service';
 import { AdminProductsController } from './products.controller';
 import { ProductsService } from './products.service';
 import {
@@ -13,7 +16,7 @@ import {
 } from './taxonomy.controllers';
 
 @Module({
-  imports: [InventoryModule],
+  imports: [InventoryModule, MediaModule],
   controllers: [
     CatalogController,
     AdminCategoriesController,
@@ -22,7 +25,8 @@ import {
     ColorsController,
     BrandsController,
     AdminProductsController,
+    ProductImagesController,
   ],
-  providers: [CatalogService, ProductsService],
+  providers: [CatalogService, ProductsService, ProductImagesService],
 })
 export class CatalogModule {}

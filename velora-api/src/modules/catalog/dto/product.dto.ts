@@ -2,6 +2,7 @@ import { OmitType, PartialType } from '@nestjs/mapped-types';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
+  Equals,
   IsArray,
   IsBoolean,
   IsIn,
@@ -168,3 +169,25 @@ export class UpdateVariantDto extends PartialType(
   OmitType(CreateVariantDto, ['stockQuantity'] as const),
   { skipNullProperties: false },
 ) {}
+
+export class UpdateProductImageDto {
+  /** Only true: to unset the primary image, make another one primary. */
+  @MayOmit()
+  @Equals(true)
+  isPrimary?: true;
+
+  @MayOmit()
+  @IsInt()
+  @Min(0)
+  @Max(100_000)
+  sortOrder?: number;
+
+  /** Shows this image when the customer picks the color. */
+  @IsOptional()
+  @IsId()
+  colorId?: number | null;
+
+  @IsOptional()
+  @IsText(200)
+  altText?: string | null;
+}

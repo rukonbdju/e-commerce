@@ -19,6 +19,7 @@
     "db:seed:init": "sequelize-cli db:seed --seed 202612110001-initial-bootstrap.js --env production"
   },
   "dependencies": {
+    "@imagekit/nodejs": "^7.15.0",
     "@nestjs/common": "^11.2.12",
     "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.2.12",
@@ -48,6 +49,7 @@
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.0",
     "@types/jest": "^30.0.0",
+    "@types/multer": "^2.3.0",
     "@types/node": "^20.19.43",
     "@types/supertest": "^6.0.3",
     "@types/validator": "^13.15.11",
