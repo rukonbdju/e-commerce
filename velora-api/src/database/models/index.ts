@@ -11,6 +11,11 @@ import { Coupon } from './coupon.model';
 import { DeliveryZoneDistrict } from './delivery-zone-district.model';
 import { DeliveryZone } from './delivery-zone.model';
 import { InventoryMovement } from './inventory-movement.model';
+import { Notification } from './notification.model';
+import { OrderAddress } from './order-address.model';
+import { OrderItem } from './order-item.model';
+import { OrderStatusHistory } from './order-status-history.model';
+import { Order } from './order.model';
 import { PasswordResetToken } from './password-reset-token.model';
 import { ProductAttribute } from './product-attribute.model';
 import { ProductImage } from './product-image.model';
@@ -36,6 +41,11 @@ export const models = [
   DeliveryZone,
   DeliveryZoneDistrict,
   InventoryMovement,
+  Notification,
+  Order,
+  OrderAddress,
+  OrderItem,
+  OrderStatusHistory,
   PasswordResetToken,
   Product,
   ProductAttribute,
@@ -61,6 +71,11 @@ export {
   DeliveryZone,
   DeliveryZoneDistrict,
   InventoryMovement,
+  Notification,
+  Order,
+  OrderAddress,
+  OrderItem,
+  OrderStatusHistory,
   PasswordResetToken,
   Product,
   ProductAttribute,

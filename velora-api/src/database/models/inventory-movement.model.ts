@@ -5,6 +5,7 @@ import type {
   NonAttribute,
 } from 'sequelize';
 import { BelongsTo, Column, DataType, ForeignKey, Model, Table } from 'sequelize-typescript';
+import { Order } from './order.model';
 import { ProductVariant } from './product-variant.model';
 import { User } from './user.model';
 
@@ -33,6 +34,7 @@ export class InventoryMovement extends Model<
   @Column({ type: DataType.BIGINT.UNSIGNED, allowNull: false })
   declare variantId: number;
 
+  @ForeignKey(() => Order)
   @Column(DataType.BIGINT.UNSIGNED)
   declare orderId: CreationOptional<number | null>;
 
