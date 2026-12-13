@@ -1,11 +1,8 @@
 import Link from 'next/link';
 import { Icon, type IconName } from '@/components/ui/icons';
+import type { NavItem, NavLink } from '@/lib/navigation';
+import { MainNav } from './main-nav';
 import { MobileMenu } from './mobile-menu';
-
-export interface NavLink {
-  label: string;
-  href: string;
-}
 
 const TRACK_ORDER: NavLink = { label: 'Track order', href: '/track-order' };
 const WISHLIST: NavLink = { label: 'Wishlist', href: '/account/wishlist' };
@@ -39,7 +36,7 @@ export function Header({
   bagCount,
 }: {
   storeName: string;
-  links: NavLink[];
+  links: NavItem[];
   bagCount?: number;
 }) {
   return (
@@ -55,20 +52,7 @@ export function Header({
         >
           {storeName}
         </Link>
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex justify-center gap-6">
-            {links.map(({ label, href }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className="flex min-h-11 items-center label-micro hover:text-gold-text"
-                >
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <MainNav links={links} />
         <div className="-mr-3 flex justify-end">
           <IconLink href="/search" label="Search" icon="search" className="hidden lg:grid" />
           <IconLink {...TRACK_ORDER} icon="truck" className="hidden lg:grid" />
