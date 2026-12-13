@@ -12,10 +12,13 @@ import {
 export { ApiError, toQueryString };
 export type { ApiResult, PageMeta, Query } from './api-response';
 
+/** Such as `X-Cart-Token`. */
+type ExtraHeaders = Record<string, string>;
+
 async function send<T>(
   method: string,
   path: string,
-  { body, token }: { body?: unknown; token?: string } = {},
+  { body, token, headers }: { body?: unknown; token?: string; headers?: ExtraHeaders } = {},
 ): Promise<ApiResult<T>> {
   let status: number;
   let text: string;
@@ -27,6 +30,7 @@ async function send<T>(
       headers: {
         ...(body !== undefined && { 'Content-Type': 'application/json' }),
         ...(token && { Authorization: `Bearer ${token}` }),
+        ...headers,
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
@@ -90,14 +94,17 @@ async function withToken<T>(request: (token?: string) => Promise<T>): Promise<T>
   }
 }
 
-const call = <T>(method: string, path: string, body?: unknown) =>
-  withToken((token) => send<T>(method, path, { body, token }));
+const call = <T>(method: string, path: string, body?: unknown, headers?: ExtraHeaders) =>
+  withToken((token) => send<T>(method, path, { body, token, headers }));
 
 export const api = {
-  get: <T>(path: string, query?: Query) => call<T>('GET', path + toQueryString(query)),
-  post: <T>(path: string, body: unknown) => call<T>('POST', path, body),
-  patch: <T>(path: string, body: unknown) => call<T>('PATCH', path, body),
-  delete: <T>(path: string) => call<T>('DELETE', path),
+  get: <T>(path: string, query?: Query, headers?: ExtraHeaders) =>
+    call<T>('GET', path + toQueryString(query), undefined, headers),
+  post: <T>(path: string, body: unknown, headers?: ExtraHeaders) =>
+    call<T>('POST', path, body, headers),
+  patch: <T>(path: string, body: unknown, headers?: ExtraHeaders) =>
+    call<T>('PATCH', path, body, headers),
+  delete: <T>(path: string, headers?: ExtraHeaders) => call<T>('DELETE', path, undefined, headers),
 };
 
 /** Posts one file as form data. Uses XMLHttpRequest because fetch can't report progress. */

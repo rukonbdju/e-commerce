@@ -2,7 +2,7 @@
 
 Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale notes.
 
-**Next:** T-11 or T-12 (T-04 needs the user's Plesk access)
+**Next:** T-12 (T-04 needs the user's Plesk access)
 
 | Task | What | Needs | Status | Agent |
 |---|---|---|---|---|
@@ -16,7 +16,7 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 | T-08 | Design tokens and UI library | 01 | DONE | Claude |
 | T-09 | Storefront pages | 05 08 | DONE | Claude |
 | T-10 | ISR, SEO, sitemap, revalidate | 09 | DONE | Claude |
-| T-11 | Cart API and UI | 05 09 | TODO | |
+| T-11 | Cart API and UI | 05 09 | DONE | Claude |
 | T-12 | Delivery zones, coupons, BD phone | 02 | TODO | |
 | T-13 | Atomic COD checkout API | 11 12 | TODO | |
 | T-14 | Checkout UI and confirmation | 13 | TODO | |
@@ -40,7 +40,9 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 - Revalidation (T-10): new admin controllers that change storefront data need `@ClearsStorefront(...tags)` or `@ClearsProduct()` (`modules/revalidation/clears-storefront.ts`). `InventoryService.applyChange` already clears a product that sells out or is restocked, so T-13 needs nothing. The API needs `NEXT_REVALIDATE_URL`; a failed call is only logged.
 - SEO (T-10): a page that sets `openGraph` must use `openGraph()` from `lib/seo.ts`. T-16: add `/track-order` to `app/sitemap.ts`.
 - Don't add `loading.tsx` to category or product routes: streaming turns their 404s into 200s.
-- T-11: connect the bag in `addToBag` in `components/storefront/product-view.tsx`, and pass `bagCount` to `Header` from a client component. T-17: wishlist hearts go in `ProductCard`'s `action`.
+- Cart (T-11): on the web, use it only through `lib/cart.ts`. `CartSync` merges the guest cart as soon as a customer session appears, so T-16's login needs no cart code, but T-16 must restore the customer's session on the storefront after a reload. The price-change alert compares with prices kept in `localStorage`. The API deletes expired guest carts (30 days) when it creates new ones.
+- T-13: lock the cart row first, then the variants in ID order. COD caps are checked at checkout, not in the cart. Send `Idempotency-Key` through the `headers` argument of `api.post`. `/checkout` is a 404 until T-14.
+- T-17: wishlist hearts go in `ProductCard`'s `action`.
 - Before launch (T-20): the user must review the trust page texts (returns: complete order, within 7 days) and supply a hero photo. `POST /contact` mails `ADMIN_ALERT_EMAIL`; sending through real SMTP is untested.
 - The web build downloads its fonts from Google, so the build machine needs internet access (T-04).
 - Load ImageKit images with `lib/imagekit.ts`. `products.sizeGuide` is `{ columns, rows, note? }`, one cell per column in every row.

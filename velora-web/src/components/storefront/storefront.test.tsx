@@ -1,6 +1,8 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { useCart } from '@/store/cart';
+import type { Cart } from '@/types/cart';
 import type { ProductCardData } from '@/types/storefront';
 import { AnnouncementBar } from './announcement-bar';
 import { ColorDots, ColorSwatch } from './color-swatch';
@@ -112,12 +114,14 @@ describe('Header', () => {
   });
 
   it('counts the items in the bag', () => {
-    const { rerender } = render(<Header storeName="VELORA" links={links} bagCount={2} />);
-    expect(screen.getByRole('link', { name: 'Bag, 2 items' })).toHaveAttribute('href', '/cart');
-    rerender(<Header storeName="VELORA" links={links} bagCount={1} />);
-    expect(screen.getByRole('link', { name: 'Bag, 1 item' })).toBeInTheDocument();
-    rerender(<Header storeName="VELORA" links={links} />);
+    const setCount = (itemsCount: number) =>
+      act(() => useCart.setState({ cart: { itemsCount } as Cart }));
+    render(<Header storeName="VELORA" links={links} />);
     expect(screen.getByRole('link', { name: 'Bag' })).toBeInTheDocument();
+    setCount(2);
+    expect(screen.getByRole('link', { name: 'Bag, 2 items' })).toHaveAttribute('href', '/cart');
+    setCount(1);
+    expect(screen.getByRole('link', { name: 'Bag, 1 item' })).toBeInTheDocument();
   });
 });
 

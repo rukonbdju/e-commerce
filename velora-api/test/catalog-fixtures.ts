@@ -22,6 +22,8 @@ export interface Body<T> {
 
 export interface Client {
   userId: number;
+  /** The access token. */
+  token: string;
   send<T = Record<string, unknown>>(
     method: Method,
     path: string,
@@ -54,6 +56,7 @@ export async function createClient(
   const headers = { Authorization: `Bearer ${token}`, 'X-Forwarded-For': ip };
   return {
     userId: id,
+    token,
     async send<T>(method: Method, path: string, body?: object) {
       const agent = request(app.getHttpServer() as never);
       const res = await agent[method](`/api/v1${path}`).set(headers).send(body);

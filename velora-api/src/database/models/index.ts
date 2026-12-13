@@ -3,6 +3,8 @@ import { AgeGroup } from './age-group.model';
 import { AuditLog } from './audit-log.model';
 import { BlacklistedPhone } from './blacklisted-phone.model';
 import { Brand } from './brand.model';
+import { CartItem } from './cart-item.model';
+import { Cart } from './cart.model';
 import { Category } from './category.model';
 import { Color } from './color.model';
 import { InventoryMovement } from './inventory-movement.model';
@@ -23,6 +25,8 @@ export const models = [
   AuditLog,
   BlacklistedPhone,
   Brand,
+  Cart,
+  CartItem,
   Category,
   Color,
   InventoryMovement,
@@ -43,6 +47,8 @@ export {
   AuditLog,
   BlacklistedPhone,
   Brand,
+  Cart,
+  CartItem,
   Category,
   Color,
   InventoryMovement,

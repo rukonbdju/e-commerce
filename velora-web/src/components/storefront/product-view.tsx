@@ -3,7 +3,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Rating } from '@/components/ui/rating';
+import { useAction } from '@/hooks/use-api';
 import { api, ApiError } from '@/lib/api-client';
+import { addToCart } from '@/lib/cart';
 import { discountPercent, formatBDT } from '@/lib/formatters';
 import {
   cheapestVariant,
@@ -12,6 +14,7 @@ import {
   sizeForColor,
   stockText,
 } from '@/lib/variants';
+import { setCartDrawer } from '@/store/cart';
 import { showToast } from '@/store/toast';
 import type { ProductDetail, StorefrontVariant } from '@/types/storefront';
 import { Price } from './price';
@@ -55,6 +58,7 @@ export function ProductView({
   const [chosenSizeId, setSizeId] = useState<number | null>(null);
   const [needsSize, setNeedsSize] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const { busy, run } = useAction();
 
   // Drops a size that the color does not have, or that just sold out.
   const sizeId = sizeForColor(variants, colorId, chosenSizeId);
@@ -64,17 +68,24 @@ export function ProductView({
   const percentOff =
     shown && shown.salePrice !== null ? discountPercent(shown.price, shown.salePrice) : 0;
 
-  function addToBag() {
+  async function addToBag() {
     if (!selected) {
       setNeedsSize(true);
       return;
     }
-    // T-11 adds the variant to the bag here.
-    showToast('The bag is coming soon. Please check back shortly.');
+    const error = await run(() => addToCart(selected));
+    if (error) showToast(error.message, 'error');
+    else setCartDrawer(true);
   }
 
   const addButton = (className: string, label: string) => (
-    <Button size="md" disabled={soldOut} onClick={addToBag} className={className}>
+    <Button
+      size="md"
+      disabled={soldOut}
+      loading={busy}
+      onClick={() => void addToBag()}
+      className={className}
+    >
       {soldOut ? 'Out of Stock' : label}
     </Button>
   );
