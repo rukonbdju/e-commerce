@@ -10,7 +10,7 @@ import { RecordModal, type RecordField } from './record-modal';
 
 interface ManagedRecord {
   id: number;
-  name: string;
+  name?: string;
   isActive: boolean;
 }
 
@@ -21,6 +21,7 @@ export function RecordManager<T extends ManagedRecord>({
   empty,
   columns,
   fields,
+  titleOf = ({ name }) => name ?? '',
   arrange = (records) => records,
   renderModalExtra,
 }: {
@@ -29,6 +30,8 @@ export function RecordManager<T extends ManagedRecord>({
   empty: string;
   columns: { label: string; render: (record: T) => ReactNode }[];
   fields: (record: T | null, all: T[]) => RecordField[];
+  /** What to call a record that has no name. */
+  titleOf?: (record: T) => string;
   /** Puts the records in the order to show. */
   arrange?: (records: T[]) => T[];
   renderModalExtra?: (record: T, reload: () => void) => ReactNode;
@@ -44,9 +47,9 @@ export function RecordManager<T extends ManagedRecord>({
     list.reload();
   }
 
-  function remove({ id, name }: T) {
-    if (!window.confirm(`Delete "${name}"? This cannot be undone.`)) return;
-    void change(() => api.delete(`${path}/${id}`));
+  function remove(record: T) {
+    if (!window.confirm(`Delete "${titleOf(record)}"? This cannot be undone.`)) return;
+    void change(() => api.delete(`${path}/${record.id}`));
   }
 
   return (
@@ -75,7 +78,7 @@ export function RecordManager<T extends ManagedRecord>({
               ))}
               <td>
                 <CheckboxField
-                  label={`${record.name} is active`}
+                  label={`${titleOf(record)} is active`}
                   hideLabel
                   checked={record.isActive}
                   disabled={busy}
@@ -89,7 +92,7 @@ export function RecordManager<T extends ManagedRecord>({
               <td className="text-right whitespace-nowrap">
                 <Button
                   variant="link"
-                  aria-label={`Edit ${record.name}`}
+                  aria-label={`Edit ${titleOf(record)}`}
                   onClick={() => setEditingId(record.id)}
                 >
                   Edit
@@ -97,7 +100,7 @@ export function RecordManager<T extends ManagedRecord>({
                 <Button
                   variant="link"
                   className="ml-2 text-danger"
-                  aria-label={`Delete ${record.name}`}
+                  aria-label={`Delete ${titleOf(record)}`}
                   disabled={busy}
                   onClick={() => remove(record)}
                 >

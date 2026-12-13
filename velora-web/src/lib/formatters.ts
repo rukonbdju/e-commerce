@@ -32,6 +32,18 @@ export function formatDateTime(value: string | Date): string {
   return dateTimeFormat.format(new Date(value));
 }
 
+const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000; // all year
+
+/** A UTC timestamp as the Dhaka time for a `datetime-local` input. */
+export function toDhakaInput(value: string): string {
+  return new Date(Date.parse(value) + DHAKA_OFFSET_MS).toISOString().slice(0, 16);
+}
+
+/** The UTC timestamp of a Dhaka time from a `datetime-local` input. */
+export function fromDhakaInput(value: string): string {
+  return new Date(`${value}+06:00`).toISOString();
+}
+
 /** `MANUAL_RESTOCK` becomes `Manual restock`. */
 export function formatEnum(value: string): string {
   const words = value.toLowerCase().replaceAll('_', ' ');

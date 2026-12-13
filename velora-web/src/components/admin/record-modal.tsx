@@ -12,12 +12,13 @@ import {
 import { Modal } from '@/components/ui/modal';
 import { useAction } from '@/hooks/use-api';
 import { api } from '@/lib/api-client';
+import { fromDhakaInput, toDhakaInput } from '@/lib/formatters';
 import { ErrorMessage } from './common';
 
 export interface RecordField {
   name: string;
   label: string;
-  type?: 'text' | 'number' | 'textarea' | 'color' | 'select' | 'checkbox';
+  type?: 'text' | 'number' | 'textarea' | 'color' | 'select' | 'checkbox' | 'datetime-local';
   /** For selects; a select of IDs needs `numeric`. */
   options?: readonly Option[];
   numeric?: boolean;
@@ -34,6 +35,7 @@ const initialValues = (fields: readonly RecordField[], record: object | null): V
     fields.map(({ name, type, initial }) => {
       const value = (record as Record<string, unknown> | null)?.[name];
       if (type === 'checkbox') return [name, record ? value === true : (initial ?? true)];
+      if (type === 'datetime-local' && value) return [name, toDhakaInput(String(value))];
       return [name, record ? String(value ?? '') : (initial ?? '')];
     }),
   );
@@ -44,6 +46,7 @@ const toBody = (fields: readonly RecordField[], values: Values) =>
       const value = values[name]!;
       if (typeof value === 'boolean') return [name, value];
       if (value.trim() === '') return [name, blank];
+      if (type === 'datetime-local') return [name, fromDhakaInput(value)];
       return [name, numeric || type === 'number' ? Number(value) : value];
     }),
   );

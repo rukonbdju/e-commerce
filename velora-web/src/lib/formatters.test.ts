@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { discountPercent, formatBDT, formatDate } from './formatters';
+import { discountPercent, formatBDT, formatDate, fromDhakaInput, toDhakaInput } from './formatters';
 
 describe('formatBDT', () => {
   it.each([
@@ -17,6 +17,13 @@ describe('formatDate', () => {
   it('shows UTC timestamps on the Dhaka calendar day', () => {
     expect(formatDate('2026-12-11T17:59:00Z')).toBe('Dec 11, 2026');
     expect(formatDate('2026-12-11T18:00:00Z')).toBe('Dec 12, 2026');
+  });
+});
+
+describe('datetime-local inputs', () => {
+  it('hold Dhaka time for a UTC timestamp', () => {
+    expect(toDhakaInput('2026-12-31T18:30:00.000Z')).toBe('2027-01-01T00:30');
+    expect(fromDhakaInput('2027-01-01T00:30')).toBe('2026-12-31T18:30:00.000Z');
   });
 });
 
