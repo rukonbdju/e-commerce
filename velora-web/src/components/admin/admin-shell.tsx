@@ -11,6 +11,7 @@ import { ErrorMessage } from './common';
 
 // Add a page here when its task builds it.
 const PAGES = [
+  ['/admin', 'Dashboard'],
   ['/admin/products', 'Products'],
   ['/admin/categories', 'Categories'],
   ['/admin/attributes', 'Attributes'],
@@ -20,8 +21,13 @@ const PAGES = [
   ['/admin/delivery-zones', 'Delivery zones'],
   ['/admin/coupons', 'Coupons'],
   ['/admin/reviews', 'Reviews'],
+  ['/admin/reports', 'Reports'],
   ['/admin/settings', 'Settings'],
 ] as const;
+
+/** Every admin address starts like the dashboard's. */
+const isCurrent = (href: string, pathname: string) =>
+  href === '/admin' ? pathname === href : pathname.startsWith(href);
 
 /** How many orders wait for confirmation. Counts again on every page change. */
 function PendingOrders() {
@@ -92,7 +98,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <Link
               key={href}
               href={href}
-              aria-current={pathname.startsWith(href) ? 'page' : undefined}
+              aria-current={isCurrent(href, pathname) ? 'page' : undefined}
               className="flex min-h-11 items-center rounded px-3 text-sm -outline-offset-2 outline-white hover:bg-white/10 aria-[current]:bg-white/15 aria-[current]:font-medium"
             >
               {label}
