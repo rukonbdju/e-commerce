@@ -1,5 +1,10 @@
-import type { CreationOptional, InferAttributes, InferCreationAttributes } from 'sequelize';
-import { Column, DataType, ForeignKey, Model, Table } from 'sequelize-typescript';
+import type {
+  CreationOptional,
+  InferAttributes,
+  InferCreationAttributes,
+  NonAttribute,
+} from 'sequelize';
+import { BelongsTo, Column, DataType, ForeignKey, Model, Table } from 'sequelize-typescript';
 import { Order, type OrderStatus } from './order.model';
 import { User } from './user.model';
 
@@ -31,4 +36,7 @@ export class OrderStatusHistory extends Model<
   declare note: CreationOptional<string | null>;
 
   declare createdAt: CreationOptional<Date>;
+
+  @BelongsTo(() => User)
+  declare changedByUser?: NonAttribute<User | null>;
 }

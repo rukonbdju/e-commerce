@@ -5,13 +5,16 @@ import { DeliveryModule } from '../delivery/delivery.module';
 import { InventoryModule } from '../inventory/inventory.module';
 import { MailModule } from '../mail/mail.module';
 import { SettingsModule } from '../settings/settings.module';
+import { AdminOrdersController } from './admin-orders.controller';
+import { AdminOrdersService } from './admin-orders.service';
 import { OrderNotificationsService } from './order-notifications.service';
+import { OrderStatusService } from './order-status.service';
 import { OrdersController } from './orders.controller';
 import { OrdersService } from './orders.service';
 
 @Module({
   imports: [CartModule, CouponsModule, DeliveryModule, InventoryModule, MailModule, SettingsModule],
-  controllers: [OrdersController],
-  providers: [OrdersService, OrderNotificationsService],
+  controllers: [OrdersController, AdminOrdersController],
+  providers: [OrdersService, AdminOrdersService, OrderStatusService, OrderNotificationsService],
 })
 export class OrdersModule {}

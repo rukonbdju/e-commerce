@@ -68,6 +68,23 @@ describe('MailService', () => {
       expect(html).not.toMatch(/<[bi]>/);
     });
 
+    it('tells the customer about a new status, with the courier once shipped', () => {
+      const courier = { courierName: 'Steadfast <b>', trackingCode: 'SF-1' };
+      const shipped = { ...order, ...courier } as Order;
+      const mail = service.orderStatusUpdate(shipped, 'SHIPPED', 'a@b.test');
+      expect(mail).toMatchObject({
+        to: 'a@b.test',
+        subject: 'Your order VLR-20261211-0001 is on its way',
+      });
+      expect(mail.text).toContain('Courier: Steadfast <b>\nTracking code: SF-1');
+      expect(mail.text).toContain('cash on delivery: ৳6,210');
+      expect(mail.html).not.toContain('<b>');
+
+      const cancelled = service.orderStatusUpdate(shipped, 'CANCELLED', 'a@b.test');
+      expect(cancelled.text).toContain('was cancelled');
+      expect(cancelled.text).not.toContain('SF-1');
+    });
+
     it('alerts the store owner', () => {
       const plain = { ...order, discountAmount: 0, deliveryCharge: 80 } as Order;
       const alert = service.newOrderAlert(plain);

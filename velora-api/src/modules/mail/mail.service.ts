@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { formatBdt } from '../../common/utils/money.util';
 import type { Order } from '../../database/models';
+import type { OrderStatus } from '../../database/models/order.model';
 
 export const MAIL_TRANSPORT = 'MAIL_TRANSPORT';
 
@@ -60,6 +61,20 @@ function orderLines(order: Order): string[][] {
   ];
 }
 
+/** The subject's ending and the message for each status an order can move to. */
+const STATUS_TEXT: Record<Exclude<OrderStatus, 'PENDING'>, [ending: string, message: string]> = {
+  CONFIRMED: ['is confirmed', 'Your order is confirmed. We will pack it soon.'],
+  PROCESSING: ['is being packed', 'We are packing your order.'],
+  SHIPPED: ['is on its way', 'Your order is on its way. Please keep the cash ready.'],
+  DELIVERED: ['was delivered', 'Your order was delivered. Thank you for shopping with us.'],
+  CANCELLED: ['was cancelled', 'Your order was cancelled. You have nothing to pay.'],
+  FAILED_DELIVERY: [
+    'could not be delivered',
+    'Our courier could not deliver your order, so it is coming back to us. Contact us if you still want it.',
+  ],
+  RETURNED: ['was returned', 'We received your returned order.'],
+};
+
 /** Each inner list becomes a paragraph. */
 const toBody = (paragraphs: string[][]) => ({
   text: `${paragraphs.map((lines) => lines.join('\n')).join('\n\n')}\n`,
@@ -99,6 +114,28 @@ export class MailService {
         [`Hi ${order.address!.recipientName},`],
         [`Thank you for your order ${order.orderNumber}. We will confirm it soon.`],
         ...orderLines(order),
+      ]),
+    };
+  }
+
+  orderStatusUpdate(order: Order, status: OrderStatus, to: string): MailMessage {
+    if (status === 'PENDING') throw new Error('New orders get orderConfirmation');
+    const { orderNumber, courierName, trackingCode } = order;
+    const [ending, message] = STATUS_TEXT[status];
+    const courier = [
+      ...(courierName ? [`Courier: ${courierName}`] : []),
+      ...(trackingCode ? [`Tracking code: ${trackingCode}`] : []),
+    ];
+    return {
+      from: this.config.getOrThrow<string>('MAIL_FROM'),
+      to,
+      subject: `Your order ${orderNumber} ${ending}`,
+      ...toBody([
+        [`Hi ${order.address!.recipientName},`],
+        [`Order ${orderNumber}`, message],
+        ...(status === 'SHIPPED'
+          ? [...(courier.length ? [courier] : []), ...orderLines(order)]
+          : []),
       ]),
     };
   }

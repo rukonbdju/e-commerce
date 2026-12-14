@@ -218,7 +218,7 @@ The system supports **Cash on Delivery (COD) ONLY**.
 | `POST` | `/orders/track` | Public order tracking by `orderNumber` + normalized BD `phone`. | Public (Rate limited: 15/15m) |
 | `GET` | `/orders` | List authenticated customer's order history (paginated). | `CUSTOMER` JWT |
 | `GET` | `/orders/:id` | Get full details of customer's own order. | `CUSTOMER` JWT (Owner only) |
-| `POST` | `/orders/:id/cancel` | Customer self-cancel (strictly allowed only if `status === 'PENDING'`). | `CUSTOMER` JWT (Owner only) |
+| `POST` | `/orders/:id/cancel` | Customer self-cancel (strictly allowed only if `status === 'PENDING'`, otherwise `400` `CANCELLATION_NOT_ALLOWED`). | `CUSTOMER` JWT (Owner only) |
 
 #### Example: `POST /api/v1/orders` (COD Checkout)
 **Headers:** `Idempotency-Key: 550e8400-e29b-41d4-a716-446655440000`, `X-Cart-Token: 9d2a...`
@@ -307,10 +307,10 @@ The system supports **Cash on Delivery (COD) ONLY**.
 #### 7.4 Admin COD Order Management & Cash Collection
 | Method | Path | Purpose |
 | :--- | :--- | :--- |
-| `GET` | `/admin/orders` | Filterable COD order queue (`?status=PENDING&q=&from=&to=&cashCollected=`). |
+| `GET` | `/admin/orders` | Filterable COD order queue (`?status=PENDING&q=&from=&to=&cashCollected=`). `status` takes several, separated by commas; `q` matches the order number or phone. |
 | `GET` | `/admin/orders/:id` | Full order details, items, delivery address, status timeline, cash collection state, and printable invoice payload. |
 | `PATCH` | `/admin/orders/:id/status` | Validate state machine transition, auto-restore stock on `CANCELLED`/`FAILED_DELIVERY`/`RETURNED`, log history, send Nodemailer update. |
-| `PATCH` | `/admin/orders/:id/cash-collection` | Record COD cash collection (`isCashCollected: true`, `cashCollectedAmount`, `cashCollectedAt`). |
+| `PATCH` | `/admin/orders/:id/cash-collection` | Record COD cash collection (`isCashCollected: true`, `cashCollectedAmount`, `cashCollectedAt`). The amount defaults to the total payable and the time to now. `isCashCollected: false` undoes it. Only while `DELIVERED`, otherwise `400` (`CASH_COLLECTION_NOT_ALLOWED`). |
 
 #### Example: `PATCH /api/v1/admin/orders/1001/status`
 **Request:**
@@ -336,6 +336,8 @@ The system supports **Cash on Delivery (COD) ONLY**.
   }
 }
 ```
+The `note` is internal and never shown to the customer. Cancelling an order gives back its coupon use (`used_count`); failed deliveries and returns do not.
+
 **Errors:** `400` (`INVALID_STATUS_TRANSITION`), `403` (`FORBIDDEN`), `404` (`ORDER_NOT_FOUND`).
 
 #### 7.5 Delivery Zones, Coupons, Customers, Blacklist & Reviews
