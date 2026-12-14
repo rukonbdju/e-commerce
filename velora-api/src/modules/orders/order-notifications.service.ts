@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Notification, Order, OrderAddress, OrderItem, User } from '../../database/models';
+import type { OrderStatus } from '../../database/models/order.model';
 import { MailService, type MailMessage } from '../mail/mail.service';
 
 /** Emails about orders. A failure is recorded in `notifications` and never reaches the caller. */
@@ -14,13 +15,31 @@ export class OrderNotificationsService {
     this.sendForNewOrder(orderId).catch((error: unknown) => this.logFailure(orderId, error));
   }
 
-  private async sendForNewOrder(orderId: number): Promise<void> {
+  /** Tells the customer, if we have an email address. Call after the commit, as above. */
+  statusChanged(orderId: number, status: OrderStatus): void {
+    this.sendForStatus(orderId, status).catch((error: unknown) => this.logFailure(orderId, error));
+  }
+
+  private async load(orderId: number) {
     const order = await Order.findByPk(orderId, {
       include: [OrderItem, OrderAddress, User],
       order: [['items', 'id', 'ASC']],
       rejectOnEmpty: true,
     });
-    const email = order.guestEmail ?? order.user?.email;
+    return { order, email: order.guestEmail ?? order.user?.email };
+  }
+
+  /** Takes the status, because the order may have moved on by now. */
+  private async sendForStatus(orderId: number, status: OrderStatus): Promise<void> {
+    const { order, email } = await this.load(orderId);
+    if (!email) return;
+    await this.send(orderId, `ORDER_${status}`, () =>
+      this.mail.orderStatusUpdate(order, status, email),
+    );
+  }
+
+  private async sendForNewOrder(orderId: number): Promise<void> {
+    const { order, email } = await this.load(orderId);
     const results = await Promise.allSettled([
       this.send(orderId, 'NEW_ORDER_ALERT', () => this.mail.newOrderAlert(order)),
       email &&

@@ -1,4 +1,14 @@
-import { Body, Controller, Headers, HttpCode, Post, Res, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Headers,
+  HttpCode,
+  Param,
+  ParseIntPipe,
+  Post,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import type { Response } from 'express';
 import { apiError } from '../../common/api-error';
@@ -9,6 +19,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { CurrentCartOwner, type CartOwner } from '../cart/cart-owner';
+import { OrderStatusService } from './order-status.service';
 import { PlaceOrderDto, PreviewOrderDto } from './orders.dto';
 import { OrdersService } from './orders.service';
 
@@ -23,7 +34,10 @@ function assertKey(key: string | undefined): asserts key is string {
 
 @Controller('orders')
 export class OrdersController {
-  constructor(private readonly orders: OrdersService) {}
+  constructor(
+    private readonly orders: OrdersService,
+    private readonly status: OrderStatusService,
+  ) {}
 
   /** Limited so that coupon codes can't be guessed. */
   @Post('preview')
@@ -70,5 +84,14 @@ export class OrdersController {
     assertKey(key);
     const { orderNumber } = await this.orders.claim(id, key);
     return { orderNumber };
+  }
+
+  @Post(':id/cancel')
+  @HttpCode(200)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('CUSTOMER')
+  async cancel(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
+    const { orderNumber, status } = await this.status.cancelOwn(id, user.id);
+    return { id, orderNumber, status };
   }
 }

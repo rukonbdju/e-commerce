@@ -114,6 +114,9 @@ export class Order extends Model<InferAttributes<Order>, InferCreationAttributes
   @BelongsTo(() => User)
   declare user?: NonAttribute<User | null>;
 
+  @BelongsTo(() => DeliveryZone)
+  declare deliveryZone?: NonAttribute<DeliveryZone | null>;
+
   @HasMany(() => OrderItem)
   declare items?: NonAttribute<OrderItem[]>;
 

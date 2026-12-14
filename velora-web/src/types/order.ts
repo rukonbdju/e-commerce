@@ -1,3 +1,5 @@
+import type { StoreSettings } from './storefront';
+
 export const ORDER_STATUSES = [
   'PENDING',
   'CONFIRMED',
@@ -47,4 +49,76 @@ export interface PlacedOrder extends OrderTotals {
   status: OrderStatus;
   paymentMethod: 'COD';
   createdAt: string;
+}
+
+interface CashCollection {
+  isCashCollected: boolean;
+  /** Null until collected. */
+  cashCollectedAmount: number | null;
+}
+
+export interface OrderAddress {
+  recipientName: string;
+  phone: string;
+  division: string;
+  district: string;
+  area: string;
+  streetAddress: string;
+  postalCode: string | null;
+}
+
+/** A row of `GET /admin/orders`. */
+export interface OrderListItem extends CashCollection {
+  id: number;
+  orderNumber: string;
+  status: OrderStatus;
+  totalPayable: number;
+  itemsCount: number;
+  createdAt: string;
+  address: Pick<OrderAddress, 'recipientName' | 'phone' | 'district' | 'area'>;
+}
+
+/** A copy made when the order was placed. */
+export interface OrderItem {
+  id: number;
+  productNameSnapshot: string;
+  skuSnapshot: string;
+  sizeSnapshot: string;
+  colorSnapshot: string;
+  imageUrlSnapshot: string | null;
+  unitPrice: number;
+  quantity: number;
+  lineTotal: number;
+}
+
+export interface OrderStatusChange {
+  id: number;
+  /** Null for a new order. */
+  fromStatus: OrderStatus | null;
+  toStatus: OrderStatus;
+  /** Internal: never show it to the customer. */
+  note: string | null;
+  createdAt: string;
+  /** Null for guests. */
+  changedByUser: { id: number; fullName: string; role: 'ADMIN' | 'CUSTOMER' } | null;
+}
+
+/** What `GET /admin/orders/:id` returns. */
+export interface AdminOrder extends PlacedOrder, CashCollection {
+  guestEmail: string | null;
+  couponCodeSnapshot: string | null;
+  customerNote: string | null;
+  courierName: string | null;
+  trackingCode: string | null;
+  cashCollectedAt: string | null;
+  user: { id: number; fullName: string; email: string; phone: string | null } | null;
+  deliveryZone: { id: number; name: string; estimatedDays: string | null } | null;
+  items: OrderItem[];
+  address: OrderAddress;
+  history: OrderStatusChange[];
+  nextStatuses: OrderStatus[];
+  store: Pick<
+    StoreSettings,
+    'storeName' | 'logoUrl' | 'supportEmail' | 'supportPhone' | 'storeAddress'
+  >;
 }
