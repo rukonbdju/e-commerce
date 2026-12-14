@@ -16,8 +16,17 @@ interface ErrorInfo {
   details?: unknown[];
 }
 
-/** What the admin can fix, by unique index. */
-const DUPLICATES: Record<string, { code: string; field: string; message: string }> = {
+/** What people can understand or fix, by unique index. */
+const DUPLICATES: Record<string, { code: string; field?: string; message: string }> = {
+  UQ_blacklist_phone: {
+    code: 'PHONE_ALREADY_BLACKLISTED',
+    field: 'phone',
+    message: 'This phone number is already on the blacklist.',
+  },
+  UQ_rev_user_prod: {
+    code: 'ALREADY_REVIEWED',
+    message: 'You have already reviewed this product.',
+  },
   UQ_var_combo: {
     code: 'DUPLICATE_VARIANT',
     field: 'sizeId',
@@ -75,7 +84,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
       const duplicate = DUPLICATES[Object.keys(exception.fields)[0] ?? ''];
       if (duplicate) {
         const { code, field, message } = duplicate;
-        return { status: 409, code, message, details: [{ field, messages: [message] }] };
+        const details = field ? [{ field, messages: [message] }] : [];
+        return { status: 409, code, message, details };
       }
       return { status: 409, code: 'CONFLICT', message: 'This record already exists.' };
     }

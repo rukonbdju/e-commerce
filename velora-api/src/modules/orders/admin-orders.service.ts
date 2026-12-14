@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { Op } from 'sequelize';
 import { Page, pageWindow } from '../../common/pagination';
+import { phonePart } from '../../common/utils/bd-phone.util';
 import { dhakaDays } from '../../common/utils/dhaka-date.util';
 import { contains, findOrFail } from '../../database/model-helpers';
 import {
+  BlacklistedPhone,
   DeliveryZone,
   Order,
   OrderAddress,
@@ -14,9 +16,6 @@ import {
 import { SettingsService } from '../settings/settings.service';
 import type { OrderQueryDto } from './admin-orders.dto';
 import { nextStatuses } from './order-status';
-
-/** Phones are stored as 01XXXXXXXXX, but may be typed as +88 01812-345678. */
-const phonePart = (q: string) => q.replace(/[\s-]/g, '').replace(/^\+?88(?=0)/, '');
 
 @Injectable()
 export class AdminOrdersService {
@@ -77,10 +76,17 @@ export class AdminOrdersService {
         ['history', 'id', 'ASC'],
       ],
     });
-    const { storeName, logoUrl, supportEmail, supportPhone, storeAddress } =
-      await this.settings.get();
+    const [{ storeName, logoUrl, supportEmail, supportPhone, storeAddress }, blacklistedPhone] =
+      await Promise.all([
+        this.settings.get(),
+        BlacklistedPhone.findOne({
+          attributes: ['id', 'reason'],
+          where: { phone: order.address!.phone },
+        }),
+      ]);
     return {
       ...order.get({ plain: true }),
+      blacklistedPhone,
       nextStatuses: nextStatuses(order.status),
       store: { storeName, logoUrl, supportEmail, supportPhone, storeAddress },
     };

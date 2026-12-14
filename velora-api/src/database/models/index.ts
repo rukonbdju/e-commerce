@@ -22,9 +22,12 @@ import { ProductImage } from './product-image.model';
 import { ProductVariant } from './product-variant.model';
 import { Product } from './product.model';
 import { RefreshToken } from './refresh-token.model';
+import { Review } from './review.model';
 import { Size } from './size.model';
 import { StoreSetting } from './store-setting.model';
 import { User } from './user.model';
+import { WishlistItem } from './wishlist-item.model';
+import { Wishlist } from './wishlist.model';
 
 /** Every model, registered by DatabaseModule. */
 export const models = [
@@ -52,9 +55,12 @@ export const models = [
   ProductImage,
   ProductVariant,
   RefreshToken,
+  Review,
   Size,
   StoreSetting,
   User,
+  Wishlist,
+  WishlistItem,
 ];
 
 export {
@@ -82,7 +88,10 @@ export {
   ProductImage,
   ProductVariant,
   RefreshToken,
+  Review,
   Size,
   StoreSetting,
   User,
+  Wishlist,
+  WishlistItem,
 };

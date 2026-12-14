@@ -30,4 +30,9 @@ export class CatalogController {
   detail(@Param('slug') slug: string) {
     return this.catalog.detail(slug);
   }
+
+  @Get('products/:slug/related')
+  related(@Param('slug') slug: string) {
+    return this.catalog.related(slug);
+  }
 }

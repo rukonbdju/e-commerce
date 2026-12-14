@@ -16,6 +16,7 @@ import {
   ValidateIf,
   type ValidationOptions,
 } from 'class-validator';
+import { stripHtml } from '../utils/strip-html.util';
 import { isValidBdPhone, normalizeBdPhone } from '../utils/bd-phone.util';
 
 /** Transforms strings and leaves anything else for validation to reject. */
@@ -32,6 +33,16 @@ export const IsText = (maxLength: number, options?: { each: true }) =>
     IsString(options),
     IsNotEmpty(options),
     MaxLength(maxLength, options),
+  );
+
+/** Text that anyone may read later, so it loses its HTML first. */
+export const IsPlainText = (maxLength: number) =>
+  applyDecorators(
+    // Too long: left for MaxLength to reject.
+    TransformString((value) => (value.length > maxLength ? value : stripHtml(value).trim())),
+    IsString(),
+    IsNotEmpty(),
+    MaxLength(maxLength),
   );
 
 export const IsSlug = (maxLength: number) =>

@@ -30,5 +30,6 @@ import {
     ProductImagesController,
   ],
   providers: [CatalogService, CategoryImagesService, ProductsService, ProductImagesService],
+  exports: [CatalogService],
 })
 export class CatalogModule {}
