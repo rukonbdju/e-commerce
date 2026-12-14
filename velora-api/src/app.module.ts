@@ -15,6 +15,7 @@ import { DeliveryModule } from './modules/delivery/delivery.module';
 import { HealthModule } from './modules/health/health.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { OrdersModule } from './modules/orders/orders.module';
+import { ReportsModule } from './modules/reports/reports.module';
 import { ReviewsModule } from './modules/reviews/reviews.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { WishlistModule } from './modules/wishlist/wishlist.module';
@@ -45,6 +46,7 @@ import { WishlistModule } from './modules/wishlist/wishlist.module';
     HealthModule,
     InventoryModule,
     OrdersModule,
+    ReportsModule,
     ReviewsModule,
     SettingsModule,
     WishlistModule,

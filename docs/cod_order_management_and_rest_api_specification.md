@@ -281,10 +281,16 @@ The system supports **Cash on Delivery (COD) ONLY**.
 #### 7.1 Dashboard, Settings & Reports
 | Method | Path | Purpose |
 | :--- | :--- | :--- |
-| `GET` | `/admin/dashboard/overview` | Today's orders, pending confirmations, COD collected vs. pending cash, low-stock variants count. |
+| `GET` | `/admin/dashboard/overview` | Today's orders, pending confirmations, COD collected vs. pending cash, low-stock variants count, total products, and orders per day for the last 7 days. |
 | `GET` / `PATCH` | `/admin/settings` | Read/update `store_settings` (Store Name, Logo, COD Cap, Free Delivery Threshold) + trigger Next.js revalidation. |
-| `GET` | `/admin/reports/sales` | Date-range (`?from=&to=`) revenue, order status breakdown, COD reconciliation, top products/categories. |
+| `GET` | `/admin/reports/sales` | Date-range (`?from=&to=`) revenue, order status breakdown, COD reconciliation, top products/categories. Days are Dhaka days, by when the order was placed. |
 | `GET` | `/admin/reports/export` | Stream UTF-8 CSV export of orders for selected date range. |
+
+**Report definitions.** The CSV has a column for each amount, so its sums equal the report.
+* **Gross revenue:** total payable of every order. **Net revenue:** the same without `CANCELLED`, `FAILED_DELIVERY` and `RETURNED` orders. Both include the delivery charge, and `deliveryCharges` gives that part of the net revenue.
+* **COD collected:** cash recorded on orders that were not returned. Cash from orders returned later is reported separately (`cashOnReturned`).
+* **COD receivable:** total payable of `SHIPPED` and `DELIVERED` orders whose cash is not recorded.
+* **Top products and categories:** by line totals (before coupons and delivery) of the orders in net revenue.
 
 #### 7.2 Catalog, Attributes & ImageKit Media
 | Method | Path | Purpose |
