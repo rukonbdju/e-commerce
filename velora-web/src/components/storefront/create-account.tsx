@@ -25,6 +25,10 @@ export function CreateAccount({ attempt }: { attempt: CheckoutAttempt }) {
   }
   if (!attempt.guest) return null;
 
+  const orderNumber = encodeURIComponent(attempt.order?.orderNumber ?? '');
+  // Comes back here, where the order can be added to the account.
+  const signIn = `/login?next=${encodeURIComponent(`/order-confirmation/${orderNumber}`)}`;
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
@@ -46,7 +50,7 @@ export function CreateAccount({ attempt }: { attempt: CheckoutAttempt }) {
           <p role="alert" className="text-sm text-danger">
             {error.message}{' '}
             {error.code === 'EMAIL_TAKEN' && (
-              <Link href="/login" className="underline underline-offset-4">
+              <Link href={signIn} className="underline underline-offset-4">
                 Sign in
               </Link>
             )}

@@ -122,3 +122,34 @@ export interface AdminOrder extends PlacedOrder, CashCollection {
     'storeName' | 'logoUrl' | 'supportEmail' | 'supportPhone' | 'storeAddress'
   >;
 }
+
+/** A row of `GET /orders`. */
+export type CustomerOrderListItem = Pick<
+  OrderListItem,
+  'id' | 'orderNumber' | 'status' | 'totalPayable' | 'itemsCount' | 'createdAt'
+>;
+
+/** What `POST /orders/track` returns: nothing about the person or the address. */
+export interface TrackedOrder extends Omit<PlacedOrder, 'id'> {
+  courierName: string | null;
+  trackingCode: string | null;
+  estimatedDays: string | null;
+  items: Omit<OrderItem, 'skuSnapshot'>[];
+  /** Every status the order has had, oldest first. */
+  timeline: { status: OrderStatus; createdAt: string }[];
+}
+
+/** What `GET /orders/:id` returns. */
+export interface CustomerOrder extends TrackedOrder {
+  id: number;
+  customerNote: string | null;
+  address: OrderAddress;
+}
+
+/** What `/account/addresses` returns. */
+export interface SavedAddress extends OrderAddress {
+  id: number;
+  /** Such as "Home". */
+  label: string | null;
+  isDefault: boolean;
+}

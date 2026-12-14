@@ -3,16 +3,17 @@
 import Link from 'next/link';
 import { useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
-import { TextAreaField, TextField } from '@/components/ui/field';
+import { SelectField, TextAreaField, TextField } from '@/components/ui/field';
 import { PhoneField } from '@/components/ui/phone-field';
+import { useQuery } from '@/hooks/use-api';
 import { useQuote } from '@/hooks/use-quote';
 import type { ApiError } from '@/lib/api-client';
 import type { CheckoutAttempt } from '@/lib/checkout';
 import { formatBDT } from '@/lib/formatters';
-import { parseBdPhone } from '@/lib/validators';
+import { parseBdPhone, PHONE_ERROR } from '@/lib/validators';
 import { useAuth } from '@/store/auth';
 import type { CartItem } from '@/types/cart';
-import type { OrderRequest } from '@/types/order';
+import type { OrderRequest, SavedAddress } from '@/types/order';
 import { AddressFields } from './address-fields';
 import { stockMessage } from './cart-contents';
 import { CouponField, type AppliedCoupon } from './coupon-field';
@@ -32,7 +33,14 @@ const EMPTY: Values = {
   customerNote: '',
 };
 
-const PHONE_ERROR = 'Enter a mobile number such as 01712345678.';
+const PLACE_KEYS = ['division', 'district', 'area', 'streetAddress', 'postalCode'] as const;
+const ADDRESS_KEYS = ['recipientName', 'phone', ...PLACE_KEYS] as const;
+
+const pick = <K extends keyof Values>(values: Values, keys: readonly K[]) =>
+  Object.fromEntries(keys.map((key) => [key, values[key]])) as Pick<Values, K>;
+
+const addressValues = (address: SavedAddress) =>
+  pick({ ...EMPTY, ...address, postalCode: address.postalCode ?? '' }, ADDRESS_KEYS);
 
 /** The API rejects empty text, so optional fields are left out instead. */
 const optional = (text: string) => text.trim() || undefined;
@@ -41,16 +49,39 @@ function useValues(initial?: OrderRequest) {
   const user = useAuth(({ session }) =>
     session?.user.role === 'CUSTOMER' ? session.user : undefined,
   );
+  const { data: addresses = [] } = useQuery<SavedAddress[]>(user ? '/account/addresses' : null);
   const [edited, setEdited] = useState<Partial<Values>>({});
+  const account = user && {
+    recipientName: user.fullName,
+    email: user.email,
+    phone: user.phone ?? '',
+  };
+  const preferred = addresses.find(({ isDefault }) => isDefault);
   const values: Values = {
     ...EMPTY,
-    // The session may arrive after the form.
-    ...(user && { recipientName: user.fullName, email: user.email, phone: user.phone ?? '' }),
+    // The session and the addresses may arrive after the form.
+    ...account,
+    ...(preferred && addressValues(preferred)),
     ...initial,
     ...edited,
   };
-  const set = (changes: Partial<Values>) => setEdited((before) => ({ ...before, ...changes }));
-  return { values, set, isCustomer: user !== undefined };
+
+  function set(changes: Partial<Values>) {
+    // Once a part of the place is typed, the default address must not fill in the rest.
+    const typesPlace = PLACE_KEYS.some((key) => key in changes);
+    const place = typesPlace ? pick(values, PLACE_KEYS) : {};
+    setEdited((before) => ({ ...before, ...place, ...changes }));
+  }
+
+  const chosen = addresses.find((address) => {
+    const saved = addressValues(address);
+    return ADDRESS_KEYS.every((key) => saved[key] === values[key]);
+  });
+  const choose = (id: string) => {
+    const address = addresses.find((each) => String(each.id) === id);
+    set(address ? addressValues(address) : pick({ ...EMPTY, ...account }, ADDRESS_KEYS));
+  };
+  return { values, set, isCustomer: user !== undefined, addresses, chosen, choose };
 }
 
 export function CheckoutForm({
@@ -71,7 +102,9 @@ export function CheckoutForm({
   error: ApiError | null;
   onPlace: (draft: Pick<CheckoutAttempt, 'request' | 'items' | 'estimatedDays'>) => void;
 }) {
-  const { values, set, isCustomer } = useValues(initial);
+  const { values, set, isCustomer, addresses, chosen, choose } = useValues(initial);
+  /** Counts choices from the saved addresses, to start the address fields afresh. */
+  const [choices, setChoices] = useState(0);
   const [coupon, setCoupon] = useState<AppliedCoupon | null>(
     initial?.couponCode ? { code: initial.couponCode } : null,
   );
@@ -156,6 +189,26 @@ export function CheckoutForm({
             </p>
           )}
         </div>
+        {addresses.length > 0 && (
+          <SelectField
+            label="Deliver to"
+            size="md"
+            options={[
+              ...addresses.map(({ id, label, area, streetAddress }) => ({
+                value: id,
+                label: `${label ?? area}: ${streetAddress}`,
+              })),
+              { value: '', label: 'Another address' },
+            ]}
+            value={chosen?.id ?? ''}
+            onChange={({ target }) => {
+              setPhoneError(undefined);
+              setAreaError(undefined);
+              setChoices(choices + 1);
+              choose(target.value);
+            }}
+          />
+        )}
         <TextField
           label="Full name *"
           size="md"
@@ -190,6 +243,7 @@ export function CheckoutForm({
           onChange={({ target }) => set({ email: target.value })}
         />
         <AddressFields
+          key={choices}
           value={values}
           errors={{ ...fields, area: areaError ?? fields.area }}
           onChange={(place) => {

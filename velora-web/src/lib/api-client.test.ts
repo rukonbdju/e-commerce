@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setSession, useAuth, type Session } from '@/store/auth';
-import { api, ApiError, login, logout, restoreSession } from './api-client';
+import { api, ApiError, changePassword, login, logout, restoreSession } from './api-client';
 
 const session = (accessToken: string): Session => ({
   accessToken,
@@ -118,5 +118,14 @@ describe('api client', () => {
 
     await logout();
     expect(useAuth.getState()).toEqual({ session: null, signedOut: true });
+  });
+
+  it('continues with the new session after changing the password', async () => {
+    fetchMock.mockImplementation(async () => ok(session('new')));
+    await changePassword({ currentPassword: 'old-pass-1', password: 'new-pass-2' });
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(String(url)).toMatch(/\/account\/password$/);
+    expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer old');
+    expect(useAuth.getState().session?.accessToken).toBe('new');
   });
 });

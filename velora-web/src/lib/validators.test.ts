@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseBdPhone } from './validators';
+import { isStrongPassword, parseBdPhone } from './validators';
 
 // The same cases as velora-api/src/common/utils/bd-phone.util.spec.ts.
 describe('parseBdPhone', () => {
@@ -18,4 +18,12 @@ describe('parseBdPhone', () => {
       expect(parseBdPhone(input)).toBeUndefined();
     },
   );
+});
+
+it('asks for 8 characters with a letter and a number', () => {
+  expect(isStrongPassword('secret12')).toBe(true);
+  expect(isStrongPassword('গোপনকথা১2')).toBe(true);
+  for (const weak of ['secret1', 'secretsecret', '12345678']) {
+    expect(isStrongPassword(weak)).toBe(false);
+  }
 });

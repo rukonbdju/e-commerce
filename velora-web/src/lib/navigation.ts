@@ -17,6 +17,20 @@ export interface NavItem extends NavLink {
 export const categoryHref = (slug: string) => `/categories/${slug}`;
 export const productHref = (slug: string) => `/products/${slug}`;
 
+/** Pages that make no sense right after logging in. */
+const SIGNED_OUT_PAGES = /^\/(login|register|forgot-password|reset-password)(\/|$)/;
+
+/** Where customers go after logging in: only pages of this shop, or else their account. */
+export function safeNextPath(next: string | string[] | undefined): string {
+  const base = 'http://shop.invalid';
+  const url = typeof next === 'string' && URL.canParse(next, base) ? new URL(next, base) : null;
+  const isShopPage =
+    url?.origin === base &&
+    !url.pathname.startsWith('//') && // would lead to another site
+    !SIGNED_OUT_PAGES.test(url.pathname);
+  return isShopPage ? url.pathname + url.search : '/account';
+}
+
 /** The categories from the home page down to this one; empty if there is none. */
 export function categoryPath(categories: CategoryNode[], slug: string): CategoryNode[] {
   for (const category of categories) {
