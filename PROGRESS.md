@@ -2,7 +2,7 @@
 
 Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale notes.
 
-**Next:** T-15 (T-04 needs the user's Plesk access)
+**Next:** T-16 (T-04 needs the user's Plesk access)
 
 | Task | What | Needs | Status | Agent |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 | T-12 | Delivery zones, coupons, BD phone | 02 | DONE | Claude |
 | T-13 | Atomic COD checkout API | 11 12 | DONE | Claude |
 | T-14 | Checkout UI and confirmation | 13 | DONE | Claude |
-| T-15 | Admin orders, status, cash, invoice | 07 13 | TODO | |
+| T-15 | Admin orders, status, cash, invoice | 07 13 | DONE | Claude |
 | T-16 | Order tracking and customer account | 03 13 | TODO | |
 | T-17 | Wishlist, reviews, related, blacklist | 15 16 | TODO | |
 | T-18 | KPIs, reports, CSV | 15 | TODO | |
@@ -41,16 +41,16 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 - SEO (T-10): a page that sets `openGraph` must use `openGraph()` from `lib/seo.ts`. T-16: add `/track-order` to `app/sitemap.ts`.
 - Don't add `loading.tsx` to category or product routes: streaming turns their 404s into 200s.
 - Cart (T-11): on the web, use it only through `lib/cart.ts`. `CartSync` merges the guest cart as soon as a customer session appears, so T-16's login needs no cart code, but T-16 must restore the customer's session on the storefront after a reload. The price-change alert compares with prices kept in `localStorage`. The API deletes expired guest carts (30 days) when it creates new ones.
-- Orders (T-13): `POST /orders` and `/orders/preview`, in `modules/orders`. Every transaction that needs several locks takes them in this order: cart, products, variants (by ID), coupon, settings. T-15/T-16: lock the order row before its variants, and restore stock only if `stockRestored` is false.
+- Orders (T-13): `POST /orders` and `/orders/preview`, in `modules/orders`. Every transaction that needs several locks takes them in this order: cart, products, variants (by ID), coupon, settings. After that, an order changes only through `OrderStatusService`, which locks the order, then variants, then the coupon, and restores stock once.
 - Checkout (T-14): place orders only through `lib/checkout.ts`. It keeps the last attempt in `sessionStorage`: with an unknown result it is sent again with the same key, and once placed it is the receipt on `/order-confirmation/[orderNumber]` (that tab only). `POST /orders/claim` moves a guest's order into their new account, with the `Idempotency-Key` as proof, and saves its address as the default if they have none.
-- Coupons (T-12): a coupon's use is not given back when an order is cancelled; the specs don't say, so ask in T-15.
+- Order status (T-15): `POST /orders/:id/cancel` (customer, while pending) is done; T-16 only needs its button. Notes in `order_status_history` are internal, so leave them out of T-16's tracking and account responses. Cancelling gives a coupon use back; failed deliveries and returns don't (the user's decision). Cash can change only while `DELIVERED`. An order returned after the cash came in keeps its cash fields, so T-18 must decide how reports count it.
 - T-16 must build `/login` (checkout links to it with `?next=/checkout`) and `/track-order`, which checkout and confirmation link to, and add choosing a saved address to the checkout. The form already fills in name, phone and email from a customer's session.
-- Order emails (T-13): sent after the commit by `OrderNotificationsService`, which records each in `notifications`. T-15 can add status emails there. Password-reset and contact emails are not recorded yet, though doc 11 expects it (T-19).
-- T-17: wishlist hearts go in `ProductCard`'s `action`.
+- Order emails (T-13): sent after the commit by `OrderNotificationsService`, which records each in `notifications`. Status emails go there too. Password-reset and contact emails are not recorded yet, though doc 11 expects it (T-19).
+- T-17: wishlist hearts go in `ProductCard`'s `action`. The order page still needs its "Blacklist phone" button (doc 07 §7.4).
 - Before launch (T-20): the user must review the trust page texts (returns: complete order, within 7 days) and supply a hero photo. `POST /contact` mails `ADMIN_ALERT_EMAIL`; sending through real SMTP is untested.
 - The web build downloads its fonts from Google, so the build machine needs internet access (T-04).
 - Load ImageKit images with `lib/imagekit.ts`. `products.sizeGuide` is `{ columns, rows, note? }`, one cell per column in every row.
-- Admin pages: add each new page to `PAGES` in `components/admin/admin-shell.tsx`. `/admin` redirects to products until the KPI overview exists. T-15 also builds the Settings page, whose API exists.
+- Admin pages: add each new page to `PAGES` in `components/admin/admin-shell.tsx`. `/admin` redirects to products until the KPI overview exists. The sidebar shows the number of pending orders. In Settings the logo is an address, because there is no upload endpoint for it, and only the SEO data uses it so far.
 - The admin UI uploads one image per request, so Nginx's 10 MB limit is enough. Uploading to the real ImageKit is untested.
 - Helmet (doc 09 §4.3) is not set up yet; add it before launch (T-19). Rate limits are per Node process.
 - T-04: Node 20 is end-of-life; both apps also allow 22, so check whether Plesk offers it. Builds need devDependencies (`nest`, Tailwind), which a production-mode NPM install may skip.
