@@ -129,6 +129,25 @@ export const api = {
   delete: <T>(path: string, headers?: ExtraHeaders) => call<T>('DELETE', path, undefined, headers),
 };
 
+/** Gets a file, which comes without the API's response envelope. */
+export const download = (path: string, query?: Query): Promise<Blob> =>
+  withToken(async (token) => {
+    let response: Response;
+    let file: Blob;
+    try {
+      response = await fetch(API_URL + path + toQueryString(query), {
+        credentials: 'include',
+        cache: 'no-store',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      file = await response.blob();
+    } catch {
+      throw unreachable();
+    }
+    if (!response.ok) unwrap(response.status, await file.text()); // throws
+    return file;
+  });
+
 /** Posts one file as form data. Uses XMLHttpRequest because fetch can't report progress. */
 export function uploadFile<T>(
   path: string,

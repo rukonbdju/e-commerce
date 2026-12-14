@@ -39,6 +39,11 @@ export function toDhakaInput(value: string): string {
   return new Date(Date.parse(value) + DHAKA_OFFSET_MS).toISOString().slice(0, 16);
 }
 
+/** The day in Dhaka some days ago, such as 2026-01-31 for a `date` input. */
+export function dhakaDay(daysAgo = 0): string {
+  return toDhakaInput(new Date(Date.now() - daysAgo * 86_400_000).toISOString()).slice(0, 10);
+}
+
 /** The UTC timestamp of a Dhaka time from a `datetime-local` input. */
 export function fromDhakaInput(value: string): string {
   return new Date(`${value}+06:00`).toISOString();

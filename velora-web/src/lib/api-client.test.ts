@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setSession, useAuth, type Session } from '@/store/auth';
-import { api, ApiError, changePassword, login, logout, restoreSession } from './api-client';
+import {
+  api,
+  ApiError,
+  changePassword,
+  download,
+  login,
+  logout,
+  restoreSession,
+} from './api-client';
 
 const session = (accessToken: string): Session => ({
   accessToken,
@@ -54,6 +62,23 @@ describe('api client', () => {
     const results = await Promise.all([api.get('/a'), api.get('/b'), api.get('/c')]);
     expect(results.map(({ data }) => data)).toEqual(['data', 'data', 'data']);
     expect(refreshes()).toBe(1);
+  });
+
+  it('downloads a file, with a new token if needed', async () => {
+    const file = () => new Response('a,b', { headers: { 'Content-Type': 'text/csv' } });
+    fetchMock.mockImplementation(async (url, init) => {
+      if (String(url).endsWith('/auth/refresh')) return ok(session('new'));
+      const authorization = new Headers(init?.headers).get('Authorization');
+      return authorization === 'Bearer new' ? file() : fail(401, 'UNAUTHORIZED');
+    });
+    const blob = await download('/export', { from: '2026-12-01' });
+    expect(await blob.text()).toBe('a,b');
+    expect(String(fetchMock.mock.calls.at(-1)![0])).toMatch(/\/export\?from=2026-12-01$/);
+  });
+
+  it('turns a failed download into an error instead of a file', async () => {
+    fetchMock.mockImplementation(async () => fail(400, 'VALIDATION_ERROR'));
+    await expect(download('/export')).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 
   it('signs out when the refresh token is rejected', async () => {
