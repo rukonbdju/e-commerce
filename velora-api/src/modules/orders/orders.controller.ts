@@ -1,11 +1,13 @@
 import {
   Body,
   Controller,
+  Get,
   Headers,
   HttpCode,
   Param,
   ParseIntPipe,
   Post,
+  Query,
   Res,
   UseGuards,
 } from '@nestjs/common';
@@ -18,9 +20,11 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
+import { PageQueryDto } from '../../common/pagination';
 import { CurrentCartOwner, type CartOwner } from '../cart/cart-owner';
+import { CustomerOrdersService } from './customer-orders.service';
 import { OrderStatusService } from './order-status.service';
-import { PlaceOrderDto, PreviewOrderDto } from './orders.dto';
+import { PlaceOrderDto, PreviewOrderDto, TrackOrderDto } from './orders.dto';
 import { OrdersService } from './orders.service';
 
 function assertKey(key: string | undefined): asserts key is string {
@@ -36,6 +40,7 @@ function assertKey(key: string | undefined): asserts key is string {
 export class OrdersController {
   constructor(
     private readonly orders: OrdersService,
+    private readonly customerOrders: CustomerOrdersService,
     private readonly status: OrderStatusService,
   ) {}
 
@@ -84,6 +89,28 @@ export class OrdersController {
     assertKey(key);
     const { orderNumber } = await this.orders.claim(id, key);
     return { orderNumber };
+  }
+
+  /** Limited so that order numbers and phones can't be guessed. */
+  @Post('track')
+  @HttpCode(200)
+  @LimitPer15Min(15)
+  track(@Body() dto: TrackOrderDto) {
+    return this.customerOrders.track(dto);
+  }
+
+  @Get()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('CUSTOMER')
+  list(@CurrentUser() { id }: AuthUser, @Query() query: PageQueryDto) {
+    return this.customerOrders.list(id, query);
+  }
+
+  @Get(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('CUSTOMER')
+  get(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
+    return this.customerOrders.get(id, user.id);
   }
 
   @Post(':id/cancel')

@@ -1,11 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/sequelize';
 import { compare, hash } from 'bcryptjs';
-import { UniqueConstraintError } from 'sequelize';
+import { UniqueConstraintError, type Transaction } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { apiError } from '../../common/api-error';
 import { PasswordResetToken, User } from '../../database/models';
 import { MailService } from '../mail/mail.service';
+import type { ChangePasswordDto } from './dto/change-password.dto';
 import type { LoginDto } from './dto/login.dto';
 import type { RegisterDto } from './dto/register.dto';
 import type { ResetPasswordDto } from './dto/reset-password.dto';
@@ -15,16 +16,35 @@ const BCRYPT_COST = 12;
 const RESET_TTL_MS = 30 * 60 * 1000;
 const ADMIN_PASSWORD_LENGTH = 14;
 
+type UserProfile = Pick<User, 'id' | 'fullName' | 'email' | 'phone' | 'role'>;
+
+/** What users see of their own account. */
+export const toProfile = ({ id, fullName, email, phone, role }: User): UserProfile => ({
+  id,
+  fullName,
+  email,
+  phone,
+  role,
+});
+
 export interface Session {
   refreshToken: string;
   body: {
     accessToken: string;
-    user: Pick<User, 'id' | 'fullName' | 'email' | 'phone' | 'role'>;
+    user: UserProfile;
   };
 }
 
 const invalidResetToken = () =>
   apiError(400, 'INVALID_RESET_TOKEN', 'This reset link is invalid or has expired.');
+
+/** Not 401: the web app would take that for the end of the session. */
+const wrongPassword = () => {
+  const message = 'Your current password is not correct.';
+  return apiError(400, 'WRONG_PASSWORD', message, [
+    { field: 'currentPassword', messages: [message] },
+  ]);
+};
 
 const isUsable = (token: PasswordResetToken, user: User) =>
   !token.usedAt && token.expiresAt > new Date() && user.isActive;
@@ -98,13 +118,43 @@ export class AuthService {
       const user = await User.findByPk(owner.id, { transaction, lock: true });
       const row = await PasswordResetToken.findByPk(found.id, { transaction, lock: true });
       if (!user || !row || !isUsable(row, user)) throw invalidResetToken();
-      await user.update({ passwordHash }, { transaction });
-      await PasswordResetToken.update(
-        { usedAt: new Date() },
-        { where: { userId: user.id, usedAt: null }, transaction },
-      );
-      await this.tokens.revokeAll(user.id, transaction);
+      await this.setPassword(user, passwordHash, transaction);
     });
+  }
+
+  /** Ends every session of the user and starts a new one for this device. */
+  async changePassword(
+    userId: number,
+    { currentPassword, password }: ChangePasswordDto,
+    client: ClientInfo,
+  ): Promise<Session> {
+    const found = await User.findByPk(userId);
+    const matches = found?.isActive && (await compare(currentPassword, found.passwordHash));
+    if (!matches) throw wrongPassword();
+    const passwordHash = await hash(password, BCRYPT_COST); // slow, so before taking locks
+
+    return this.sequelize.transaction(async (transaction) => {
+      const user = await User.findByPk(userId, { transaction, lock: true });
+      // Another request may have changed it since the check.
+      if (!user?.isActive || user.passwordHash !== found.passwordHash) throw wrongPassword();
+      await this.setPassword(user, passwordHash, transaction);
+      const refreshToken = await this.tokens.issueRefreshToken(userId, client, transaction);
+      return this.toSession(user, refreshToken);
+    });
+  }
+
+  /** Also cancels reset links and ends every session. Needs the user to be locked. */
+  private async setPassword(
+    user: User,
+    passwordHash: string,
+    transaction: Transaction,
+  ): Promise<void> {
+    await user.update({ passwordHash }, { transaction });
+    await PasswordResetToken.update(
+      { usedAt: new Date() },
+      { where: { userId: user.id, usedAt: null }, transaction },
+    );
+    await this.tokens.revokeAll(user.id, transaction);
   }
 
   private async sendResetLink(user: User): Promise<void> {
@@ -132,8 +182,7 @@ export class AuthService {
   }
 
   private async toSession(user: User, refreshToken: string): Promise<Session> {
-    const { id, fullName, email, phone, role } = user;
     const accessToken = await this.tokens.signAccessToken(user);
-    return { refreshToken, body: { accessToken, user: { id, fullName, email, phone, role } } };
+    return { refreshToken, body: { accessToken, user: toProfile(user) } };
   }
 }

@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { isWebServerRead } from './common/web-server';
 import { DatabaseModule } from './database/database.module';
+import { AccountModule } from './modules/account/account.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CartModule } from './modules/cart/cart.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
@@ -30,6 +31,7 @@ import { SettingsModule } from './modules/settings/settings.module';
       }),
     }),
     DatabaseModule,
+    AccountModule,
     AuthModule,
     CartModule,
     CatalogModule,

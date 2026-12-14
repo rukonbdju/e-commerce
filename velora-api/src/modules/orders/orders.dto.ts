@@ -17,6 +17,14 @@ export class PreviewOrderDto {
   couponCode?: string;
 }
 
+export class TrackOrderDto {
+  @IsText(32)
+  orderNumber!: string;
+
+  @IsBdPhone(withCode('INVALID_BD_PHONE'))
+  phone!: string;
+}
+
 export class PlaceOrderDto extends PreviewOrderDto {
   @IsText(120)
   recipientName!: string;
