@@ -1,6 +1,5 @@
 import { Body, Controller, HttpCode, Post, Req, Res, UseGuards } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import type { CookieOptions, Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { apiError } from '../../common/api-error';
 import { LimitPer15Min } from '../../common/decorators/limit.decorator';
 import { OriginGuard } from '../../common/guards/origin.guard';
@@ -9,13 +8,8 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
-import { REFRESH_COOKIE, REFRESH_TTL_MS, refreshCookieOptions } from './refresh-cookie';
-import { TokenService, type ClientInfo } from './token.service';
-
-const clientInfo = (req: Request): ClientInfo => ({
-  ip: req.ip,
-  userAgent: req.headers['user-agent'],
-});
+import { REFRESH_COOKIE, RefreshCookie } from './refresh-cookie';
+import { clientInfo, TokenService } from './token.service';
 
 function refreshTokenOf(req: Request): string | undefined {
   const value = (req.cookies as Record<string, unknown>)[REFRESH_COOKIE];
@@ -24,18 +18,11 @@ function refreshTokenOf(req: Request): string | undefined {
 
 @Controller('auth')
 export class AuthController {
-  private readonly cookieOptions: CookieOptions;
-
   constructor(
     private readonly auth: AuthService,
     private readonly tokens: TokenService,
-    config: ConfigService,
-  ) {
-    this.cookieOptions = refreshCookieOptions(
-      config.get<string>('NODE_ENV'),
-      config.get<string>('COOKIE_DOMAIN'),
-    );
-  }
+    private readonly cookie: RefreshCookie,
+  ) {}
 
   @Post('register')
   @LimitPer15Min(5)
@@ -81,7 +68,7 @@ export class AuthController {
   ): Promise<{ message: string }> {
     const token = refreshTokenOf(req);
     if (token) await this.tokens.revoke(token);
-    res.clearCookie(REFRESH_COOKIE, this.cookieOptions);
+    this.cookie.clear(res);
     return { message: 'You have been logged out.' };
   }
 
@@ -102,7 +89,7 @@ export class AuthController {
   }
 
   private respond(res: Response, { refreshToken, body }: Session): Session['body'] {
-    res.cookie(REFRESH_COOKIE, refreshToken, { ...this.cookieOptions, maxAge: REFRESH_TTL_MS });
+    this.cookie.set(res, refreshToken);
     return body;
   }
 }

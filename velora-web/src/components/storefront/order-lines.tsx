@@ -1,15 +1,31 @@
 import type { ReactNode } from 'react';
 import { formatBDT } from '@/lib/formatters';
 import type { CartItem } from '@/types/cart';
+import type { OrderTotals as Totals, TrackedOrder } from '@/types/order';
 import { ProductImage } from './product-image';
 
+type Line = Pick<CartItem, 'id' | 'size' | 'color' | 'quantity' | 'lineTotal'> & {
+  product: { name: string };
+  image: { url: string } | null;
+};
+
+export const orderItemLine = (item: TrackedOrder['items'][number]): Line => ({
+  id: item.id,
+  product: { name: item.productNameSnapshot },
+  image: item.imageUrlSnapshot ? { url: item.imageUrlSnapshot } : null,
+  size: item.sizeSnapshot,
+  color: item.colorSnapshot,
+  quantity: item.quantity,
+  lineTotal: item.lineTotal,
+});
+
 /** The items of an order, without controls. `note` adds a warning to an item. */
-export function OrderLines({
+export function OrderLines<T extends Line>({
   items,
   note,
 }: {
-  items: CartItem[];
-  note?: (item: CartItem) => string | null;
+  items: T[];
+  note?: (item: T) => string | null;
 }) {
   return (
     <ul aria-label="Items" className="divide-y divide-line">
@@ -53,3 +69,30 @@ export function TotalRow({ label, children }: { label: string; children: ReactNo
 }
 
 export const deliveryPrice = (charge: number) => (charge === 0 ? 'FREE' : formatBDT(charge));
+
+/** What an order costs, as the API calculated it. */
+export function OrderTotals({
+  order,
+  isPayable = true,
+}: {
+  order: Totals;
+  /** False once the customer has nothing left to pay. */
+  isPayable?: boolean;
+}) {
+  return (
+    <>
+      <dl className="space-y-2 border-t border-line pt-4 body-base">
+        <TotalRow label="Subtotal">{formatBDT(order.subtotal)}</TotalRow>
+        {order.discountAmount > 0 && (
+          <TotalRow label="Discount">-{formatBDT(order.discountAmount)}</TotalRow>
+        )}
+        <TotalRow label="Delivery">{deliveryPrice(order.deliveryCharge)}</TotalRow>
+        <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
+          <dt className="font-medium">{isPayable ? 'Total payable in cash' : 'Total'}</dt>
+          <dd className="price-lg">{formatBDT(order.totalPayable)}</dd>
+        </div>
+      </dl>
+      <p className="mt-1 text-xs text-ink-soft">VAT included.</p>
+    </>
+  );
+}

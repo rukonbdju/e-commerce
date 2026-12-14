@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { writeStored } from '@/lib/storage';
 
 export interface SessionUser {
   id: number;
@@ -22,5 +23,14 @@ interface AuthState {
 
 export const useAuth = create<AuthState>(() => ({ session: null, signedOut: false }));
 
-export const setSession = (session: Session | null) =>
+/**
+ * Holds the ID of the customer who is logged in. It proves nothing: it only saves guests a
+ * request for their session on every page load, and tells other tabs about a login or logout.
+ */
+export const CUSTOMER_KEY = 'velora-customer';
+
+export function setSession(session: Session | null): void {
+  const user = session?.user;
+  writeStored('local', CUSTOMER_KEY, user?.role === 'CUSTOMER' ? String(user.id) : null);
   useAuth.setState({ session, signedOut: session === null });
+}

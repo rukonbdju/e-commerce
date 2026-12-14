@@ -3,7 +3,7 @@ import { InjectConnection } from '@nestjs/sequelize';
 import { Op, Transaction } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { apiError } from '../../common/api-error';
-import { isBdDistrict } from '../../common/bd-locations';
+import { assertBdDistrict } from '../../common/bd-locations';
 import { formatBdt, toMoney } from '../../common/utils/money.util';
 import {
   Address,
@@ -25,16 +25,12 @@ import { InventoryService } from '../inventory/inventory.service';
 import { SettingsService } from '../settings/settings.service';
 import { OrderNotificationsService } from './order-notifications.service';
 import { nextOrderNumber, orderNumberStart } from './order-number';
+import { orderNotFound } from './order-status';
 import type { PlaceOrderDto, PreviewOrderDto } from './orders.dto';
 
 const DUPLICATE_WINDOW_MS = 2 * 60 * 1000;
 
 const lineTotal = ({ variant, quantity }: CartItem) => toMoney(variant!.effectivePrice * quantity);
-
-function assertDistrict({ division, district }: PreviewOrderDto): void {
-  if (isBdDistrict(division, district)) return;
-  throw apiError(400, 'INVALID_DISTRICT', `${district} is not a district of ${division}.`);
-}
 
 function assertAvailable(items: CartItem[]): void {
   if (items.length === 0) throw apiError(400, 'EMPTY_CART', 'Your bag is empty.');
@@ -97,7 +93,7 @@ export class OrdersService {
 
   /** What the order would cost, or the reason it would be refused. */
   async preview(owner: CartOwner, dto: PreviewOrderDto) {
-    assertDistrict(dto);
+    assertBdDistrict(dto);
     const items = await this.cart.checkoutItems(owner);
     const { totals, itemsCount, coupon, zone } = await this.quote(items, dto);
     return {
@@ -116,7 +112,7 @@ export class OrdersService {
   ): Promise<{ order: Order; created: boolean }> {
     const earlier = await this.findByKey(key);
     if (earlier) return { order: earlier, created: false };
-    assertDistrict(dto);
+    assertBdDistrict(dto);
     if ((await BlacklistedPhone.count({ where: { phone: dto.phone } })) > 0) {
       const message = 'We cannot accept orders from this phone number. Please contact us.';
       throw apiError(403, 'PHONE_BLACKLISTED', message);
@@ -147,7 +143,7 @@ export class OrdersService {
         lock: transaction.LOCK.UPDATE,
       });
       if (!order || (order.userId !== null && order.userId !== userId)) {
-        throw apiError(404, 'ORDER_NOT_FOUND', 'We could not find this order.');
+        throw orderNotFound();
       }
       if (order.userId === userId) return order;
       await order.update({ userId }, { transaction });

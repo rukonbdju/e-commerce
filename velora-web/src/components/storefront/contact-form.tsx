@@ -6,7 +6,7 @@ import { TextAreaField, TextField } from '@/components/ui/field';
 import { PhoneField } from '@/components/ui/phone-field';
 import { useAction } from '@/hooks/use-api';
 import { api } from '@/lib/api-client';
-import { parseBdPhone } from '@/lib/validators';
+import { parseBdPhone, PHONE_ERROR } from '@/lib/validators';
 
 const EMPTY = { name: '', email: '', phone: '', message: '' };
 
@@ -21,7 +21,7 @@ export function ContactForm() {
     event.preventDefault();
     const { phone, ...required } = form;
     const invalid = phone !== '' && !parseBdPhone(phone);
-    setPhoneError(invalid ? 'Enter a mobile number such as 01712345678.' : undefined);
+    setPhoneError(invalid ? PHONE_ERROR : undefined);
     if (invalid) return;
     const failure = await run(() =>
       api.post('/contact', { ...required, phone: phone || undefined }),

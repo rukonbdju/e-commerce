@@ -22,6 +22,7 @@ it('lists the public pages', async () => {
       '/about',
       '/contact',
       '/faq',
+      '/track-order',
       '/return-policy',
       '/privacy-policy',
       '/terms',
@@ -40,7 +41,7 @@ it('keeps the fixed pages when the API is down during a build', async () => {
   fetchMock.mockRejectedValue(new TypeError('fetch failed'));
   await expect(sitemap()).rejects.toThrow();
   vi.stubEnv('NEXT_PHASE', 'phase-production-build');
-  expect(await sitemap()).toHaveLength(7);
+  expect(await sitemap()).toHaveLength(8);
 });
 
 it('keeps robots out of private pages and names the sitemap', () => {

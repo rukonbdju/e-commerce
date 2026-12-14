@@ -1,3 +1,5 @@
+import { apiError } from './api-error';
+
 /** The 8 divisions of Bangladesh and their 64 districts, with the official English names. */
 export const BD_DIVISIONS: readonly { name: string; districts: readonly string[] }[] = [
   {
@@ -85,3 +87,14 @@ export const BD_DIVISIONS: readonly { name: string; districts: readonly string[]
 
 export const isBdDistrict = (division: string, district: string): boolean =>
   BD_DIVISIONS.some(({ name, districts }) => name === division && districts.includes(district));
+
+export function assertBdDistrict({
+  division,
+  district,
+}: {
+  division: string;
+  district: string;
+}): void {
+  if (isBdDistrict(division, district)) return;
+  throw apiError(400, 'INVALID_DISTRICT', `${district} is not a district of ${division}.`);
+}

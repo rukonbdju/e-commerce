@@ -7,10 +7,10 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Icon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCheckoutAttempt } from '@/lib/checkout';
-import { formatBDT } from '@/lib/formatters';
 import { showToast } from '@/store/toast';
 import { CreateAccount } from './create-account';
-import { deliveryPrice, OrderLines, TotalRow } from './order-lines';
+import { DeliveryAddress } from './delivery-address';
+import { OrderLines, OrderTotals } from './order-lines';
 
 async function copy(orderNumber: string) {
   try {
@@ -76,32 +76,14 @@ export function OrderConfirmation({ orderNumber }: { orderNumber: string }) {
           <Badge tone="neutral">Cash payable on delivery</Badge>
         </div>
         <OrderLines items={items} />
-        <dl className="space-y-2 border-t border-line pt-4 body-base">
-          <TotalRow label="Subtotal">{formatBDT(order.subtotal)}</TotalRow>
-          {order.discountAmount > 0 && (
-            <TotalRow label="Discount">-{formatBDT(order.discountAmount)}</TotalRow>
-          )}
-          <TotalRow label="Delivery">{deliveryPrice(order.deliveryCharge)}</TotalRow>
-          <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
-            <dt className="font-medium">Total payable in cash</dt>
-            <dd className="price-lg">{formatBDT(order.totalPayable)}</dd>
-          </div>
-        </dl>
-        <p className="mt-1 text-xs text-ink-soft">VAT included.</p>
+        <OrderTotals order={order} />
       </section>
 
       <section aria-labelledby="address-heading" className="border border-line bg-surface p-5">
         <h2 id="address-heading" className="heading-sm">
           Delivery
         </h2>
-        <address className="mt-2 body-base text-ink-soft not-italic">
-          {request.recipientName}, {request.phone}
-          <br />
-          {request.streetAddress}
-          <br />
-          {request.area}, {request.district}
-          {request.postalCode && ` ${request.postalCode}`}
-        </address>
+        <DeliveryAddress address={request} />
         {estimatedDays && (
           <p className="mt-2 body-base">
             Estimated delivery: <strong className="font-medium">{estimatedDays}</strong>

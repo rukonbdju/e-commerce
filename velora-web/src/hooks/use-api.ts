@@ -8,9 +8,12 @@ export const asApiError = (error: unknown) =>
     ? error
     : new ApiError(0, 'UNKNOWN', 'Something went wrong. Please try again.');
 
-/** Loads `path`, keeping the previous result on screen until the next one arrives. */
-export function useQuery<T>(path: string, query?: Query) {
-  const url = path + toQueryString(query);
+/**
+ * Loads `path`, keeping the previous result on screen until the next one arrives. A null path
+ * loads nothing.
+ */
+export function useQuery<T>(path: string | null, query?: Query) {
+  const url = path && path + toQueryString(query);
   const [version, setVersion] = useState(0);
   const key = `${version} ${url}`;
   const [state, setState] = useState<{
@@ -20,6 +23,7 @@ export function useQuery<T>(path: string, query?: Query) {
   }>({ key: '' });
 
   useEffect(() => {
+    if (url === null) return;
     let current = true;
     api.get<T>(url).then(
       (result) => current && setState({ key, result }),
@@ -33,10 +37,10 @@ export function useQuery<T>(path: string, query?: Query) {
   }, [key, url]);
 
   return {
-    data: state.result?.data,
-    meta: state.result?.meta,
-    error: state.error,
-    loading: state.key !== key,
+    data: url === null ? undefined : state.result?.data,
+    meta: url === null ? undefined : state.result?.meta,
+    error: url === null ? undefined : state.error,
+    loading: url !== null && state.key !== key,
     reload: useCallback(() => setVersion((value) => value + 1), []),
   };
 }

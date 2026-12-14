@@ -6,7 +6,7 @@ import { syncCart } from '@/lib/cart';
 import { setSession } from '@/store/auth';
 import { useCart } from '@/store/cart';
 import type { Cart, CartItem } from '@/types/cart';
-import type { PlacedOrder } from '@/types/order';
+import type { PlacedOrder, SavedAddress } from '@/types/order';
 import { CheckoutView } from './checkout-view';
 import { OrderConfirmation } from './order-confirmation';
 
@@ -72,6 +72,7 @@ const refusal = (code: string, message: string, status = 400) =>
 
 type Handler = (body: Record<string, string>) => unknown;
 let handlers: Record<string, Handler>;
+let addresses: SavedAddress[];
 
 const post = vi.mocked(api.post);
 const sent = (path: string) => post.mock.calls.filter(([url]) => url === path);
@@ -97,7 +98,10 @@ beforeEach(() => {
     '/orders': () => placed,
     '/orders/claim': () => ({ orderNumber: placed.orderNumber }),
   };
-  vi.mocked(api.get).mockResolvedValue({ data: places });
+  addresses = [];
+  vi.mocked(api.get).mockImplementation(async (path) => ({
+    data: (path === '/account/addresses' ? addresses : places) as never,
+  }));
   post.mockImplementation(async (path, body) => ({
     data: handlers[path]!(body as Record<string, string>) as never,
   }));
@@ -348,6 +352,90 @@ describe('checkout', () => {
     expect(field(/full name/i)).toHaveValue('Rahim Uddin');
     expect(field(/mobile/i)).toHaveValue('01812345678');
     expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
+  });
+
+  describe('with saved addresses', () => {
+    const home: SavedAddress = {
+      id: 5,
+      label: 'Home',
+      recipientName: 'Farhana Rahman',
+      phone: '01712345678',
+      ...dhaka,
+      area: 'Savar',
+      streetAddress: 'House 14',
+      postalCode: '1209',
+      isDefault: true,
+    };
+    const office = {
+      ...home,
+      id: 6,
+      label: null,
+      area: 'Banani',
+      streetAddress: 'Road 11',
+      postalCode: null,
+      isDefault: false,
+    };
+
+    beforeEach(() => {
+      addresses = [home, office];
+      const user = { fullName: 'Rahim Uddin', email: 'rahim@example.com', phone: '01812345678' };
+      setSession({ accessToken: 'jwt', user: { ...user, id: 1, role: 'CUSTOMER' } });
+    });
+
+    const deliverTo = () => screen.findByLabelText('Deliver to');
+
+    it('starts with the default one and orders with it', async () => {
+      render(<CheckoutView />);
+      expect(await deliverTo()).toHaveValue('5');
+      expect(field(/full name/i)).toHaveValue('Farhana Rahman');
+      expect(field(/email/i)).toHaveValue('rahim@example.com');
+      await waitFor(() => expect(placeButton()).toHaveTextContent('৳'));
+      fireEvent.click(placeButton());
+      await waitFor(() => expect(sent('/orders')).toHaveLength(1));
+      expect(sent('/orders')[0]![1]).toMatchObject({
+        recipientName: 'Farhana Rahman',
+        phone: '01712345678',
+        area: 'Savar',
+        streetAddress: 'House 14',
+        postalCode: '1209',
+      });
+    });
+
+    it('switches to another one, or to a new address', async () => {
+      render(<CheckoutView />);
+      fireEvent.change(await deliverTo(), { target: { value: '6' } });
+      expect(field(/street/i)).toHaveValue('Road 11');
+      expect(field(/postal/i)).toHaveValue('');
+      await waitFor(() => expect(field(/area name/i)).toHaveValue('Banani'));
+
+      fireEvent.change(await deliverTo(), { target: { value: '' } });
+      expect(field(/full name/i)).toHaveValue('Rahim Uddin');
+      expect(field(/street/i)).toHaveValue('');
+      expect(await deliverTo()).toHaveValue('');
+    });
+
+    it('says when the typed address is no longer a saved one', async () => {
+      render(<CheckoutView />);
+      await deliverTo();
+      type(/street/i, 'House 15');
+      expect(await deliverTo()).toHaveValue('');
+      expect(field(/postal/i)).toHaveValue('1209');
+    });
+
+    it('does not mix a typed address with the default one', async () => {
+      let arrive = () => {};
+      vi.mocked(api.get).mockImplementation(async (path) => {
+        if (path !== '/account/addresses') return { data: places as never };
+        await new Promise<void>((resolve) => (arrive = resolve));
+        return { data: addresses as never };
+      });
+      render(<CheckoutView />);
+      type(/street/i, 'Village road');
+      await act(async () => arrive());
+      expect(await deliverTo()).toHaveValue('');
+      expect(field(/street/i)).toHaveValue('Village road');
+      expect(field(/postal/i)).toHaveValue('');
+    });
   });
 
   it('shows an empty bag', () => {

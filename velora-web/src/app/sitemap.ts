@@ -11,6 +11,7 @@ const FIXED_PAGES = [
   '/about',
   '/contact',
   '/faq',
+  '/track-order',
   '/return-policy',
   '/privacy-policy',
   '/terms',

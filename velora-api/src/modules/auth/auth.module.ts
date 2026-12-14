@@ -4,6 +4,7 @@ import { JwtModule, type JwtSignOptions } from '@nestjs/jwt';
 import { MailModule } from '../mail/mail.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { RefreshCookie } from './refresh-cookie';
 import { TokenService } from './token.service';
 
 export function assertJwtSecret(secret: string | undefined): string {
@@ -30,6 +31,7 @@ export function assertJwtSecret(secret: string | undefined): string {
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, TokenService],
+  providers: [AuthService, TokenService, RefreshCookie],
+  exports: [AuthService, RefreshCookie],
 })
 export class AuthModule {}

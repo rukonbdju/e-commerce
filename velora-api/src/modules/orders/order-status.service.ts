@@ -16,7 +16,7 @@ import { recordAudit, type Actor } from '../audit/audit';
 import { InventoryService } from '../inventory/inventory.service';
 import type { CashCollectionDto, UpdateOrderStatusDto } from './admin-orders.dto';
 import { OrderNotificationsService } from './order-notifications.service';
-import { nextStatuses, RESTORE_MOVEMENTS } from './order-status';
+import { nextStatuses, orderNotFound, RESTORE_MOVEMENTS } from './order-status';
 
 interface StatusChange extends UpdateOrderStatusDto {
   changedBy: number;
@@ -51,7 +51,7 @@ export class OrderStatusService {
   async cancelOwn(id: number, userId: number): Promise<Order> {
     const order = await this.withOrder(id, async (locked, transaction) => {
       if (locked.userId !== userId) {
-        throw apiError(404, 'ORDER_NOT_FOUND', 'We could not find this order.');
+        throw orderNotFound();
       }
       if (locked.status !== 'PENDING') {
         throw apiError(

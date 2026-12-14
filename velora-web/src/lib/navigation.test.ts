@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { CategoryNode } from '@/types/storefront';
-import { buildNavigation, categoryPath } from './navigation';
+import { buildNavigation, categoryPath, safeNextPath } from './navigation';
 
 const node = (id: number, slug: string, children: CategoryNode[] = []): CategoryNode => ({
   id,
@@ -39,4 +39,22 @@ it('lists age groups with only the categories that have products for them', () =
 it('finds the path to a category', () => {
   expect(categoryPath(categories, 'heels').map(({ slug }) => slug)).toEqual(['footwear', 'heels']);
   expect(categoryPath(categories, 'unknown')).toEqual([]);
+});
+
+it('goes only to pages of the shop after logging in', () => {
+  expect(safeNextPath('/checkout')).toBe('/checkout');
+  expect(safeNextPath('/search?q=tee')).toBe('/search?q=tee');
+  for (const next of [
+    undefined,
+    ['/cart', '/checkout'],
+    'https://evil.test/cart',
+    '//evil.test',
+    '/\\evil.test',
+    '/.//evil.test',
+    'javascript:alert(1)',
+    '/login?next=/cart',
+    '/register',
+  ]) {
+    expect(safeNextPath(next)).toBe('/account');
+  }
 });

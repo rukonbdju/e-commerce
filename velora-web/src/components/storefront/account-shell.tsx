@@ -1,0 +1,93 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, type ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
+import { FormError } from '@/components/ui/form-error';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useAction } from '@/hooks/use-api';
+import { logout, restoreSession } from '@/lib/api-client';
+import { useAuth } from '@/store/auth';
+
+// T-17 adds the wishlist.
+const PAGES = [
+  ['/account', 'Overview'],
+  ['/account/orders', 'Orders'],
+  ['/account/addresses', 'Addresses'],
+  ['/account/profile', 'Profile'],
+] as const;
+
+/**
+ * The menu and sign-in check of the account pages. The check runs in the browser, because the
+ * refresh cookie only goes to the API, which protects the customer's data itself.
+ */
+export function AccountShell({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { session, signedOut } = useAuth();
+  const { error, run } = useAction();
+  const { busy: leaving, error: logoutError, run: runLogout } = useAction();
+
+  const isCustomer = session?.user.role === 'CUSTOMER';
+  const mustLogIn = signedOut || (session !== null && !isCustomer);
+
+  useEffect(() => {
+    if (!useAuth.getState().session) void run(restoreSession);
+  }, [run]);
+
+  useEffect(() => {
+    if (mustLogIn) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+  }, [mustLogIn, pathname, router]);
+
+  if (!isCustomer) {
+    return error && !signedOut ? (
+      <div className="space-y-4 py-12 text-center">
+        <FormError error={error} />
+        <Button variant="secondary" size="md" onClick={() => void run(restoreSession)}>
+          Try again
+        </Button>
+      </div>
+    ) : (
+      <div role="status">
+        <span className="sr-only">Loading your account</span>
+        <Skeleton className="h-96" />
+      </div>
+    );
+  }
+
+  const isCurrent = (href: string) =>
+    href === '/account' ? pathname === href : pathname.startsWith(href);
+
+  return (
+    <div className="lg:grid lg:grid-cols-[220px_1fr] lg:gap-12">
+      <nav
+        aria-label="Account"
+        className="mb-6 flex gap-2 overflow-x-auto p-1 lg:mb-0 lg:flex-col lg:self-start"
+      >
+        {PAGES.map(([href, label]) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={isCurrent(href) ? 'page' : undefined}
+            className="flex min-h-11 shrink-0 items-center rounded-full border border-line px-4 body-sm hover:border-ink aria-[current]:border-ink aria-[current]:bg-ink aria-[current]:text-canvas lg:rounded-sm lg:border-transparent"
+          >
+            {label}
+          </Link>
+        ))}
+        <button
+          type="button"
+          disabled={leaving}
+          onClick={() => void runLogout(logout)}
+          className="min-h-11 shrink-0 px-4 text-left body-sm underline underline-offset-4"
+        >
+          Log out
+        </button>
+      </nav>
+      <div className="min-w-0">
+        <FormError error={logoutError} />
+        {children}
+      </div>
+    </div>
+  );
+}

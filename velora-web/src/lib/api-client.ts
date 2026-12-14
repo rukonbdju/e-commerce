@@ -104,6 +104,18 @@ async function withToken<T>(request: (token?: string) => Promise<T>): Promise<T>
   }
 }
 
+/** Changing the password ends every session and starts a new one here. */
+export const changePassword = (passwords: {
+  currentPassword: string;
+  password: string;
+}): Promise<void> =>
+  withToken((token) =>
+    withSessionLock(async () => {
+      const options = { body: passwords, token };
+      setSession((await send<Session>('PATCH', '/account/password', options)).data);
+    }),
+  );
+
 const call = <T>(method: string, path: string, body?: unknown, headers?: ExtraHeaders) =>
   withToken((token) => send<T>(method, path, { body, token, headers }));
 

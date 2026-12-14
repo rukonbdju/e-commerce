@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectConnection } from '@nestjs/sequelize';
 import { createHash, randomBytes } from 'node:crypto';
+import type { Request } from 'express';
 import type { Transaction } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { apiError } from '../../common/api-error';
@@ -14,6 +15,11 @@ export interface ClientInfo {
   ip?: string;
   userAgent?: string;
 }
+
+export const clientInfo = (req: Request): ClientInfo => ({
+  ip: req.ip,
+  userAgent: req.headers['user-agent'],
+});
 
 export const randomToken = () => randomBytes(64).toString('base64url');
 
