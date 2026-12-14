@@ -16,8 +16,10 @@ const PAGES = [
   ['/admin/attributes', 'Attributes'],
   ['/admin/inventory', 'Inventory'],
   ['/admin/orders', 'Orders'],
+  ['/admin/customers', 'Customers'],
   ['/admin/delivery-zones', 'Delivery zones'],
   ['/admin/coupons', 'Coupons'],
+  ['/admin/reviews', 'Reviews'],
   ['/admin/settings', 'Settings'],
 ] as const;
 

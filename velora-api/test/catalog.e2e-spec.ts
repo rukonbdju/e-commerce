@@ -212,6 +212,36 @@ describe('Public catalog', () => {
     });
   });
 
+  describe('related products', () => {
+    const related = (slug: string) => client.send<Card[]>('get', `/products/${slug}/related`);
+    const create = async (slug: string, values: Parameters<typeof createProduct>[1] = {}) => {
+      const { id } = await createProduct(taxonomy, { slug, ...values });
+      await createVariant(taxonomy, { productId: id, sku: slug });
+    };
+
+    it('puts the same category and age group first, then category, then age group', async () => {
+      const { clothing, adults } = taxonomy;
+      await create('this-one');
+      await create('same-age', { categoryId: clothing.id });
+      await create('same-category', { ageGroupId: adults.id });
+      await create('same-both');
+      await create('unrelated', { categoryId: clothing.id, ageGroupId: adults.id });
+      await create('draft', { status: 'DRAFT' });
+      await createProduct(taxonomy, { slug: 'no-variants' });
+      const { status, body } = await related('this-one');
+      expect(status).toBe(200);
+      expect(body.data.map(({ slug }) => slug)).toEqual(['same-both', 'same-category', 'same-age']);
+      expect(body.data[0]).toMatchObject({ price: 3850, inStock: false, colors: [{}] });
+    });
+
+    it('returns 8 at most, and 404 for a hidden product', async () => {
+      for (let i = 0; i < 10; i += 1) await create(`product-${i}`);
+      await create('draft', { status: 'DRAFT' });
+      expect((await related('product-0')).body.data).toHaveLength(8);
+      expect((await related('draft')).status).toBe(404);
+    });
+  });
+
   describe('detail', () => {
     it('returns everything the product page needs', async () => {
       const { sneaker } = await createCatalog();

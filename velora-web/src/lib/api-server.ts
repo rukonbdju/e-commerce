@@ -1,4 +1,5 @@
 // For Server Components only: caches what it fetches and knows the server's secret.
+import { REVIEWS_PER_PAGE, type ProductReview } from '@/types/review';
 import type {
   Facets,
   ProductCardData,
@@ -115,15 +116,27 @@ export const getFacets = async (query: Query, cache: CachePolicy | 'no-store') =
   ).data;
 
 /** Null when there is no such product, or it is not published. */
-export async function getProduct(slug: string): Promise<ProductDetail | null> {
+async function fetchOfProduct<T>(path: string, slug: string): Promise<ApiResult<T> | null> {
   try {
-    const { data } = await fetchApi<ProductDetail>(`/products/${encodeURIComponent(slug)}`, {
-      revalidate: 60,
-      tags: ['products', `product:${slug}`],
-    });
-    return data;
+    return await fetchApi<T>(path, { revalidate: 60, tags: ['products', `product:${slug}`] });
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;
     throw error;
   }
+}
+
+const productPath = (slug: string) => `/products/${encodeURIComponent(slug)}`;
+
+/** Null when there is no such product, or it is not published. */
+export const getProduct = async (slug: string): Promise<ProductDetail | null> =>
+  (await fetchOfProduct<ProductDetail>(productPath(slug), slug))?.data ?? null;
+
+export const getRelatedProducts = async (slug: string): Promise<ProductCardData[]> =>
+  (await fetchOfProduct<ProductCardData[]>(`${productPath(slug)}/related`, slug))?.data ?? [];
+
+/** The newest approved reviews. */
+export async function getReviews({ id, slug }: Pick<ProductDetail, 'id' | 'slug'>) {
+  const path = `/products/${id}/reviews${toQueryString({ limit: REVIEWS_PER_PAGE })}`;
+  const result = await fetchOfProduct<ProductReview[]>(path, slug);
+  return { reviews: result?.data ?? [], total: result?.meta?.total ?? 0 };
 }

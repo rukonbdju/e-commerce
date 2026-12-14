@@ -2,7 +2,7 @@
 
 Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale notes.
 
-**Next:** T-17 (T-04 and T-20 need the user's Plesk access)
+**Next:** T-18 (T-04 and T-20 need the user's Plesk access)
 
 | Task | What | Needs | Status | Agent |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 | T-14 | Checkout UI and confirmation | 13 | DONE | Claude |
 | T-15 | Admin orders, status, cash, invoice | 07 13 | DONE | Claude |
 | T-16 | Order tracking and customer account | 03 13 | DONE | Claude |
-| T-17 | Wishlist, reviews, related, blacklist | 15 16 | TODO | |
+| T-17 | Wishlist, reviews, related, blacklist | 15 16 | DONE | Claude |
 | T-18 | KPIs, reports, CSV | 15 | TODO | |
 | T-19 | E2E, load, security, accessibility QA | 14-18 | TODO | |
 | T-20 | Production launch | 04 19 | TODO | |
@@ -30,15 +30,14 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 ## Notes
 - Local MariaDB 12.3 is not on PATH; production is 10.6+. `npm run test:e2e` works locally. Running the app needs `JWT_ACCESS_SECRET` (64+ characters) in `velora-api/.env`; email needs `SMTP_*`; image uploads need `IMAGEKIT_PRIVATE_KEY` (the line must exist, but may be empty).
 - Seed: `db:seed:init` creates the Admin from `ADMIN_*` env vars, plus settings, age groups, sizes and delivery zones, each only if missing.
-- T-05 also built inventory, settings, `audit_logs` and the public catalog API (`/categories`, `/products`, `/products/filters`, `/products/:slug`). Left for later: `/products/:slug/related` (T-17).
+- T-05 also built inventory, settings, `audit_logs` and the public catalog API (`/categories`, `/products`, `/products/filters`, `/products/:slug`).
 - Stock: change it only via `InventoryService.applyChange` on a locked variant. Audit admin actions with `recordAudit`.
 - Web auth: call the API only through `velora-web/src/lib/api-client.ts`; it runs one `/auth/refresh` at a time across tabs. A page load costs one refresh, and the API allows 20 per 15 minutes per IP.
 - UI library (T-08): `components/ui/` and `components/storefront/`. Pass `size="md"` to buttons and fields on the storefront; the default is the compact admin size. `showToast` (`store/toast.ts`) works anywhere, but a toast sits behind an open modal or drawer, so show errors inside those.
 - Storefront (T-09): server data comes from `lib/api-server.ts`. It sends `REVALIDATE_SECRET`, which exempts it from the API's rate limit, so it must equal `NEXT_REVALIDATE_SECRET`. `/categories/[slug]` also serves age groups. URLs with a key from `lib/filter-keys.ts` are rewritten to the dynamic `filtered/` route, which keeps the plain page on ISR.
 - `next build` works without the API: pages then start with empty content. After each deploy, once both apps are up, run `npm run revalidate` in `velora-web` (T-04, T-20). Tags in use: `home`, `products`, `product:<slug>`, `categories`, `category:<slug>`, `settings`.
 - Revalidation (T-10): new admin controllers that change storefront data need `@ClearsStorefront(...tags)` or `@ClearsProduct()` (`modules/revalidation/clears-storefront.ts`). `InventoryService.applyChange` already clears a product that sells out or is restocked. The API needs `NEXT_REVALIDATE_URL`; a failed call is only logged.
-- SEO (T-10): a page that sets `openGraph` must use `openGraph()` from `lib/seo.ts`.
-- Don't add `loading.tsx` to category or product routes: streaming turns their 404s into 200s.
+- SEO (T-10): a page that sets `openGraph` must use `openGraph()` from `lib/seo.ts`. Don't add `loading.tsx` to category or product routes: streaming turns their 404s into 200s.
 - Cart (T-11): on the web, use it only through `lib/cart.ts`. `CartSync` merges the guest cart as soon as a customer session appears. The price-change alert compares with prices kept in `localStorage`. The API deletes expired guest carts (30 days) when it creates new ones.
 - Orders (T-13): `POST /orders` and `/orders/preview`, in `modules/orders`. Every transaction that needs several locks takes them in this order: cart, products, variants (by ID), coupon, settings. After that, an order changes only through `OrderStatusService`, which locks the order, then variants, then the coupon, and restores stock once.
 - Checkout (T-14): place orders only through `lib/checkout.ts`. It keeps the last attempt in `sessionStorage`: with an unknown result it is sent again with the same key, and once placed it is the receipt on `/order-confirmation/[orderNumber]` (that tab only). `POST /orders/claim` moves a guest's order into their new account, with the `Idempotency-Key` as proof, and saves its address as the default if they have none.
@@ -46,10 +45,10 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 - Customer session (T-16): `CartSync` restores it after a reload, but only if `localStorage` has `velora-customer`, so guests cost no `/auth/refresh`. Other tabs follow a login or logout through the same key. Set sessions only with `setSession`.
 - Account (T-16): `modules/account`. A customer with addresses always has exactly one default. A wrong current password answers 400, because the web app takes 401 for the end of the session. After login, go only to `safeNextPath(next)`.
 - Order emails (T-13): sent after the commit by `OrderNotificationsService`, which records each in `notifications`. Status emails go there too. Password-reset and contact emails are not recorded yet, though doc 11 expects it (T-19).
-- T-17: wishlist hearts go in `ProductCard`'s `action`. The header already links to `/account/wishlist` (404 until then); add it to `PAGES` in `account-shell.tsx`. The order page still needs its "Blacklist phone" button (doc 07 §7.4).
+- Wishlist (T-17): change it on the web only through `lib/wishlist.ts`. `WishlistHeart` is the connected heart; `WishlistSync` loads the list on login. Reviews: `ReviewsService` recalculates `average_rating` and `review_count` with the product locked; never set them elsewhere. `GET /products/:id/reviews/mine` (not in doc 06) says whether the customer may review.
+- Text from customers: use `@IsPlainText` (strips HTML). Doc 09 names `sanitize-html`, but its safe versions need Node 22.12 and Jest can't load them. Customer notes and contact messages still use `@IsText` (T-19). T-17 was never tried in a browser: check the hearts, the product page's reviews and `/admin/reviews` (T-19).
 - Before launch (T-20): the user must review the trust page texts (returns: complete order, within 7 days) and supply a hero photo. `POST /contact` mails `ADMIN_ALERT_EMAIL`; sending through real SMTP is untested.
-- The web build downloads its fonts from Google, so the build machine needs internet access (T-04).
-- Load ImageKit images with `lib/imagekit.ts`. `products.sizeGuide` is `{ columns, rows, note? }`, one cell per column in every row.
+- The web build downloads its fonts from Google, so the build machine needs internet access (T-04). Load ImageKit images with `lib/imagekit.ts`. `products.sizeGuide` is `{ columns, rows, note? }`, one cell per column in every row.
 - Admin pages: add each new page to `PAGES` in `components/admin/admin-shell.tsx`. `/admin` redirects to products until the KPI overview exists. The sidebar shows the number of pending orders. In Settings the logo is an address, because there is no upload endpoint for it, and only the SEO data uses it so far.
 - The admin UI uploads one image per request, so Nginx's 10 MB limit is enough. Uploading to the real ImageKit is untested.
 - Helmet (doc 09 §4.3) is not set up yet; add it before launch (T-19). Rate limits are per Node process.

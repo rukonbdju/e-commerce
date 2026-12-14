@@ -1,3 +1,5 @@
+import type { OrderListItem } from './order';
+
 export interface ZoneDistrict {
   division: string;
   district: string;
@@ -33,4 +35,33 @@ export interface Coupon {
   startsAt: string;
   expiresAt: string;
   isActive: boolean;
+}
+
+/** A row of `GET /admin/customers`. */
+export interface Customer {
+  id: number;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  isActive: boolean;
+  createdAt: string;
+  ordersCount: number;
+  deliveredCount: number;
+  /** Parcels that could not be delivered, such as refused ones. */
+  failedCount: number;
+  /** Whether the phone of the account is on the blacklist. */
+  isBlacklisted: boolean;
+}
+
+/** What `GET /admin/customers/:id` returns. */
+export interface CustomerDetails extends Customer {
+  orders: Pick<OrderListItem, 'id' | 'orderNumber' | 'status' | 'totalPayable' | 'createdAt'>[];
+}
+
+/** A row of `GET /admin/blacklist`: this phone cannot order. */
+export interface BlacklistEntry {
+  id: number;
+  phone: string;
+  reason: string;
+  createdAt: string;
 }

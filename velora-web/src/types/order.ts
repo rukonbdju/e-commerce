@@ -117,6 +117,8 @@ export interface AdminOrder extends PlacedOrder, CashCollection {
   address: OrderAddress;
   history: OrderStatusChange[];
   nextStatuses: OrderStatus[];
+  /** Set when the phone of the address is on the blacklist. */
+  blacklistedPhone: { id: number; reason: string } | null;
   store: Pick<
     StoreSettings,
     'storeName' | 'logoUrl' | 'supportEmail' | 'supportPhone' | 'storeAddress'

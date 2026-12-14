@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/sequelize';
-import { QueryTypes, type OrderItem } from 'sequelize';
+import { QueryTypes, type Includeable, type OrderItem } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { apiError } from '../../common/api-error';
 import { Page, pageWindow } from '../../common/pagination';
@@ -25,6 +25,10 @@ import { toBooleanSearch } from './search-terms';
 const EFFECTIVE_PRICE = 'COALESCE(v.sale_price, v.price)';
 const RELEVANCE = 'MATCH(p.name, p.short_description) AGAINST (:search IN BOOLEAN MODE)';
 
+const PUBLISHED = ["p.status = 'ACTIVE'", 'p.deleted_at IS NULL', 'v.is_active = 1'];
+
+const RELATED_LIMIT = 8;
+
 // One row per variant, so all filters have to hold for the same variant.
 const FROM = 'FROM products p JOIN product_variants v ON v.product_id = p.id';
 
@@ -34,6 +38,12 @@ const BY_SORT_ORDER: OrderItem[] = [
 ];
 
 type Values = Record<string, unknown>;
+
+/** A product and its lowest price, or the lowest that matches the filters. */
+interface PricedId {
+  id: number;
+  price: number;
+}
 
 interface Filter {
   where: string;
@@ -135,7 +145,7 @@ export class CatalogService {
   async list(query: CatalogQueryDto) {
     const { where, values } = await this.filter(query);
     const [rows, [count]] = await Promise.all([
-      this.select<{ id: number; price: number }>(
+      this.select<PricedId>(
         `SELECT p.id, MIN(${EFFECTIVE_PRICE}) AS price ${FROM} WHERE ${where}
          GROUP BY p.id ORDER BY ${this.orderBy(query, 'search' in values)}, p.id DESC
          LIMIT :limit OFFSET :offset`,
@@ -146,16 +156,40 @@ export class CatalogService {
         values,
       ),
     ]);
-    const products = await Product.findAll({
-      where: { id: rows.map(({ id }) => id) },
-      include: [Category, WITH_IMAGES, withVariants({ isActive: true })],
-    });
-    const byId = new Map(products.map((product) => [product.id, product]));
-    const cards = rows.flatMap(({ id, price }) => {
-      const product = byId.get(id);
-      return product ? (this.card(product, price) ?? []) : [];
-    });
-    return new Page(cards, count?.total ?? 0, query);
+    return new Page(await this.cards(rows), count?.total ?? 0, query);
+  }
+
+  /** Cards of these products in this order, without the ones that are not for sale. */
+  async cardsOf(productIds: number[]) {
+    if (productIds.length === 0) return [];
+    const rows = await this.select<PricedId>(
+      `SELECT p.id, MIN(${EFFECTIVE_PRICE}) AS price ${FROM}
+       WHERE ${PUBLISHED.join(' AND ')} AND p.id IN (:productIds)
+       GROUP BY p.id ORDER BY FIELD(p.id, :productIds)`,
+      { productIds },
+    );
+    return this.cards(rows);
+  }
+
+  /** Others of the same category or age group: best match first, then newest. */
+  async related(slug: string) {
+    const product = await this.findActive(slug);
+    const rows = await this.select<PricedId>(
+      `SELECT p.id, MIN(${EFFECTIVE_PRICE}) AS price ${FROM}
+       WHERE ${PUBLISHED.join(' AND ')} AND p.id <> :id
+         AND (p.category_id = :categoryId OR p.age_group_id = :ageGroupId)
+       GROUP BY p.id
+       ORDER BY (p.category_id = :categoryId) + (p.age_group_id = :ageGroupId) DESC,
+         p.category_id = :categoryId DESC, MAX(p.created_at) DESC, p.id DESC
+       LIMIT :limit`,
+      {
+        id: product.id,
+        categoryId: product.categoryId,
+        ageGroupId: product.ageGroupId,
+        limit: RELATED_LIMIT,
+      },
+    );
+    return this.cards(rows);
   }
 
   async filters(scope: CatalogScopeDto) {
@@ -175,11 +209,7 @@ export class CatalogService {
   }
 
   async detail(slug: string) {
-    const product = await Product.findOne({
-      where: { slug, status: 'ACTIVE' },
-      include: productDetails({ isActive: true }),
-    });
-    if (!product) throw apiError(404, 'PRODUCT_NOT_FOUND', 'This product does not exist.');
+    const product = await this.findActive(slug, productDetails({ isActive: true }));
     const { brand, category, ageGroup, images, attributes, variants } = product;
     return {
       ...summary(product),
@@ -214,6 +244,24 @@ export class CatalogService {
         inStock: inStock(variant),
       })),
     };
+  }
+
+  private async findActive(slug: string, include?: Includeable[]): Promise<Product> {
+    const product = await Product.findOne({ where: { slug, status: 'ACTIVE' }, include });
+    if (!product) throw apiError(404, 'PRODUCT_NOT_FOUND', 'This product does not exist.');
+    return product;
+  }
+
+  private async cards(rows: PricedId[]) {
+    const products = await Product.findAll({
+      where: { id: rows.map(({ id }) => id) },
+      include: [Category, WITH_IMAGES, withVariants({ isActive: true })],
+    });
+    const byId = new Map(products.map((product) => [product.id, product]));
+    return rows.flatMap(({ id, price }) => {
+      const product = byId.get(id);
+      return product ? (this.card(product, price) ?? []) : [];
+    });
   }
 
   /** Shows the price that matched the filters, so cards agree with the price sort. */
@@ -257,7 +305,7 @@ export class CatalogService {
 
   /** User input only ever goes into `values`, never into the SQL text. */
   private async filter(query: CatalogScopeDto & Partial<CatalogQueryDto>): Promise<Filter> {
-    const conditions = ["p.status = 'ACTIVE'", 'p.deleted_at IS NULL', 'v.is_active = 1'];
+    const conditions = [...PUBLISHED];
     const values: Values = {};
     const add = (condition: string, name: string, value: unknown) => {
       conditions.push(condition);

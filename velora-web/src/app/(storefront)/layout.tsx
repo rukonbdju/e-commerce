@@ -5,6 +5,7 @@ import { CartDrawer } from '@/components/storefront/cart-drawer';
 import { CartSync } from '@/components/storefront/cart-sync';
 import { Footer } from '@/components/storefront/footer';
 import { Header } from '@/components/storefront/header';
+import { WishlistSync } from '@/components/storefront/wishlist-sync';
 import { getFacets, getSettings, getTaxonomy } from '@/lib/api-server';
 import { buildNavigation } from '@/lib/navigation';
 import { openGraph } from '@/lib/seo';
@@ -53,6 +54,7 @@ export default async function StorefrontLayout({ children }: { children: ReactNo
       </main>
       <Footer storeName={settings.storeName} tagline={settings.tagline} links={FOOTER_LINKS} />
       <CartSync />
+      <WishlistSync />
       <CartDrawer />
     </div>
   );

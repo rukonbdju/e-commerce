@@ -1,5 +1,6 @@
 import type { ProductCardData } from '@/types/storefront';
 import { ProductCard } from './product-card';
+import { WishlistHeart } from './wishlist-heart';
 
 export function ProductGrid({
   products,
@@ -15,7 +16,11 @@ export function ProductGrid({
     <ul className={`product-grid ${className}`}>
       {products.map((product, index) => (
         <li key={product.id}>
-          <ProductCard product={product} preload={index < preloadCount} />
+          <ProductCard
+            product={product}
+            action={<WishlistHeart productId={product.id} productName={product.name} />}
+            preload={index < preloadCount}
+          />
         </li>
       ))}
     </ul>

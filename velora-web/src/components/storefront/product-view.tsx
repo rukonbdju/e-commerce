@@ -21,6 +21,7 @@ import { Price } from './price';
 import { ProductGallery } from './product-gallery';
 import { SizeGuideModal } from './size-guide-modal';
 import { VariantSelector } from './variant-selector';
+import { WishlistHeart } from './wishlist-heart';
 
 /** The page may be a minute old, so this fetches the current prices and stock. */
 function useLiveVariants({ slug, variants }: ProductDetail): StorefrontVariant[] {
@@ -96,7 +97,10 @@ export function ProductView({
         <ProductGallery images={images} productName={name} colorId={colorId} />
       </div>
       <div className="mt-6 lg:mt-0">
-        <h1 className="heading-lg">{name}</h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="heading-lg">{name}</h1>
+          <WishlistHeart productId={product.id} productName={name} />
+        </div>
         {shown && (
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
             <Price price={shown.price} salePrice={shown.salePrice} size="lg" />

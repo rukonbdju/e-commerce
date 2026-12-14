@@ -3,9 +3,17 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/storefront/breadcrumbs';
 import { JsonLd } from '@/components/storefront/json-ld';
+import { ProductGrid } from '@/components/storefront/product-grid';
+import { ProductReviews } from '@/components/storefront/product-reviews';
 import { ProductView } from '@/components/storefront/product-view';
 import { Accordion } from '@/components/ui/accordion';
-import { getProduct, getSettings, getTaxonomy } from '@/lib/api-server';
+import {
+  getProduct,
+  getRelatedProducts,
+  getReviews,
+  getSettings,
+  getTaxonomy,
+} from '@/lib/api-server';
 import { formatBDT } from '@/lib/formatters';
 import { categoryHref, categoryPath } from '@/lib/navigation';
 import { productJsonLd, productMetadata } from '@/lib/seo';
@@ -49,12 +57,14 @@ function Details({ product: { description, attributes, brand } }: { product: Pro
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const [product, taxonomy, { freeDeliveryThreshold }] = await Promise.all([
+  const [product, related, taxonomy, { freeDeliveryThreshold }] = await Promise.all([
     getProduct(slug),
+    getRelatedProducts(slug),
     getTaxonomy(),
     getSettings(),
   ]);
   if (!product) notFound();
+  const reviews = await getReviews(product);
   const parents = categoryPath(taxonomy.categories, product.category.slug);
 
   return (
@@ -90,6 +100,15 @@ export default async function ProductPage({ params }: Props) {
           </Accordion>
         </ProductView>
       </div>
+      <ProductReviews key={product.id} product={product} initial={reviews} />
+      {related.length > 0 && (
+        <section aria-labelledby="related-heading" className="mt-16">
+          <h2 id="related-heading" className="mb-5 heading-md">
+            You may also like
+          </h2>
+          <ProductGrid products={related} />
+        </section>
+      )}
     </div>
   );
 }

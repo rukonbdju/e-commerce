@@ -72,6 +72,7 @@ const order: AdminOrder = {
     },
   ],
   nextStatuses: ['CONFIRMED', 'CANCELLED'],
+  blacklistedPhone: null,
   store: {
     storeName: 'VELORA',
     logoUrl: null,
