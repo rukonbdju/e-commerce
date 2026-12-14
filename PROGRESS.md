@@ -2,7 +2,7 @@
 
 Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale notes.
 
-**Next:** T-18 (T-04 and T-20 need the user's Plesk access)
+**Next:** T-19 (T-04 and T-20 need the user's Plesk access)
 
 | Task | What | Needs | Status | Agent |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 | T-15 | Admin orders, status, cash, invoice | 07 13 | DONE | Claude |
 | T-16 | Order tracking and customer account | 03 13 | DONE | Claude |
 | T-17 | Wishlist, reviews, related, blacklist | 15 16 | DONE | Claude |
-| T-18 | KPIs, reports, CSV | 15 | TODO | |
+| T-18 | KPIs, reports, CSV | 15 | DONE | Claude |
 | T-19 | E2E, load, security, accessibility QA | 14-18 | TODO | |
 | T-20 | Production launch | 04 19 | TODO | |
 
@@ -41,7 +41,8 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 - Cart (T-11): on the web, use it only through `lib/cart.ts`. `CartSync` merges the guest cart as soon as a customer session appears. The price-change alert compares with prices kept in `localStorage`. The API deletes expired guest carts (30 days) when it creates new ones.
 - Orders (T-13): `POST /orders` and `/orders/preview`, in `modules/orders`. Every transaction that needs several locks takes them in this order: cart, products, variants (by ID), coupon, settings. After that, an order changes only through `OrderStatusService`, which locks the order, then variants, then the coupon, and restores stock once.
 - Checkout (T-14): place orders only through `lib/checkout.ts`. It keeps the last attempt in `sessionStorage`: with an unknown result it is sent again with the same key, and once placed it is the receipt on `/order-confirmation/[orderNumber]` (that tab only). `POST /orders/claim` moves a guest's order into their new account, with the `Idempotency-Key` as proof, and saves its address as the default if they have none.
-- Order status (T-15): Notes in `order_status_history` are internal. `CustomerOrdersService` lists every column that customers may see, and tracking names neither person nor address. Cancelling gives a coupon use back; failed deliveries and returns don't (the user's decision). Cash can change only while `DELIVERED`. An order returned after the cash came in keeps its cash fields, so T-18 must decide how reports count it.
+- Order status (T-15): Notes in `order_status_history` are internal. `CustomerOrdersService` lists every column that customers may see, and tracking names neither person nor address. Cancelling gives a coupon use back; failed deliveries and returns don't (the user's decision). Cash can change only while `DELIVERED`. An order returned after the cash came in keeps its cash fields; reports show that cash separately.
+- Reports (T-18): the user's definitions are in doc 06 §7.1. `AMOUNTS` in `reports.service.ts` feeds both the report and the CSV, so change figures only there. In raw SQL pass times as UTC text (`sqlTime`): Sequelize writes a `Date` there in the machine's time zone. Never tried in a browser: check `/admin`, `/admin/reports` and the CSV in Excel (T-19).
 - Customer session (T-16): `CartSync` restores it after a reload, but only if `localStorage` has `velora-customer`, so guests cost no `/auth/refresh`. Other tabs follow a login or logout through the same key. Set sessions only with `setSession`.
 - Account (T-16): `modules/account`. A customer with addresses always has exactly one default. A wrong current password answers 400, because the web app takes 401 for the end of the session. After login, go only to `safeNextPath(next)`.
 - Order emails (T-13): sent after the commit by `OrderNotificationsService`, which records each in `notifications`. Status emails go there too. Password-reset and contact emails are not recorded yet, though doc 11 expects it (T-19).
@@ -49,7 +50,7 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 - Text from customers: use `@IsPlainText` (strips HTML). Doc 09 names `sanitize-html`, but its safe versions need Node 22.12 and Jest can't load them. Customer notes and contact messages still use `@IsText` (T-19). T-17 was never tried in a browser: check the hearts, the product page's reviews and `/admin/reviews` (T-19).
 - Before launch (T-20): the user must review the trust page texts (returns: complete order, within 7 days) and supply a hero photo. `POST /contact` mails `ADMIN_ALERT_EMAIL`; sending through real SMTP is untested.
 - The web build downloads its fonts from Google, so the build machine needs internet access (T-04). Load ImageKit images with `lib/imagekit.ts`. `products.sizeGuide` is `{ columns, rows, note? }`, one cell per column in every row.
-- Admin pages: add each new page to `PAGES` in `components/admin/admin-shell.tsx`. `/admin` redirects to products until the KPI overview exists. The sidebar shows the number of pending orders. In Settings the logo is an address, because there is no upload endpoint for it, and only the SEO data uses it so far.
+- Admin pages: add each new page to `PAGES` in `components/admin/admin-shell.tsx`. The sidebar shows the number of pending orders. In Settings the logo is an address, because there is no upload endpoint for it, and only the SEO data uses it so far.
 - The admin UI uploads one image per request, so Nginx's 10 MB limit is enough. Uploading to the real ImageKit is untested.
 - Helmet (doc 09 §4.3) is not set up yet; add it before launch (T-19). Rate limits are per Node process.
 - T-04: Node 20 is end-of-life; both apps also allow 22, so check whether Plesk offers it. Builds need devDependencies (`nest`, Tailwind), which a production-mode NPM install may skip.
