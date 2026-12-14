@@ -10,10 +10,10 @@ import { useAction } from '@/hooks/use-api';
 import { logout, restoreSession } from '@/lib/api-client';
 import { useAuth } from '@/store/auth';
 
-// T-17 adds the wishlist.
 const PAGES = [
   ['/account', 'Overview'],
   ['/account/orders', 'Orders'],
+  ['/account/wishlist', 'Wishlist'],
   ['/account/addresses', 'Addresses'],
   ['/account/profile', 'Profile'],
 ] as const;

@@ -12,6 +12,7 @@ import { Card, PageHeader } from './common';
 import { OrderCash } from './order-cash';
 import { OrderInvoice } from './order-invoice';
 import { OrderStatusForm } from './order-status-form';
+import { PhoneBlacklist } from './phone-blacklist';
 
 export function OrderDetails({ order, onChanged }: { order: AdminOrder; onChanged: () => void }) {
   return (
@@ -32,7 +33,7 @@ export function OrderDetails({ order, onChanged }: { order: AdminOrder; onChange
         <div className="grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
           <div className="space-y-4">
             <Items order={order} />
-            <Delivery order={order} />
+            <Delivery order={order} onChanged={onChanged} />
           </div>
           <div className="space-y-4">
             <OrderStatusForm order={order} onChanged={onChanged} />
@@ -105,7 +106,7 @@ function Line({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Delivery({ order }: { order: AdminOrder }) {
+function Delivery({ order, onChanged }: { order: AdminOrder; onChanged: () => void }) {
   const { address, user, deliveryZone } = order;
   const email = order.guestEmail ?? user?.email;
   return (
@@ -136,6 +137,7 @@ function Delivery({ order }: { order: AdminOrder }) {
           <span className="font-medium">Customer’s note:</span> {order.customerNote}
         </p>
       )}
+      <PhoneBlacklist phone={address.phone} entry={order.blacklistedPhone} onChanged={onChanged} />
     </Card>
   );
 }

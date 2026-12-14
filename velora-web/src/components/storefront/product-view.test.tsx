@@ -8,12 +8,13 @@ import { useToasts } from '@/store/toast';
 import type { ProductDetail, StorefrontVariant } from '@/types/storefront';
 import { ProductView } from './product-view';
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/api-client', async (original) => ({
   ...(await original<typeof import('@/lib/api-client')>()),
   api: { get: vi.fn() },
 }));
 
-vi.mock('@/lib/cart', () => ({ addToCart: vi.fn(async () => {}) }));
+vi.mock('@/lib/cart', () => ({ addToCart: vi.fn(async () => {}), isCustomer: () => false }));
 
 const BLACK = { id: 1, name: 'Black', hexCode: '#1A1A1A' };
 const NAVY = { id: 2, name: 'Navy', hexCode: '#1F2A44' };
