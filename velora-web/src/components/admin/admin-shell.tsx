@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
-import { useAction } from '@/hooks/use-api';
+import { useAction, useQuery } from '@/hooks/use-api';
 import { logout, restoreSession } from '@/lib/api-client';
 import { useAuth } from '@/store/auth';
 import { Button } from '@/components/ui/button';
@@ -15,9 +15,23 @@ const PAGES = [
   ['/admin/categories', 'Categories'],
   ['/admin/attributes', 'Attributes'],
   ['/admin/inventory', 'Inventory'],
+  ['/admin/orders', 'Orders'],
   ['/admin/delivery-zones', 'Delivery zones'],
   ['/admin/coupons', 'Coupons'],
+  ['/admin/settings', 'Settings'],
 ] as const;
+
+/** How many orders wait for confirmation. Counts again on every page change. */
+function PendingOrders() {
+  const total = useQuery('/admin/orders', { status: 'PENDING', limit: 1 }).meta?.total;
+  if (!total) return null;
+  return (
+    <span className="relative ml-auto rounded-full bg-white px-2 py-0.5 text-xs font-medium text-ink">
+      {total}
+      <span className="sr-only"> pending</span>
+    </span>
+  );
+}
 
 /**
  * Sidebar and sign-in check. The check is for convenience and runs in the browser, because
@@ -56,8 +70,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-dvh bg-admin md:flex">
-      <aside className="bg-ink text-white md:sticky md:top-0 md:flex md:h-dvh md:w-56 md:shrink-0 md:flex-col md:p-4">
+    <div className="min-h-dvh bg-admin md:flex print:bg-white">
+      <aside className="print:hidden bg-ink text-white md:sticky md:top-0 md:flex md:h-dvh md:w-56 md:shrink-0 md:flex-col md:p-4">
         <div className="flex items-center justify-between px-4 pt-3 md:mb-6 md:px-3">
           <p className="font-semibold tracking-widest">
             {process.env.NEXT_PUBLIC_DEFAULT_STORE_NAME ?? 'VELORA'}
@@ -80,11 +94,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
               className="flex min-h-11 items-center rounded px-3 text-sm -outline-offset-2 outline-white hover:bg-white/10 aria-[current]:bg-white/15 aria-[current]:font-medium"
             >
               {label}
+              {href === '/admin/orders' && <PendingOrders key={pathname} />}
             </Link>
           ))}
         </nav>
       </aside>
-      <main className="min-w-0 flex-1 p-4 md:p-6">
+      <main className="min-w-0 flex-1 p-4 md:p-6 print:p-0">
         <ErrorMessage error={logoutError} />
         {children}
       </main>

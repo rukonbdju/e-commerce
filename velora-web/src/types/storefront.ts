@@ -50,6 +50,11 @@ export interface StoreSettings {
   freeDeliveryThreshold: number | null;
 }
 
+/** What `GET /admin/settings` returns. */
+export interface AdminSettings extends StoreSettings {
+  orderPrefix: string;
+}
+
 export interface CategoryNode extends Pick<
   Category,
   'id' | 'name' | 'slug' | 'description' | 'imageUrl'

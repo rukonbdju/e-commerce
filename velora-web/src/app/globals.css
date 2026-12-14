@@ -182,3 +182,8 @@
     gap: 1.5rem;
   }
 }
+
+/* Invoices: narrow enough for thermal paper, too. */
+@page {
+  margin: 5mm;
+}
