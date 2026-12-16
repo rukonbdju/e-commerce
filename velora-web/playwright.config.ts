@@ -36,9 +36,10 @@ export default defineConfig({
       timeout: 180_000,
     },
     {
-      command: `npm run build && npx next start -p ${new URL(WEB_URL).port}`,
+      command: 'npm run build && node server.js', // the startup file on Plesk
       url: `${WEB_URL}/faq`,
       env: {
+        PORT: new URL(WEB_URL).port,
         NEXT_PUBLIC_SITE_URL: WEB_URL,
         NEXT_PUBLIC_API_URL: API_URL,
         REVALIDATE_SECRET: WEB_SECRET,
