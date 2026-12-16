@@ -97,9 +97,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
         return { status, code: codeFor(status), message: exception.message };
       }
     }
+    // The stack of a database error leaves out its message.
     this.logger.error(
-      'Unhandled error',
-      exception instanceof Error ? exception.stack : String(exception),
+      `Unhandled error: ${String(exception)}`,
+      exception instanceof Error ? exception.stack : undefined,
     );
     return { status: 500, code: codeFor(500), message: 'Something went wrong. Please try again.' };
   }

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/sequelize';
-import { Op, type Transaction, type WhereOptions } from 'sequelize';
+import { Op, Transaction, type WhereOptions } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { apiError } from '../../common/api-error';
 import { toMoney } from '../../common/utils/money.util';
@@ -22,6 +22,10 @@ import type { AddCartItemDto, UpdateCartItemDto } from './cart.dto';
 
 const GUEST_CART_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const PURGE_LIMIT = 100;
+
+// With the default level, MariaDB 11.6+ refuses to add an item (error 1020) if an order changed
+// its stock after the transaction's first read.
+const READ_COMMITTED = { isolationLevel: Transaction.ISOLATION_LEVELS.READ_COMMITTED };
 
 export type CartView = Awaited<ReturnType<CartService['view']>>;
 
@@ -182,7 +186,7 @@ export class CartService {
     const guest = { cartToken };
     if (cartToken && (await Cart.count({ where: whereOwner(guest) })) > 0) {
       await this.ensureCart(customer);
-      await this.sequelize.transaction(async (transaction) => {
+      await this.sequelize.transaction(READ_COMMITTED, async (transaction) => {
         const guestCart = await this.lock(guest, transaction);
         const cart = guestCart && (await this.lock(customer, transaction));
         if (!cart) return; // another request merged it just now
@@ -268,7 +272,7 @@ export class CartService {
     owner: CartOwner,
     run: (cart: Cart, transaction: Transaction) => Promise<void>,
   ): Promise<void> {
-    return this.sequelize.transaction(async (transaction) => {
+    return this.sequelize.transaction(READ_COMMITTED, async (transaction) => {
       const cart = await this.lock(owner, transaction);
       if (!cart) throw itemNotFound();
       await run(cart, transaction);
