@@ -46,3 +46,45 @@ jobs:
       - run: npm test
       - run: npm run test:e2e --if-present
       - run: npm run build
+
+  browser:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.6
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root
+          MARIADB_DATABASE: velora_test
+          MARIADB_USER: velora_user
+          MARIADB_PASSWORD: ci-only
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: velora_user
+      DB_PASS: ci-only
+    defaults:
+      run:
+        working-directory: velora-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: '*/package-lock.json'
+      - run: npm ci
+        working-directory: velora-api
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright
+          path: |
+            velora-web/playwright-report
+            velora-web/test-results

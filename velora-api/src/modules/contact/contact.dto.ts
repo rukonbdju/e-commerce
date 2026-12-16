@@ -1,8 +1,8 @@
-import { IsBdPhone, IsText, MayOmit } from '../../common/dto/field-decorators';
+import { IsBdPhone, IsPlainText, MayOmit } from '../../common/dto/field-decorators';
 import { IsAccountEmail } from '../auth/dto/field-decorators';
 
 export class ContactDto {
-  @IsText(120)
+  @IsPlainText(120)
   name!: string;
 
   @IsAccountEmail()
@@ -12,6 +12,6 @@ export class ContactDto {
   @IsBdPhone()
   phone?: string;
 
-  @IsText(2000)
+  @IsPlainText(2000)
   message!: string;
 }

@@ -1,5 +1,5 @@
 import { ConfigService } from '@nestjs/config';
-import type { Order } from '../../database/models';
+import { Notification, type Order } from '../../database/models';
 import { MailService, type MailMessage } from './mail.service';
 
 describe('MailService', () => {
@@ -8,6 +8,11 @@ describe('MailService', () => {
     MAIL_FROM: 'VELORA <no-reply@shop.test>',
     FRONTEND_URL: 'https://shop.test',
   });
+
+  beforeAll(() => {
+    jest.spyOn(Notification, 'create').mockResolvedValue(undefined); // there is no database
+  });
+  afterAll(() => jest.restoreAllMocks());
 
   it('sends the reset link, escaping the name', async () => {
     await new MailService({ sendMail }, config).sendPasswordReset(

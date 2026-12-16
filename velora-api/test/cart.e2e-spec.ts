@@ -104,6 +104,24 @@ describe('Cart', () => {
       expect(await InventoryMovement.count()).toBe(0);
     });
 
+    // MariaDB 11.6+ refused this: the item's stock changed after the cart had been read.
+    it('can be added while an order changes its stock (TC-REG-001)', async () => {
+      const token = (await add(1)).body.data.cartToken;
+      const navy = await createVariant(taxonomy, {
+        productId: product.id,
+        sku: 'AR-NVY-30',
+        colorId: taxonomy.navy.id,
+        stockQuantity: 5,
+      });
+      const order = await getSequelize(app).transaction();
+      await navy.update({ stockQuantity: 4 }, { transaction: order });
+      const adding = add(1, token, navy.id);
+      const started = adding.then(({ status }) => status);
+      await new Promise((resolve) => setTimeout(resolve, 500)); // now it waits for the order
+      await order.commit();
+      expect(await started).toBe(201);
+    });
+
     it('describes each item, with the photo of its color', async () => {
       const image = (url: string, colorId: number, isPrimary = false) =>
         ProductImage.create({

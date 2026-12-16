@@ -533,6 +533,16 @@ describe('Orders', () => {
       expect((await variant.reload()).stockQuantity).toBe(49);
     });
 
+    it('keeps counting after order 9999 of a day', async () => {
+      const place = async (phone: string) =>
+        (await order({ phone }, { token: await cartWith([variant, 1]) })).body.data.orderNumber;
+      const first = await place('01712345671');
+      const start = first.slice(0, -4);
+      await Order.update({ orderNumber: `${start}9999` }, { where: { orderNumber: first } });
+      expect(await place('01712345672')).toBe(`${start}10000`);
+      expect(await place('01712345673')).toBe(`${start}10001`);
+    });
+
     it('numbers orders without gaps when they arrive together', async () => {
       const tokens = await times(10, () => cartWith([variant, 1]));
       const results = await times(10, (index) =>

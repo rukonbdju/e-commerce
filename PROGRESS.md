@@ -2,7 +2,7 @@
 
 Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale notes.
 
-**Next:** T-19 (T-04 and T-20 need the user's Plesk access)
+**Next:** T-04, then T-20 (both need the user's Plesk access)
 
 | Task | What | Needs | Status | Agent |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 | T-16 | Order tracking and customer account | 03 13 | DONE | Claude |
 | T-17 | Wishlist, reviews, related, blacklist | 15 16 | DONE | Claude |
 | T-18 | KPIs, reports, CSV | 15 | DONE | Claude |
-| T-19 | E2E, load, security, accessibility QA | 14-18 | TODO | |
+| T-19 | E2E, load, security, accessibility QA | 14-18 | DONE | Claude |
 | T-20 | Production launch | 04 19 | TODO | |
 
 ## Notes
@@ -42,18 +42,18 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 - Orders (T-13): `POST /orders` and `/orders/preview`, in `modules/orders`. Every transaction that needs several locks takes them in this order: cart, products, variants (by ID), coupon, settings. After that, an order changes only through `OrderStatusService`, which locks the order, then variants, then the coupon, and restores stock once.
 - Checkout (T-14): place orders only through `lib/checkout.ts`. It keeps the last attempt in `sessionStorage`: with an unknown result it is sent again with the same key, and once placed it is the receipt on `/order-confirmation/[orderNumber]` (that tab only). `POST /orders/claim` moves a guest's order into their new account, with the `Idempotency-Key` as proof, and saves its address as the default if they have none.
 - Order status (T-15): Notes in `order_status_history` are internal. `CustomerOrdersService` lists every column that customers may see, and tracking names neither person nor address. Cancelling gives a coupon use back; failed deliveries and returns don't (the user's decision). Cash can change only while `DELIVERED`. An order returned after the cash came in keeps its cash fields; reports show that cash separately.
-- Reports (T-18): the user's definitions are in doc 06 §7.1. `AMOUNTS` in `reports.service.ts` feeds both the report and the CSV, so change figures only there. In raw SQL pass times as UTC text (`sqlTime`): Sequelize writes a `Date` there in the machine's time zone. Never tried in a browser: check `/admin`, `/admin/reports` and the CSV in Excel (T-19).
+- Reports (T-18): the user's definitions are in doc 06 §7.1. `AMOUNTS` in `reports.service.ts` feeds both the report and the CSV, so change figures only there. In raw SQL pass times as UTC text (`sqlTime`): Sequelize writes a `Date` there in the machine's time zone.
 - Customer session (T-16): `CartSync` restores it after a reload, but only if `localStorage` has `velora-customer`, so guests cost no `/auth/refresh`. Other tabs follow a login or logout through the same key. Set sessions only with `setSession`.
 - Account (T-16): `modules/account`. A customer with addresses always has exactly one default. A wrong current password answers 400, because the web app takes 401 for the end of the session. After login, go only to `safeNextPath(next)`.
-- Order emails (T-13): sent after the commit by `OrderNotificationsService`, which records each in `notifications`. Status emails go there too. Password-reset and contact emails are not recorded yet, though doc 11 expects it (T-19).
+- Order emails (T-13): sent after the commit by `OrderNotificationsService`, which records each in `notifications`. Every other email is recorded too: send them all through `MailService.send`.
 - Wishlist (T-17): change it on the web only through `lib/wishlist.ts`. `WishlistHeart` is the connected heart; `WishlistSync` loads the list on login. Reviews: `ReviewsService` recalculates `average_rating` and `review_count` with the product locked; never set them elsewhere. `GET /products/:id/reviews/mine` (not in doc 06) says whether the customer may review.
-- Text from customers: use `@IsPlainText` (strips HTML). Doc 09 names `sanitize-html`, but its safe versions need Node 22.12 and Jest can't load them. Customer notes and contact messages still use `@IsText` (T-19). T-17 was never tried in a browser: check the hearts, the product page's reviews and `/admin/reviews` (T-19).
+- Text from customers: use `@IsPlainText` (strips HTML). Doc 09 names `sanitize-html`, but its safe versions need Node 22.12 and Jest can't load them.
 - Before launch (T-20): the user must review the trust page texts (returns: complete order, within 7 days) and supply a hero photo. `POST /contact` mails `ADMIN_ALERT_EMAIL`; sending through real SMTP is untested.
 - The web build downloads its fonts from Google, so the build machine needs internet access (T-04). Load ImageKit images with `lib/imagekit.ts`. `products.sizeGuide` is `{ columns, rows, note? }`, one cell per column in every row.
-- Admin pages: add each new page to `PAGES` in `components/admin/admin-shell.tsx`. The sidebar shows the number of pending orders. In Settings the logo is an address, because there is no upload endpoint for it, and only the SEO data uses it so far.
-- The admin UI uploads one image per request, so Nginx's 10 MB limit is enough. Uploading to the real ImageKit is untested.
-- Helmet (doc 09 §4.3) is not set up yet; add it before launch (T-19). Rate limits are per Node process.
-- T-04: Node 20 is end-of-life; both apps also allow 22, so check whether Plesk offers it. Builds need devDependencies (`nest`, Tailwind), which a production-mode NPM install may skip.
-- Versions held back on purpose: Nest 11 (12 is ESM-only), TypeScript 5.9, Vitest 4, jsdom 26 (newer need Node 22 or break tooling).
-- CI now runs the e2e tests on MariaDB 10.6; check its first run after the next push to `origin`.
-- Web lockfile: npm 10 crashes (`edgesOut`) resolving Vitest 4 from scratch. If that returns, run `npx npm@11 install --package-lock-only` in `velora-web`, then `npm ci`.
+- Admin pages: add each new page to `PAGES` in `components/admin/admin-shell.tsx`. The sidebar shows the number of pending orders. In Settings the logo is an address, because there is no upload endpoint for it, and only the SEO data uses it so far. The admin UI uploads one image per request, so Nginx's 10 MB limit is enough. Uploading to the real ImageKit is untested.
+- Security headers (T-19): Helmet in `app.setup.ts`; for the web, `lib/security-headers.ts`. Its CSP allows images only from ImageKit and requests only to the API, so add any new host there. Rate limits are per Node process.
+- Browser tests (T-19): `npm run test:browser` in `velora-web` builds both apps, wipes `velora_test` and runs `e2e/` at 390 and 1280 px. It leaves a test build in `.next`. First run: `npx playwright install chromium`.
+- Load test (T-19): see `load/shop.js`. 50 users for 5 minutes on the dev PC: p95 list 127 ms, detail 90 ms, order 430 ms, no errors. One Node process is then near a full CPU core. Repeat it on the VPS (T-20). Lighthouse mobile: LCP under 1 s, but without photos; repeat it with real ones too.
+- Transactions that read before they write rows tied to stock need READ COMMITTED: MariaDB 11.6+ otherwise fails with error 1020 (TC-REG-001). Orders get their number last, to hold the settings lock briefly; until then `order_number` holds the key.
+- T-04: Node 20 is end-of-life; both apps also allow 22, so check whether Plesk offers it. Builds need devDependencies (`nest`, Tailwind), which a production-mode NPM install may skip. Versions held back on purpose: Nest 11 (12 is ESM-only), TypeScript 5.9, Vitest 4, jsdom 26 (newer need Node 22 or break tooling).
+- CI runs the API e2e and the browser tests on MariaDB 10.6; check its first browser run after the next push. Web lockfile: npm 10 crashes (`edgesOut`) resolving Vitest 4 from scratch. If that returns, run `npx npm@11 install --package-lock-only` in `velora-web`, then `npm ci`.

@@ -154,7 +154,10 @@ export function Listing({
           </ul>
         )}
         {products.length > 0 ? (
-          <ProductGrid products={products} preloadCount={2} className="lg:max-xl:grid-cols-3!" />
+          <>
+            <h2 className="sr-only">Products</h2>
+            <ProductGrid products={products} preloadCount={2} className="lg:max-xl:grid-cols-3!" />
+          </>
         ) : (
           <EmptyState
             icon="search"

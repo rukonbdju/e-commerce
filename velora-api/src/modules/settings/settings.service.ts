@@ -12,11 +12,8 @@ import type { UpdateSettingsDto } from './update-settings.dto';
 export class SettingsService {
   constructor(@InjectConnection() private readonly sequelize: Sequelize) {}
 
-  async get(transaction?: Transaction): Promise<StoreSetting> {
-    const settings = await StoreSetting.findByPk(1, {
-      transaction,
-      lock: transaction?.LOCK.UPDATE,
-    });
+  async get(transaction?: Transaction, lock = false): Promise<StoreSetting> {
+    const settings = await StoreSetting.findByPk(1, { transaction, lock });
     if (!settings) {
       throw apiError(503, 'SETTINGS_NOT_SEEDED', 'Store settings are missing. Run db:seed:init.');
     }
@@ -40,7 +37,7 @@ export class SettingsService {
 
   update(dto: UpdateSettingsDto, actor: Actor): Promise<StoreSetting> {
     return this.sequelize.transaction(async (transaction) => {
-      const settings = await this.get(transaction);
+      const settings = await this.get(transaction, true);
       settings.set(definedOnly(dto));
       const changed = settings.changed() as (keyof UpdateSettingsDto)[] | false;
       if (!changed) return settings;

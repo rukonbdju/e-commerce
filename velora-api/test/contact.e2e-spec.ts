@@ -1,7 +1,8 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
+import { Notification } from '../src/database/models';
 import type { MailMessage } from '../src/modules/mail/mail.service';
-import { createTestApp } from './test-utils';
+import { createTestApp, getSequelize, truncateTables } from './test-utils';
 
 describe('Contact form and rate limits', () => {
   const sendMail = jest.fn<Promise<unknown>, [MailMessage]>();
@@ -11,13 +12,18 @@ describe('Contact form and rate limits', () => {
   beforeAll(async () => {
     app = await createTestApp({ sendMail });
   });
-  beforeEach(() => {
+  beforeEach(async () => {
+    await truncateTables(getSequelize(app));
     ip += 1;
     sendMail.mockReset().mockResolvedValue({});
   });
   afterAll(() => app?.close());
 
-  const valid = { name: 'Farhana', email: 'farhana@example.com', message: 'Is <b>EU 30</b> back?' };
+  const valid = {
+    name: 'Farhana',
+    email: 'farhana@example.com',
+    message: 'Is "EU 30" <3 back & in stock?',
+  };
   const post = (body: object) =>
     request(app.getHttpServer())
       .post('/api/v1/contact')
@@ -30,8 +36,16 @@ describe('Contact form and rate limits', () => {
     expect(mail).toMatchObject({ to: 'owner@example.com', replyTo: valid.email });
     expect(mail.text).toContain(valid.message);
     expect(mail.text).toContain('Farhana');
-    expect(mail.html).toContain('&lt;b&gt;EU 30');
-    expect(mail.html).not.toContain('<b>');
+    expect(mail.html).toContain('&quot;EU 30&quot; &lt;3 back &amp; in stock');
+    expect(await Notification.findAll()).toMatchObject([
+      {
+        orderId: null,
+        recipientEmail: 'owner@example.com',
+        templateType: 'CONTACT_MESSAGE',
+        subject: 'Contact form: Farhana',
+        status: 'SENT',
+      },
+    ]);
   });
 
   it.each([{ email: 'nope' }, { message: ' ' }, { name: '' }, { phone: '123' }])(
@@ -46,6 +60,9 @@ describe('Contact form and rate limits', () => {
     sendMail.mockRejectedValue(new Error('SMTP down'));
     const response = await post(valid).expect(502);
     expect(response.body).toMatchObject({ error: { code: 'EMAIL_FAILED' } });
+    expect(await Notification.findAll()).toMatchObject([
+      { templateType: 'CONTACT_MESSAGE', status: 'FAILED', errorMessage: 'SMTP down' },
+    ]);
   });
 
   it('allows three messages per visitor', async () => {
