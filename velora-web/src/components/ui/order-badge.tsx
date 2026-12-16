@@ -5,9 +5,9 @@ import { Badge } from './badge';
 
 const TONES: Record<OrderStatus, ComponentProps<typeof Badge>['tone']> = {
   PENDING: 'warning',
-  CONFIRMED: 'neutral',
-  PROCESSING: 'neutral',
-  SHIPPED: 'neutral',
+  CONFIRMED: 'info',
+  PROCESSING: 'accent',
+  SHIPPED: 'info',
   DELIVERED: 'success',
   CANCELLED: 'danger',
   RETURNED: 'danger',
@@ -15,5 +15,9 @@ const TONES: Record<OrderStatus, ComponentProps<typeof Badge>['tone']> = {
 };
 
 export function OrderBadge({ status }: { status: OrderStatus }) {
-  return <Badge tone={TONES[status]}>{formatEnum(status)}</Badge>;
+  return (
+    <Badge tone={TONES[status]} dot>
+      {formatEnum(status)}
+    </Badge>
+  );
 }

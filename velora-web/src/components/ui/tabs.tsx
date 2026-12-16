@@ -42,7 +42,7 @@ export function Tabs<Id extends string>({
         role="tablist"
         aria-label={label}
         onKeyDown={onKeyDown}
-        className="mb-4 flex gap-1 overflow-x-auto border-b border-line"
+        className="mb-5 scroll-strip flex gap-1 border-b border-line"
       >
         {tabs.map(({ id, label, disabled }) => (
           <button
@@ -55,7 +55,7 @@ export function Tabs<Id extends string>({
             tabIndex={id === active ? 0 : -1}
             disabled={disabled}
             onClick={() => onChange(id)}
-            className="min-h-11 border-b-2 border-transparent px-3 text-sm whitespace-nowrap text-ink-soft -outline-offset-2 disabled:opacity-50 aria-selected:border-ink aria-selected:font-medium aria-selected:text-ink"
+            className="min-h-11 border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap text-ink-soft transition-colors hover:text-ink -outline-offset-2 disabled:opacity-50 aria-selected:border-gold-dark aria-selected:text-ink"
           >
             {label}
           </button>

@@ -10,6 +10,7 @@
   --color-canvas: #faf8f5;
   --color-surface: #ffffff;
   --color-subtle: #f3f0eb;
+  --color-sand: #e9e1d4;
   --color-skeleton: #ede9e2;
   --color-line: #e5e0d8;
   --color-ink: #1a1a1a;
@@ -22,6 +23,7 @@
   --color-warning: #b4690e;
   --color-warning-text: #8f5309;
   --color-danger: #b3261e;
+  --color-info: #2f5673;
   --color-admin: #f8f7f4;
 
   /* Buttons and inputs. Cards and modals use `rounded` (4px). */
@@ -29,7 +31,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Inter has no taka sign (৳), so the second font draws it. */
+  --font-sans: var(--font-inter), var(--font-taka), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
 }
 
@@ -53,6 +56,18 @@
     appearance: textfield;
   }
 
+  /* The admin pages are a tool, not a shop window: softer corners than the storefront. */
+  [data-admin] {
+    --radius-sm: 8px;
+    --radius-lg: 12px;
+  }
+
+  button:not(:disabled, [aria-disabled='true']),
+  summary,
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-gold-dark;
   }
@@ -72,39 +87,39 @@
 /* Type scale, doc 07 §5.2. Each one includes its desktop size. */
 @utility display-xl {
   font:
-    500 2.25rem / 1.15 var(--font-cormorant),
+    500 2.75rem / 1.05 var(--font-cormorant),
     ui-serif,
     Georgia,
     serif;
   letter-spacing: -0.02em;
   @variant md {
-    font-size: 3.5rem;
-    line-height: 1.1;
+    font-size: 4.5rem;
+    line-height: 1;
   }
 }
 
 @utility heading-lg {
   font:
-    500 1.75rem / 1.2 var(--font-cormorant),
+    600 2rem / 1.15 var(--font-cormorant),
     ui-serif,
     Georgia,
     serif;
   letter-spacing: -0.01em;
   @variant md {
-    font-size: 2.5rem;
-    line-height: 1.15;
+    font-size: 2.75rem;
+    line-height: 1.1;
   }
 }
 
 @utility heading-md {
   font:
-    600 1.375rem / 1.25 var(--font-cormorant),
+    600 1.625rem / 1.2 var(--font-cormorant),
     ui-serif,
     Georgia,
     serif;
   @variant md {
-    font-size: 1.75rem;
-    line-height: 1.2;
+    font-size: 2.125rem;
+    line-height: 1.15;
   }
 }
 
@@ -131,8 +146,8 @@
 }
 
 @utility label-micro {
-  font-size: 0.6875rem;
-  font-weight: 500;
+  font-size: 0.75rem;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -144,13 +159,13 @@
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   @variant md {
-    font-size: 1.375rem;
+    font-size: 1.5rem;
   }
 }
 
 @utility price-sm {
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: 0.9375rem;
+  font-weight: 600;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
@@ -172,15 +187,32 @@
 @utility product-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 1.75rem 0.75rem;
   @variant md {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 2rem 1rem;
   }
   @variant lg {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.5rem;
+    gap: 2.5rem 1.5rem;
   }
+}
+
+/* The same arrow for dropdowns in every browser. */
+@utility select-arrow {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235C5852' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+  text-overflow: ellipsis;
+}
+
+/* A horizontal strip that scrolls without showing a bar. */
+@utility scroll-strip {
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 /* Invoices: narrow enough for thermal paper, too. */
