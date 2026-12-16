@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/sequelize';
-import { Op, Transaction } from 'sequelize';
+import { col, fn, Op, Transaction } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { apiError } from '../../common/api-error';
 import { assertBdDistrict } from '../../common/bd-locations';
@@ -182,6 +182,7 @@ export class OrdersService {
   /**
    * Locks the cart, products, variants, coupon and settings, in that order. Every query needs
    * the transaction: one without it waits for a second connection, which may never come free.
+   * All orders queue for the settings, so that lock comes last and is held only briefly.
    */
   private async create(
     owner: CartOwner,
@@ -190,14 +191,13 @@ export class OrdersService {
     transaction: Transaction,
   ): Promise<Order> {
     const items = await this.cart.checkoutItems(owner, transaction);
-    const { totals, coupon, zone, settings } = await this.quote(items, dto, transaction);
-    await this.assertNotRepeated(dto.phone, totals.subtotal, transaction);
+    const { totals, coupon, zone } = await this.quote(items, dto, transaction);
 
     const userId = owner.userId ?? null;
-    const { id: orderId } = await Order.create(
+    const order = await Order.create(
       {
         ...totals,
-        orderNumber: await this.nextNumber(settings, transaction),
+        orderNumber: key.replaceAll('-', ''), // unique until it gets its number below
         idempotencyKey: key,
         userId,
         guestEmail: dto.email,
@@ -208,6 +208,7 @@ export class OrdersService {
       },
       { transaction },
     );
+    const orderId = order.id;
     await OrderItem.bulkCreate(
       items.map((item) => snapshot(orderId, item)),
       { transaction },
@@ -230,10 +231,17 @@ export class OrdersService {
     }
     if (coupon) await coupon.update({ usedCount: coupon.usedCount + 1 }, { transaction });
     await CartItem.destroy({ where: { id: items.map(({ id }) => id) }, transaction });
+
+    const settings = await this.settings.get(transaction, true);
+    await this.assertNotRepeated(order, dto.phone, transaction);
+    await order.update(
+      { orderNumber: await this.nextNumber(settings, transaction) },
+      { transaction },
+    );
     return Order.findByPk(orderId, { rejectOnEmpty: true, transaction });
   }
 
-  /** In a transaction, the coupon and the settings stay locked. */
+  /** In a transaction, the coupon stays locked. */
   private async quote(items: CartItem[], dto: PreviewOrderDto, transaction?: Transaction) {
     assertAvailable(items);
     const subtotal = toMoney(items.reduce((sum, item) => sum + lineTotal(item), 0));
@@ -242,7 +250,6 @@ export class OrdersService {
       ? await this.coupons.apply(dto.couponCode, subtotal, transaction)
       : { coupon: null, discountAmount: 0 };
     const zone = await this.delivery.resolveZone(dto, transaction);
-    // Orders queue here, which keeps their numbers and the check for repeats correct.
     const settings = await this.settings.get(transaction);
     const totals = orderTotals({
       subtotal,
@@ -251,17 +258,21 @@ export class OrdersService {
       freeDeliveryThreshold: settings.freeDeliveryThreshold,
     });
     assertWithinLimits(settings, itemsCount, totals.totalPayable);
-    return { totals, itemsCount, coupon, zone, settings };
+    return { totals, itemsCount, coupon, zone };
   }
 
-  /** Catches a second order by accident, such as from another tab or device. */
+  /**
+   * Catches a second order by accident, such as from another tab or device. Correct only while
+   * the settings are locked, as is `nextNumber`.
+   */
   private async assertNotRepeated(
+    { id, subtotal }: Order,
     phone: string,
-    subtotal: number,
     transaction: Transaction,
   ): Promise<void> {
     const repeated = await Order.findOne({
       where: {
+        id: { [Op.ne]: id },
         subtotal,
         status: { [Op.ne]: 'CANCELLED' },
         createdAt: { [Op.gt]: new Date(Date.now() - DUPLICATE_WINDOW_MS) },
@@ -285,7 +296,11 @@ export class OrdersService {
     const last = await Order.findOne({
       attributes: ['orderNumber'],
       where: { orderNumber: { [Op.startsWith]: start } },
-      order: [['id', 'DESC']],
+      // Not by ID: orders can get their numbers in another order. Longer comes after 9999.
+      order: [
+        [fn('LENGTH', col('order_number')), 'DESC'],
+        ['orderNumber', 'DESC'],
+      ],
       transaction,
     });
     return nextOrderNumber(start, last?.orderNumber);
