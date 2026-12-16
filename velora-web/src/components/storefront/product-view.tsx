@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { Icon, type IconName } from '@/components/ui/icons';
 import { Rating } from '@/components/ui/rating';
 import { useAction } from '@/hooks/use-api';
 import { api, ApiError } from '@/lib/api-client';
@@ -43,6 +44,26 @@ function useLiveVariants({ slug, variants }: ProductDetail): StorefrontVariant[]
     };
   }, [slug]);
   return live;
+}
+
+const PROMISES: [IconName, string, string][] = [
+  ['cash', 'Pay on delivery', 'Cash to the courier'],
+  ['truck', 'Nationwide', 'We deliver everywhere'],
+  ['return', '7-day returns', 'For complete orders'],
+];
+
+function Promises() {
+  return (
+    <ul className="mt-6 grid grid-cols-3 divide-x divide-line rounded border border-line bg-surface py-4 text-center">
+      {PROMISES.map(([icon, title, text]) => (
+        <li key={title} className="px-2">
+          <Icon name={icon} className="mx-auto text-gold-text" />
+          <p className="mt-2 text-xs font-semibold">{title}</p>
+          <p className="mt-0.5 text-xs font-normal text-ink-soft max-sm:hidden">{text}</p>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export function ProductView({
@@ -104,12 +125,16 @@ export function ProductView({
         {shown && (
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
             <Price price={shown.price} salePrice={shown.salePrice} size="lg" />
-            {percentOff > 0 && <span className="text-sm text-danger">{percentOff}% off</span>}
+            {percentOff > 0 && (
+              <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-semibold text-danger">
+                {percentOff}% off
+              </span>
+            )}
             {reviewCount > 0 && <Rating value={averageRating} count={reviewCount} />}
           </div>
         )}
         <p className="mt-2 body-sm text-ink-soft">VAT included · Cash on Delivery only</p>
-        <div className="mt-5 border-t border-line pt-5">
+        <div className="mt-6 border-t border-line pt-6">
           <VariantSelector
             variants={variants}
             colorId={colorId}
@@ -127,19 +152,22 @@ export function ProductView({
               )
             }
           />
-          <div aria-live="polite" className="mt-4 min-h-11 text-sm">
+          <div aria-live="polite" className="mt-4 min-h-5 text-sm font-medium">
             {selected && <p className="text-success">{stockText(selected)}</p>}
             {soldOut && <p className="text-danger">Out of Stock</p>}
             {needsSize && !selected && !soldOut && (
               <p className="text-danger">Please select an available size.</p>
             )}
-            {selected && <p className="mt-0.5 text-xs text-ink-soft">SKU: {selected.sku}</p>}
+            {selected && (
+              <p className="mt-0.5 text-xs font-normal text-ink-soft">SKU: {selected.sku}</p>
+            )}
           </div>
         </div>
-        {addButton('mt-3 w-full max-lg:hidden', 'Add to Bag')}
+        {addButton('mt-4 min-h-14! w-full max-lg:hidden', 'Add to Bag')}
+        <Promises />
         {children && <div className="mt-6 border-t border-line">{children}</div>}
       </div>
-      <div className="sticky bottom-0 z-30 -mx-4 mt-6 border-t border-line bg-canvas p-4 md:-mx-6 md:px-6 lg:hidden">
+      <div className="sticky bottom-0 z-30 -mx-4 mt-6 border-t border-line bg-canvas/95 p-4 shadow-[0_-8px_24px_-12px_rgb(26_26_26/0.2)] backdrop-blur md:-mx-6 md:px-6 lg:hidden">
         {needsSize && !selected && !soldOut && (
           <p className="mb-2 text-center text-sm text-danger">Please select an available size.</p>
         )}

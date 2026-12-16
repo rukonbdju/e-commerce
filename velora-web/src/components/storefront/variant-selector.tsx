@@ -29,10 +29,11 @@ export function VariantSelector({
   const sizeName = sizes.find(({ id }) => id === sizeId)?.name;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div role="group" aria-label="Color">
         <p className="label-micro">
-          Color: <span className="text-ink-soft">{colorName}</span>
+          Color:{' '}
+          <span className="font-medium tracking-normal text-ink-soft normal-case">{colorName}</span>
         </p>
         <div className="mt-1 -ml-1.5 flex flex-wrap">
           {colors.map(({ id, name, hexCode }) => (
@@ -49,7 +50,10 @@ export function VariantSelector({
       <div role="group" aria-label="Size">
         <div className="flex min-h-11 items-center justify-between">
           <p className="label-micro">
-            Size: <span className="text-ink-soft">{sizeName ?? 'Select a size'}</span>
+            Size:{' '}
+            <span className="font-medium tracking-normal text-ink-soft normal-case">
+              {sizeName ?? 'Select a size'}
+            </span>
           </p>
           {sizeGuide}
         </div>
@@ -65,7 +69,7 @@ export function VariantSelector({
                 aria-disabled={!available || undefined}
                 onClick={() => available && onSizeChange(id)}
                 style={available ? undefined : { backgroundImage: STRUCK }}
-                className="h-11 min-w-12 rounded-sm border border-line bg-surface px-3 text-sm hover:border-ink aria-disabled:cursor-not-allowed aria-disabled:border-line aria-disabled:bg-subtle aria-disabled:text-ink-muted aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-canvas"
+                className="h-12 min-w-14 rounded-sm border border-line bg-surface px-4 text-sm font-medium transition-colors hover:border-ink aria-disabled:cursor-not-allowed aria-disabled:border-line aria-disabled:bg-subtle aria-disabled:text-ink-muted aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-canvas"
               >
                 {name}
               </button>

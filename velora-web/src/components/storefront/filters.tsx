@@ -88,11 +88,39 @@ function FilterFields({
 }: Omit<FiltersProps, 'basePath'> & {
   onChange: (filters: ListingFilters, control: string) => void;
 }) {
-  const checkboxes = (title: string, name: ListFilter, choices: Choice[]): ReactNode =>
+  /** Short names, such as sizes, sit side by side as buttons. */
+  const chips = (title: string, name: ListFilter, choices: Choice[]): ReactNode =>
     choices.length > 0 &&
     !scope[name] && (
       <Accordion title={title} defaultOpen>
-        <ul>
+        <ul className="flex flex-wrap gap-2">
+          {choices.map(({ value, label }) => (
+            <li key={value}>
+              <label className="relative grid min-h-11 min-w-11 cursor-pointer place-items-center rounded-sm border border-line bg-surface px-3 text-sm text-ink transition-colors hover:border-ink has-checked:border-ink has-checked:bg-ink has-checked:text-canvas has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold-dark lg:min-h-9">
+                <input
+                  type="checkbox"
+                  className="absolute inset-0 cursor-pointer opacity-0"
+                  checked={filters[name]?.includes(value) ?? false}
+                  onChange={() => onChange(toggleValue(filters, name, value), `${name}-${value}`)}
+                  data-control={`${name}-${value}`}
+                />
+                {label}
+              </label>
+            </li>
+          ))}
+        </ul>
+      </Accordion>
+    );
+  const checkboxes = (
+    title: string,
+    name: ListFilter,
+    choices: Choice[],
+    columns = '',
+  ): ReactNode =>
+    choices.length > 0 &&
+    !scope[name] && (
+      <Accordion title={title} defaultOpen>
+        <ul className={columns}>
           {choices.map(({ value, label, swatch }) => (
             <li key={value} className="flex items-center gap-2">
               <CheckboxField
@@ -104,7 +132,7 @@ function FilterFields({
               {swatch && (
                 <span
                   aria-hidden
-                  className="size-3.5 rounded-full border border-ink/20"
+                  className="size-4 rounded-full border border-ink/20"
                   style={{ backgroundColor: swatch }}
                 />
               )}
@@ -126,7 +154,7 @@ function FilterFields({
   const { min, max } = facets.price;
 
   return (
-    <div className="border-t border-line">
+    <div>
       <div className="flex flex-col border-b border-line py-2">
         {flag('In stock only', 'inStock')}
         {flag('On sale', 'onSale')}
@@ -135,6 +163,7 @@ function FilterFields({
         'Age group',
         'ageGroup',
         ageGroups.map(({ name, slug }) => ({ value: slug, label: name })),
+        'grid grid-cols-2',
       )}
       {!scope.category && facets.categories.length > 0 && (
         <Accordion title="Category" defaultOpen>
@@ -162,9 +191,10 @@ function FilterFields({
         'Gender',
         'gender',
         GENDERS.map((gender) => ({ value: gender, label: formatEnum(gender) })),
+        'grid grid-cols-2',
       )}
-      {checkboxes('Size', 'size', choicesOf(facets.sizes))}
-      {checkboxes('Color', 'color', choicesOf(facets.colors))}
+      {chips('Size', 'size', choicesOf(facets.sizes))}
+      {checkboxes('Color', 'color', choicesOf(facets.colors), 'grid grid-cols-2')}
       <Accordion title="Price (৳)" defaultOpen>
         <div className="grid grid-cols-2 gap-3">
           <PriceField
@@ -210,6 +240,10 @@ export function FilterSidebar({ basePath, ...fields }: FiltersProps) {
 
   return (
     <aside ref={sidebar} aria-label="Filters" className="hidden lg:block">
+      <h2 className="flex min-h-12 items-center gap-2 border-b border-line label-micro">
+        <Icon name="filter" className="size-4" />
+        Filters
+      </h2>
       <FilterFields
         {...fields}
         onChange={(filters, control) => {

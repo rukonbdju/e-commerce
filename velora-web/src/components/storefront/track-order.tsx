@@ -45,7 +45,7 @@ export function TrackOrder() {
     <div className="space-y-8">
       <form
         onSubmit={submit}
-        className="mx-auto max-w-[420px] space-y-4 border border-line bg-surface p-5"
+        className="mx-auto max-w-[420px] space-y-4 rounded border border-line bg-surface p-5"
       >
         <FormError
           error={error?.status === 404 ? new ApiError(404, error.code, NO_MATCH) : error}

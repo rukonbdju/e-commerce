@@ -102,8 +102,8 @@ export default async function ProductPage({ params }: Props) {
       </div>
       <ProductReviews key={product.id} product={product} initial={reviews} />
       {related.length > 0 && (
-        <section aria-labelledby="related-heading" className="mt-16">
-          <h2 id="related-heading" className="mb-5 heading-md">
+        <section aria-labelledby="related-heading" className="mt-20">
+          <h2 id="related-heading" className="mb-7 heading-md">
             You may also like
           </h2>
           <ProductGrid products={related} />

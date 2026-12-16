@@ -80,7 +80,7 @@ function PageLinks({
   if (totalPages <= 1) return null;
   const page = filters.page ?? 1;
   return (
-    <nav aria-label="Pages" className="mt-10">
+    <nav aria-label="Pages" className="mt-14">
       <ul className="flex flex-wrap justify-center gap-1">
         {pageNumbers(page, totalPages).map((number, index) => (
           <li key={index} className="grid size-11 place-items-center text-sm tabular-nums">
@@ -121,7 +121,7 @@ export function Listing({
     <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
       <FilterSidebar {...fields} />
       <section aria-label="Products">
-        <div className="sticky top-16 z-20 -mx-4 flex items-center gap-4 bg-canvas px-4 py-3 md:mx-0 md:px-0">
+        <div className="sticky top-16 z-20 -mx-4 mb-5 flex items-center gap-4 border-b border-line bg-canvas/95 px-4 pb-3 backdrop-blur max-lg:-mt-6 max-lg:pt-3 md:mx-0 md:px-0">
           <ListingToolbar {...fields} activeCount={chips.length} />
           <p role="status" className="order-first hidden text-sm text-ink-soft md:block">
             {total} {total === 1 ? 'item' : 'items'}
@@ -135,7 +135,7 @@ export function Listing({
                   href={listingHref(basePath, without)}
                   scroll={false}
                   aria-label={`Remove filter ${label}`}
-                  className="flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-xs hover:border-ink md:min-h-8"
+                  className="flex min-h-11 items-center gap-2 rounded-full bg-subtle px-4 text-xs font-medium transition-colors hover:bg-sand md:min-h-9"
                 >
                   {label}
                   <Icon name="close" className="size-3" />

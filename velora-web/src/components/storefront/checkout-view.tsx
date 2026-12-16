@@ -44,7 +44,7 @@ export function CheckoutView() {
 
   if (attempt && (sending === 'retry' || (sending === null && !attempt.order))) {
     return (
-      <div className="mx-auto max-w-lg border border-line bg-surface p-6 text-center">
+      <div className="mx-auto max-w-lg rounded border border-line bg-surface p-6 text-center">
         <h2 className="heading-sm">We could not confirm your order</h2>
         <p className="mt-2 body-base text-ink-soft">
           The connection was lost before we got an answer, so your order may already be placed. Try

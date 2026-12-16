@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { SelectField, TextAreaField, TextField } from '@/components/ui/field';
+import { Icon } from '@/components/ui/icons';
 import { PhoneField } from '@/components/ui/phone-field';
 import { useQuery } from '@/hooks/use-api';
 import { useQuote } from '@/hooks/use-quote';
@@ -82,6 +83,17 @@ function useValues(initial?: OrderRequest) {
     set(address ? addressValues(address) : pick({ ...EMPTY, ...account }, ADDRESS_KEYS));
   };
   return { values, set, isCustomer: user !== undefined, addresses, chosen, choose };
+}
+
+function StepHeading({ id, step, children }: { id: string; step: number; children: string }) {
+  return (
+    <h2 id={id} className="flex items-center gap-3 heading-sm">
+      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink text-sm text-canvas">
+        {step}
+      </span>
+      {children}
+    </h2>
+  );
 }
 
 export function CheckoutForm({
@@ -172,13 +184,16 @@ export function CheckoutForm({
   return (
     <form
       onSubmit={submit}
-      className="grid gap-8 lg:grid-cols-[3fr_2fr] lg:grid-rows-[auto_1fr] lg:gap-x-12"
+      className="grid gap-5 lg:grid-cols-[3fr_2fr] lg:grid-rows-[auto_1fr] lg:gap-x-8"
     >
-      <section aria-labelledby="delivery-heading" className="min-w-0 space-y-4">
+      <section
+        aria-labelledby="delivery-heading"
+        className="min-w-0 space-y-5 rounded border border-line bg-surface p-5 md:p-7"
+      >
         <div>
-          <h2 id="delivery-heading" className="heading-sm">
-            1. Contact and delivery details
-          </h2>
+          <StepHeading id="delivery-heading" step={1}>
+            Contact and delivery details
+          </StepHeading>
           {!isCustomer && (
             <p className="mt-1 body-sm text-ink-soft">
               Have an account?{' '}
@@ -285,7 +300,7 @@ export function CheckoutForm({
 
       <section
         aria-labelledby="summary-heading"
-        className="min-w-0 self-start border border-line bg-surface p-5 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        className="min-w-0 self-start rounded border border-line bg-surface p-5 md:p-6 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1"
       >
         <h2 id="summary-heading" className="heading-sm">
           Order summary ({count} {count === 1 ? 'item' : 'items'})
@@ -321,11 +336,14 @@ export function CheckoutForm({
         )}
       </section>
 
-      <section aria-labelledby="payment-heading" className="min-w-0 space-y-4">
-        <h2 id="payment-heading" className="heading-sm">
-          2. Payment method
-        </h2>
-        <div className="flex gap-3 border border-ink bg-surface p-4">
+      <section
+        aria-labelledby="payment-heading"
+        className="min-w-0 space-y-5 rounded border border-line bg-surface p-5 md:p-7"
+      >
+        <StepHeading id="payment-heading" step={2}>
+          Payment method
+        </StepHeading>
+        <div className="flex gap-4 rounded border border-ink bg-subtle p-4">
           <span aria-hidden className="mt-1 size-4 shrink-0 rounded-full border-5 border-ink" />
           <div>
             <p className="font-medium">Cash on delivery (COD)</p>
@@ -334,6 +352,7 @@ export function CheckoutForm({
               your parcel arrives.
             </p>
           </div>
+          <Icon name="cash" className="ml-auto size-7 text-gold-text" />
         </div>
         {error && error.code !== 'INVALID_COUPON' && (
           <p role="alert" className="text-sm text-danger">
@@ -353,7 +372,7 @@ export function CheckoutForm({
           size="md"
           disabled={blocked}
           loading={busy || quoting.loading}
-          className="w-full"
+          className="min-h-14! w-full"
         >
           Place COD order{quote && ` — ${formatBDT(quote.totalPayable)}`}
         </Button>

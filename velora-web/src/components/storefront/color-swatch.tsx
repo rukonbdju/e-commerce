@@ -15,7 +15,7 @@ export function ColorDots({ colors }: { colors: StorefrontColor[] }) {
       {colors.slice(0, MAX_DOTS).map(({ id, hexCode }) => (
         <span
           key={id}
-          className="size-3 rounded-full border border-ink/20"
+          className="size-3.5 rounded-full border border-ink/20"
           style={{ backgroundColor: hexCode }}
         />
       ))}
@@ -46,7 +46,7 @@ export function ColorSwatch({
     >
       <span className="rounded-full border border-transparent p-0.5 group-hover:border-ink-muted group-aria-pressed:border-ink">
         <span
-          className="block size-7 rounded-full border border-ink/20"
+          className="block size-8 rounded-full border border-ink/20"
           style={{ backgroundColor: hexCode }}
         />
       </span>

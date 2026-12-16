@@ -31,35 +31,41 @@ export default async function SearchPage({ searchParams }: Props) {
   ]);
 
   return (
-    <div className="container-page py-6">
-      <Form action="/search" role="search" className="mx-auto flex max-w-xl items-end gap-2">
-        <div className="grow">
-          <TextField
-            // Follows the URL when it changes.
-            key={filters.q}
-            type="search"
-            name="q"
-            label="Search products"
-            hideLabel
-            size="md"
-            placeholder="Search for shoes, shirts, rompers..."
-            maxLength={100}
-            defaultValue={filters.q}
-          />
+    <>
+      <header className="border-b border-line bg-linear-to-r from-subtle to-sand">
+        <div className="container-page grid items-center gap-5 py-8 md:grid-cols-2 md:gap-10 md:py-10">
+          <h1 className="heading-lg break-words">{titleOf(filters)}</h1>
+          <Form action="/search" role="search" className="flex items-end gap-2">
+            <div className="grow">
+              <TextField
+                // Follows the URL when it changes.
+                key={filters.q}
+                type="search"
+                name="q"
+                label="Search products"
+                hideLabel
+                size="md"
+                placeholder="Search for shoes, shirts, rompers..."
+                maxLength={100}
+                defaultValue={filters.q}
+              />
+            </div>
+            <Button type="submit" size="md">
+              Search
+            </Button>
+          </Form>
         </div>
-        <Button type="submit" size="md">
-          Search
-        </Button>
-      </Form>
-      <h1 className="mt-6 mb-2 heading-lg break-words">{titleOf(filters)}</h1>
-      <Listing
-        basePath="/search"
-        scope={{}}
-        filters={filters}
-        facets={facets}
-        results={results}
-        taxonomy={taxonomy}
-      />
-    </div>
+      </header>
+      <div className="container-page py-6 lg:py-8">
+        <Listing
+          basePath="/search"
+          scope={{}}
+          filters={filters}
+          facets={facets}
+          results={results}
+          taxonomy={taxonomy}
+        />
+      </div>
+    </>
   );
 }

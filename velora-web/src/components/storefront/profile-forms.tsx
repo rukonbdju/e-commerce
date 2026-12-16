@@ -12,7 +12,7 @@ import { setSession, useAuth, type SessionUser } from '@/store/auth';
 import { showToast } from '@/store/toast';
 import { NewPasswordField } from './new-password-field';
 
-const section = 'space-y-4 border border-line bg-surface p-5';
+const section = 'space-y-4 rounded border border-line bg-surface p-5';
 
 export function ProfileForms() {
   const user = useAuth(({ session }) => session?.user);

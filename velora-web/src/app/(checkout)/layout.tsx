@@ -15,7 +15,7 @@ export default async function CheckoutLayout({ children }: { children: ReactNode
   const { storeName } = await getSettings();
   return (
     <div className="min-h-dvh">
-      <header className="border-b border-line">
+      <header className="border-b border-line bg-surface">
         <div className="container-page grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2">
           <Link
             href="/cart"
@@ -26,11 +26,14 @@ export default async function CheckoutLayout({ children }: { children: ReactNode
           </Link>
           <Link
             href="/"
-            className="flex min-h-11 items-center font-display text-2xl font-semibold tracking-[0.12em]"
+            className="flex min-h-11 items-center font-display text-[1.75rem] leading-none font-semibold tracking-[0.14em]"
           >
             {storeName}
           </Link>
-          <p className="justify-self-end text-right body-sm text-ink-soft">Secure COD</p>
+          <p className="flex items-center gap-2 justify-self-end text-right body-sm text-ink-soft">
+            <Icon name="shield" className="size-4 text-gold-text max-sm:hidden" />
+            Secure COD
+          </p>
         </div>
       </header>
       <main>{children}</main>

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FormError } from '@/components/ui/form-error';
+import { Icon } from '@/components/ui/icons';
 import { Rating } from '@/components/ui/rating';
 import { useAction } from '@/hooks/use-api';
 import { api } from '@/lib/api-client';
@@ -45,7 +46,7 @@ export function ProductReviews({
     });
 
   return (
-    <section aria-labelledby="reviews-heading" className="mt-16 border-t border-line pt-10">
+    <section aria-labelledby="reviews-heading" className="mt-20 border-t border-line pt-12">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <h2 id="reviews-heading" className="heading-md">
@@ -56,11 +57,14 @@ export function ProductReviews({
         <WriteReview productId={id} slug={slug} />
       </div>
       {reviews.length === 0 ? (
-        <p className="mt-6 body-base text-ink-soft">No reviews yet.</p>
+        <div className="mt-6 flex items-center gap-4 rounded border border-line bg-surface p-5">
+          <Icon name="star" className="size-6 text-gold-dark" />
+          <p className="body-base text-ink-soft">No reviews yet.</p>
+        </div>
       ) : (
-        <ul className="mt-6 divide-y divide-line">
+        <ul className="mt-6 grid gap-4 md:grid-cols-2">
           {reviews.map(({ id, rating, title, comment, authorName, createdAt }) => (
-            <li key={id} className="max-w-3xl py-5">
+            <li key={id} className="rounded border border-line bg-surface p-5">
               <Rating value={rating} />
               {title && <h3 className="mt-2 font-medium wrap-anywhere">{title}</h3>}
               <p className="mt-1 body-base wrap-anywhere whitespace-pre-line">{comment}</p>
@@ -78,7 +82,7 @@ export function ProductReviews({
           size="md"
           loading={busy}
           onClick={() => void loadMore()}
-          className="mt-4"
+          className="mt-6"
         >
           Show more reviews
         </Button>

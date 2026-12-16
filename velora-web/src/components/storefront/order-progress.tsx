@@ -21,7 +21,7 @@ export function OrderProgress({ status, timeline }: Pick<TrackedOrder, 'status' 
         const isDone = index <= current;
         const ended = !isNormal && index === current;
         const reachedAt = timeline.find((change) => change.status === step)?.createdAt;
-        const reached = ended ? 'bg-danger text-white' : 'bg-ink text-canvas';
+        const reached = ended ? 'bg-danger text-white' : 'bg-success text-white';
         return (
           <li
             key={step}
@@ -31,7 +31,7 @@ export function OrderProgress({ status, timeline }: Pick<TrackedOrder, 'status' 
             {index < steps.length - 1 && (
               <span
                 aria-hidden
-                className={`absolute top-7 bottom-0 left-3.5 w-px sm:top-3.5 sm:bottom-auto sm:left-1/2 sm:h-px sm:w-full ${index < current ? 'bg-ink' : 'bg-line'}`}
+                className={`absolute top-7 bottom-0 left-3.5 w-px sm:top-3.5 sm:bottom-auto sm:left-1/2 sm:h-px sm:w-full ${index < current ? 'bg-success' : 'bg-line'}`}
               />
             )}
             <span

@@ -14,7 +14,7 @@ export function OrderSummary({ order }: { order: TrackedOrder }) {
     <div className="space-y-6">
       <section
         aria-labelledby="progress-heading"
-        className="space-y-5 border border-line bg-surface p-5"
+        className="space-y-5 rounded border border-line bg-surface p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -48,7 +48,10 @@ export function OrderSummary({ order }: { order: TrackedOrder }) {
           </p>
         )}
       </section>
-      <section aria-labelledby="items-heading" className="border border-line bg-surface p-5">
+      <section
+        aria-labelledby="items-heading"
+        className="rounded border border-line bg-surface p-5"
+      >
         <h2 id="items-heading" className="heading-sm">
           Items
         </h2>

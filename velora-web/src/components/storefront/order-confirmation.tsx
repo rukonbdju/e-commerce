@@ -48,7 +48,7 @@ export function OrderConfirmation({ orderNumber }: { orderNumber: string }) {
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <span className="mx-auto grid size-14 place-items-center rounded-full border border-success text-success">
+        <span className="mx-auto grid size-16 place-items-center rounded-full bg-success text-white">
           <Icon name="check" className="size-7" />
         </span>
         <h1 className="mt-4 heading-lg">Thank you for your order</h1>
@@ -68,7 +68,10 @@ export function OrderConfirmation({ orderNumber }: { orderNumber: string }) {
         </div>
       </div>
 
-      <section aria-labelledby="receipt-heading" className="border border-line bg-surface p-5">
+      <section
+        aria-labelledby="receipt-heading"
+        className="rounded border border-line bg-surface p-5"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="receipt-heading" className="heading-sm">
             Your order
@@ -79,7 +82,10 @@ export function OrderConfirmation({ orderNumber }: { orderNumber: string }) {
         <OrderTotals order={order} />
       </section>
 
-      <section aria-labelledby="address-heading" className="border border-line bg-surface p-5">
+      <section
+        aria-labelledby="address-heading"
+        className="rounded border border-line bg-surface p-5"
+      >
         <h2 id="address-heading" className="heading-sm">
           Delivery
         </h2>
