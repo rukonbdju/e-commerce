@@ -82,7 +82,7 @@ Every functional requirement below maps directly to `01_PRD.md` and specifies te
 * **Priority:** P0
 
 ### SRS-FR-002: Category & Age-Group Catalog Browsing
-* **Description:** The system shall allow users to browse products by Age Group (Baby, Kids, Teens, Adults), Category, and Subcategory with SEO-friendly slugs and pagination.
+* **Description:** The system shall allow users to browse products by Category and Subcategory with SEO-friendly slugs and pagination, and to filter them by Age Group (Baby, Kids, Teens, Adults). A product may have no Age Group.
 * **Actor:** Guest, Customer.
 * **Preconditions:** At least one active Category and published Product with ≥ 1 active variant exists.
 * **Main Flow:**

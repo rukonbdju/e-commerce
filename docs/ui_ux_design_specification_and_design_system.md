@@ -217,36 +217,23 @@ To satisfy **Section 9** without hardcoding age groups or sizes in application l
 +-------------------------------------------------------------------------+
 | [Announcement Bar] Cash on Delivery Nationwide · Free Delivery >= ৳3,000|
 +-------------------------------------------------------------------------+
-| [VELORA]   Baby  Kids  Teens  Adults  Accessories  Sale     [Q][♡][👤][🛍2]|
+| [VELORA]   Clothing  Footwear  Bags  Watches  More  Sale     [Q][♡][👤][🛍2]|
 +-------------------------------------------------------------------------+
-|                                                                         |
 |   +-----------------------------------------------------------------+   |
-|   |                   EDITORIAL HERO PHOTOGRAPHY                    |   |
-|   |                  "Style for Every Generation."                  |   |
-|   |     Curated clothing, footwear & accessories for the whole      |   |
-|   |                 family — delivered across Bangladesh.           |   |
-|   |           [ SHOP NEW ARRIVALS ]    [ EXPLORE COLLECTION ]       |   |
+|   | (<)             BANNER UPLOADED BY THE ADMIN                (>) |   |
 |   +-----------------------------------------------------------------+   |
+|                               (o) o o  ||                               |
 |                                                                         |
-|   SHOP BY GENERATION                                                    |
-|   +---------------+ +---------------+ +---------------+ +-------------+ |
-|   |  [3:4 Photo]  | |  [3:4 Photo]  | |  [3:4 Photo]  | | [3:4 Photo] | |
-|   |  BABY (0-2Y)  | |  KIDS (2-12Y) | | TEENS (13-19) | | ADULTS (20+)| |
-|   +---------------+ +---------------+ +---------------+ +-------------+ |
-|                                                                         |
+|   SHOP BY CATEGORY                                                      |
+|   [Clothing]  [Footwear]  [Bags]  [Watches]  [Accessories]  ...         |
++-------------------------------------------------------------------------+
+|   Nationwide COD   ·   Quality checked   ·   7-day returns              |
++-------------------------------------------------------------------------+
 |   NEW ARRIVALS                                              View All -> |
-|   +---------------+ +---------------+ +---------------+ +-------------+ |
-|   | [3:4]    [♡]  | | [3:4]    [♡]  | | [3:4]    [♡]  | | [3:4]   [♡] | |
-|   | Air Runner    | | Organic Cotton| | Relaxed Linen | | Classic     | |
-|   | Kids Sneaker  | | Baby Romper   | | Summer Shirt  | | Leather Loafer|
-|   | ৳3,450 ৳3,850 | | ৳1,250        | | ৳2,950        | | ৳2,400      | |
-|   | (●)(●)        | | (●)(●)(●)     | | (●)(●)        | | (●)         | |
-|   +---------------+ +---------------+ +---------------+ +-------------+ |
+|   [3:4 card]       [3:4 card]       [3:4 card]       [3:4 card]         |
 |                                                                         |
-|   +-----------------------------------------------------------------+   |
-|   | [🚚 Nationwide COD]  [✓ Quality Checked]  [↺ 7-Day Easy Return] |   |
-|   +-----------------------------------------------------------------+   |
-|   FOOTER: About | Contact | FAQ | Track Order | Return Policy | Terms   |
+|   ON SALE / FEATURED / ONE ROW PER CATEGORY                 View All -> |
+|   [3:4 card]       [3:4 card]       [3:4 card]       [3:4 card]         |
 +-------------------------------------------------------------------------+
 ```
 
@@ -359,9 +346,9 @@ To satisfy **Section 9** without hardcoding age groups or sizes in application l
 
 ## 8. High-Fidelity Screen Descriptions (All 25 Customer Pages)
 
-1. **Homepage (`/`):** Full-bleed editorial hero with clear CTA, 4-column Age Group cards (Baby, Kids, Teens, Adults), 4-column New Arrivals & Best Sellers grids, and a minimalist 3-pillar trust strip (Nationwide COD, Quality Checked Products, Transparent Returns).
-2. **Main Navigation:** Sticky `64px` ivory bar with configurable store wordmark/logo, top-level age groups (`Baby`, `Kids`, `Teens`, `Adults`), `Accessories`, `Sale`, and utility icons (Search, Track Order, Wishlist, Account, Bag with live item count).
-3. **Mega Menu (Desktop) & Slide Drawer (Mobile):** Hovering/tapping an Age Group opens a clean 3-column panel: *Clothing* (subcategories), *Footwear* (subcategories), *Accessories* + 1 editorial campaign photo. Mobile uses an accordion drawer with quick access to "Track Order" and "Sign In".
+1. **Homepage (`/`):** Admin-uploaded banner slider (16:5, about 400px on desktop; 3:2 on phones), top-level category tiles, a one-line trust strip (Nationwide COD, Quality Checked, 7-day Returns), then 4-column product rows: New Arrivals, On Sale, Featured, and up to 4 categories. Without banners the page starts with the categories. The slider moves every 6 seconds, has a pause button, and stays still on hover, focus or reduced motion.
+2. **Main Navigation:** Sticky `64px` ivory bar with configurable store wordmark/logo, the top-level categories that have products (with 7 or more, the first 5 and `More`), `Sale`, and utility icons (Search, Track Order, Wishlist, Account, Bag with live item count). Below `1280px` the menu becomes the drawer.
+3. **Mega Menu (Desktop) & Slide Drawer (Mobile):** Hovering/tapping a category with subcategories opens a clean 3-column panel of them. Mobile uses an accordion drawer with quick access to "Track Order" and "Wishlist".
 4. **Category Listing (`/categories/[slug]`):** Editorial header showing Category name, short description, breadcrumb trail, total item count, horizontal quick-sub-category pills, sticky Filter/Sort toolbar, and paginated product grid.
 5. **Product Listing Grid:** 2-column mobile / 3-column tablet / 4-column desktop `<ProductCard />` grid with active filter chips ("Size: EU 30 ×", "Color: Black ×", "Clear All") and clean numbered pagination.
 6. **Product Details (`/products/[slug]`):** Desktop 2-column split (58% sticky gallery left, 42% buy box right); Mobile vertical stack with sticky bottom "Add to Bag" bar. Shows Title, VAT-inclusive BDT price, rating summary, Color/Size selectors, live stock badge, collapsible accordion tabs (Details/Attributes—including optional Brand if entered, Delivery Charges, Returns), Related Products carousel, and Verified Reviews section.

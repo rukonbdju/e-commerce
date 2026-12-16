@@ -12,8 +12,8 @@
 | PRD ID | SRS ID | Priority | Core API Endpoints (`06_API`) | MariaDB Tables (`05_DB`) | UI Screens (`07_UI/UX`) | Test Cases (`08_TDD`) |
 | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
 | `PRD-FR-001` | `SRS-FR-001` | P0 | `GET /settings/public`, `PATCH /admin/settings` | `store_settings`, `audit_logs` | Header, Footer, `/admin/settings` | `TC-PRD-02` |
-| `PRD-FR-002` | `SRS-FR-002` | P0 | `GET /products`, `GET /categories` | `products`, `categories`, `age_groups`, `product_images` | Homepage (`/`) | `TC-PRD-01`, E2E |
-| `PRD-FR-003` | `SRS-FR-002` | P0 | `GET /categories` | `categories`, `age_groups` | Main Nav, Mega Menu, Mobile Drawer | E2E, Axe-Core |
+| `PRD-FR-002` | `SRS-FR-002` | P0 | `GET /banners`, `GET /products`, `GET /categories` | `banners`, `products`, `categories`, `product_images` | Homepage (`/`) | `TC-PRD-01`, E2E |
+| `PRD-FR-003` | `SRS-FR-002` | P0 | `GET /categories` | `categories` | Main Nav, Mega Menu, Mobile Drawer | E2E, Axe-Core |
 | `PRD-FR-004` | `SRS-FR-002` | P0 | `GET /products?category=...` | `categories`, `products`, `product_variants` | Category Listing (`/categories/[slug]`) | `TC-PRD-05`, E2E |
 | `PRD-FR-005` | `SRS-FR-003` | P0 | `GET /products`, `GET /products/filters` | `products`, `product_variants`, `sizes`, `colors`, `brands` (opt) | Search & Filters (`/search`) | `TC-PRD-01`, Integration |
 | `PRD-FR-006` | `SRS-FR-004` | P0 | `GET /products/:slug` | `products`, `product_variants`, `product_images`, `product_attributes`, `sizes`, `colors` | PDP (`/products/[slug]`), Image Gallery, Size Guide Modal | `TC-PRD-05`, `TC-PRD-06` |
