@@ -175,7 +175,7 @@ For a single-owner online retail shop, a **lean 3-to-4 person team** (or 2 senio
 - [ ] **MariaDB Setup:** Production database `velora_db` (`utf8mb4_unicode_ci`) and least-privilege user `velora_user@127.0.0.1` created in Plesk Databases; port `3306` blocked externally.
 - [ ] **Nginx Proxy Rules:** `client_max_body_size 10M;` added to `api.<domain>` Additional Nginx Directives; security headers (`HSTS`, `X-Content-Type-Options`, `X-Frame-Options`) verified.
 - [ ] **Environment Variables:** All production secrets (`DB_PASS`, `JWT_*_SECRET`, `IMAGEKIT_PRIVATE_KEY`, `SMTP_PASS`, `REVALIDATE_SECRET`) entered in Plesk Node.js Custom Environment Variables.
-- [ ] **Sequelize Migrations & Bootstrap Seed:** Run `db:migrate` and `db:seed:init` via Plesk Node.js UI; verify all 29 tables created with `InnoDB` engine via phpMyAdmin.
+- [ ] **Sequelize Migrations & Bootstrap Seed:** Run `db:migrate` and `db:seed:init` via Plesk Node.js UI; verify all 30 tables (plus `SequelizeMeta`) created with `InnoDB` engine via phpMyAdmin.
 - [ ] **Admin Password Hardening:** Immediately change default seeded Admin password to a unique ≥ 14-character passphrase.
 - [ ] **Smoke Tests:** `GET https://api.<domain>/api/v1/health` returns `200 OK` (`db: "connected"`); storefront loads with valid SSR HTML and ImageKit images.
 

@@ -2,7 +2,7 @@
 
 Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale notes.
 
-**Next:** T-04, then T-20 (both need the user's Plesk access)
+**Next:** T-04, then the rest of T-20 (both need the user's Plesk access)
 
 | Task | What | Needs | Status | Agent |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 | T-17 | Wishlist, reviews, related, blacklist | 15 16 | DONE | Claude |
 | T-18 | KPIs, reports, CSV | 15 | DONE | Claude |
 | T-19 | E2E, load, security, accessibility QA | 14-18 | DONE | Claude |
-| T-20 | Production launch | 04 19 | TODO | |
+| T-20 | Production launch | 04 19 | WIP | Claude |
 
 ## Notes
 - Local MariaDB 12.3 is not on PATH; production is 10.6+. `npm run test:e2e` works locally. Running the app needs `JWT_ACCESS_SECRET` (64+ characters) in `velora-api/.env`; email needs `SMTP_*`; image uploads need `IMAGEKIT_PRIVATE_KEY` (the line must exist, but may be empty).
@@ -48,12 +48,12 @@ Status: TODO, WIP, DONE, BLOCKED. Keep this file under 60 lines; replace stale n
 - Order emails (T-13): sent after the commit by `OrderNotificationsService`, which records each in `notifications`. Every other email is recorded too: send them all through `MailService.send`.
 - Wishlist (T-17): change it on the web only through `lib/wishlist.ts`. `WishlistHeart` is the connected heart; `WishlistSync` loads the list on login. Reviews: `ReviewsService` recalculates `average_rating` and `review_count` with the product locked; never set them elsewhere. `GET /products/:id/reviews/mine` (not in doc 06) says whether the customer may review.
 - Text from customers: use `@IsPlainText` (strips HTML). Doc 09 names `sanitize-html`, but its safe versions need Node 22.12 and Jest can't load them.
-- Before launch (T-20): the user must review the trust page texts (returns: complete order, within 7 days) and supply a hero photo. `POST /contact` mails `ADMIN_ALERT_EMAIL`; sending through real SMTP is untested.
+- T-20 so far: `velora-web/server.js` (Plesk startup file, also used by the browser tests), `.npmrc` in both apps (keeps devDependencies in production installs) and `scripts/smoke.mjs` (checks the live site). Runbook: doc 13 §4. Left: T-04, then the checklists in doc 10 §8 and §9 on the server. The user must also review the trust page texts (returns: complete order, within 7 days) and supply a hero photo. `POST /contact` mails `ADMIN_ALERT_EMAIL`; sending through real SMTP is untested.
 - The web build downloads its fonts from Google, so the build machine needs internet access (T-04). Load ImageKit images with `lib/imagekit.ts`. `products.sizeGuide` is `{ columns, rows, note? }`, one cell per column in every row.
 - Admin pages: add each new page to `PAGES` in `components/admin/admin-shell.tsx`. The sidebar shows the number of pending orders. In Settings the logo is an address, because there is no upload endpoint for it, and only the SEO data uses it so far. The admin UI uploads one image per request, so Nginx's 10 MB limit is enough. Uploading to the real ImageKit is untested.
 - Security headers (T-19): Helmet in `app.setup.ts`; for the web, `lib/security-headers.ts`. Its CSP allows images only from ImageKit and requests only to the API, so add any new host there. Rate limits are per Node process.
 - Browser tests (T-19): `npm run test:browser` in `velora-web` builds both apps, wipes `velora_test` and runs `e2e/` at 390 and 1280 px. It leaves a test build in `.next`. First run: `npx playwright install chromium`.
 - Load test (T-19): see `load/shop.js`. 50 users for 5 minutes on the dev PC: p95 list 127 ms, detail 90 ms, order 430 ms, no errors. One Node process is then near a full CPU core. Repeat it on the VPS (T-20). Lighthouse mobile: LCP under 1 s, but without photos; repeat it with real ones too.
 - Transactions that read before they write rows tied to stock need READ COMMITTED: MariaDB 11.6+ otherwise fails with error 1020 (TC-REG-001). Orders get their number last, to hold the settings lock briefly; until then `order_number` holds the key.
-- T-04: Node 20 is end-of-life; both apps also allow 22, so check whether Plesk offers it. Builds need devDependencies (`nest`, Tailwind), which a production-mode NPM install may skip. Versions held back on purpose: Nest 11 (12 is ESM-only), TypeScript 5.9, Vitest 4, jsdom 26 (newer need Node 22 or break tooling).
+- T-04: Node 20 is end-of-life; both apps also allow 22, so check whether Plesk offers it. Versions held back on purpose: Nest 11 (12 is ESM-only), TypeScript 5.9, Vitest 4, jsdom 26 (newer need Node 22 or break tooling).
 - CI runs the API e2e and the browser tests on MariaDB 10.6; check its first browser run after the next push. Web lockfile: npm 10 crashes (`edgesOut`) resolving Vitest 4 from scratch. If that returns, run `npx npm@11 install --package-lock-only` in `velora-web`, then `npm ci`.

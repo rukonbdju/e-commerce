@@ -90,14 +90,15 @@ Because SSH access is not available on the Plesk VPS, follow this exact Control 
 3. **Node.js Configuration (Initial Setup):**
    * Node.js Version: `20.x`
    * Application Mode: `production`
-   * Application Root: `/httpdocs` (or repo folder)
+   * Application Root: the `velora-api` folder of the repo (both apps share one repo)
+   * Document Root: `velora-api/public`, an empty folder (create it). **Never the repo or app folder:** Nginx would serve source files from it.
    * Application Startup File: `dist/main.js`
    * Custom Environment Variables: Enter all variables from `03_SYSTEM_ARCHITECTURE.md` Section 16.1.
 4. **Install, Build & Migrate (Via Plesk Node.js Extension UI):**
-   * Click **NPM Install**.
+   * Click **NPM Install**. The app's `.npmrc` (`include=dev`) keeps the build tools, which npm skips in production mode.
    * Click **Run Node.js Script** → run `build` (`nest build`).
    * Click **Run Node.js Script** → run `db:migrate` (`npx sequelize-cli db:migrate --env production`).
-   * *(First launch only)* Click **Run Node.js Script** → run `db:seed:init`.
+   * *(First launch only)* Set `ADMIN_EMAIL`, `ADMIN_PASSWORD` (14+ characters) and `ADMIN_NAME`, click **Run Node.js Script** → run `db:seed:init`, then remove `ADMIN_PASSWORD`.
 5. **Nginx Directive:** In **Apache & nginx Settings → Additional nginx directives**, ensure:
    ```nginx
    client_max_body_size 10M;
@@ -109,14 +110,23 @@ Because SSH access is not available on the Plesk VPS, follow this exact Control 
 2. **Node.js Configuration (Initial Setup):**
    * Node.js Version: `20.x`
    * Application Mode: `production`
-   * Application Startup File: `server.js` *(thin Next.js production starter script calling `next start` or standalone `server.js` compatible with Phusion Passenger)*.
-   * Custom Environment Variables: Enter all variables from `03_SYSTEM_ARCHITECTURE.md` Section 16.2.
+   * Application Root: the `velora-web` folder of the repo. Document Root: `velora-web/public`, an empty folder (create it).
+   * Application Startup File: `server.js` *(starts the Next.js production build under Phusion Passenger)*.
+   * Custom Environment Variables: Enter all variables from `03_SYSTEM_ARCHITECTURE.md` Section 16.2. The build fixes the `NEXT_PUBLIC_*` values, so set them first and build again after changing one.
 3. **Install & Build:**
    * Click **NPM Install**.
    * Click **Run Node.js Script** → run `build` (`next build`). *(Note: If VPS RAM is tight during build, run `next build` in GitHub Actions and deploy the pre-built artifact.)*
 4. **Restart & Verify:** Click **Restart App** → open `https://<domain>`, verify Homepage SSR HTML, ImageKit photos, and a test Cart/Track-Order check.
+5. **Fill the cache:** Once both apps are up, click **Run Node.js Script** → run `revalidate` in `velora-web`. Pages built without the API stay empty until then.
 
-### 4.3 Rollback Procedure (No SSH)
+### 4.3 Check the Deployment
+From any computer with the repo and Node.js, run:
+```
+node scripts/smoke.mjs https://<domain> https://api.<domain>
+```
+It changes nothing. Every line must say `ok` before launch; until the catalog is uploaded, the product checks fail. Orders, emails, image uploads and backups still need the manual checks in Document 10, Sections 8 and 9.
+
+### 4.4 Rollback Procedure (No SSH)
 If a release introduces a critical issue:
 1. Revert to the previous Git commit/tag in **Plesk Git** (or restore the previous archive in **File Manager**).
 2. If a database migration ran, execute `db:migrate:undo` via **Plesk Node.js → Run Node.js Script** (or restore the pre-deploy SQL dump via **Plesk → Databases → Import Dump**).
