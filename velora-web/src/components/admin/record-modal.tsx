@@ -66,7 +66,7 @@ export function RecordModal<T extends { id: number }>({
   record: T | null;
   fields: readonly RecordField[];
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (id: number) => void;
   children?: ReactNode;
 }) {
   const [values, setValues] = useState(() => initialValues(fields, record));
@@ -75,10 +75,12 @@ export function RecordModal<T extends { id: number }>({
   async function submit(event: FormEvent) {
     event.preventDefault();
     const body = toBody(fields, values);
-    const failed = await run(() =>
-      record ? api.patch(`${path}/${record.id}`, body) : api.post(path, body),
-    );
-    if (!failed) onSaved();
+    let id = record?.id;
+    const failed = await run(async () => {
+      if (record) await api.patch(`${path}/${record.id}`, body);
+      else id = (await api.post<T>(path, body)).data?.id;
+    });
+    if (!failed) onSaved(id!);
   }
 
   return (

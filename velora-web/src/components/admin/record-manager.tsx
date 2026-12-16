@@ -26,6 +26,7 @@ export function RecordManager<T extends ManagedRecord>({
   titleOf = ({ name }) => name ?? '',
   arrange = (records) => records,
   renderModalExtra,
+  editAfterAdding = false,
 }: {
   noun: string;
   path: string;
@@ -37,6 +38,8 @@ export function RecordManager<T extends ManagedRecord>({
   /** Puts the records in the order to show. */
   arrange?: (records: T[]) => T[];
   renderModalExtra?: (record: T, reload: () => void) => ReactNode;
+  /** For records that are not complete without what `renderModalExtra` adds. */
+  editAfterAdding?: boolean;
 }) {
   const list = useQuery<T[]>(path);
   const records = list.data ?? [];
@@ -129,8 +132,8 @@ export function RecordManager<T extends ManagedRecord>({
           record={editing}
           fields={fields(editing, records)}
           onClose={() => setEditingId(null)}
-          onSaved={() => {
-            setEditingId(null);
+          onSaved={(id) => {
+            setEditingId(editAfterAdding && !editing ? id : null);
             list.reload();
           }}
         >

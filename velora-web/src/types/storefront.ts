@@ -36,6 +36,24 @@ export interface ProductCardData extends Summary {
   reviewCount: number;
 }
 
+/** An item of `GET /banners`. */
+export interface BannerData {
+  id: number;
+  /** What the picture says. */
+  name: string;
+  link: string;
+  imageUrl: string;
+  /** Drawn for phones; null when there is none. */
+  mobileImageUrl: string | null;
+}
+
+/** An item of `GET /admin/banners`. */
+export interface AdminBanner extends Omit<BannerData, 'imageUrl'> {
+  imageUrl: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
 /** `GET /settings/public`. */
 export interface StoreSettings {
   storeName: string;
@@ -116,7 +134,7 @@ export interface ProductDetail
     > {
   brand: Summary | null;
   category: Summary;
-  ageGroup: AgeGroupSummary;
+  ageGroup: AgeGroupSummary | null;
   averageRating: number;
   reviewCount: number;
   updatedAt: string;

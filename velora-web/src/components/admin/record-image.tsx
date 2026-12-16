@@ -8,18 +8,24 @@ import { useAction } from '@/hooks/use-api';
 import { checkImageFile, IMAGE_TYPES } from '@/lib/admin-catalog';
 import { api, ApiError, uploadFile } from '@/lib/api-client';
 import { imagekitLoader } from '@/lib/imagekit';
-import type { Category } from '@/types/catalog';
 import { ErrorMessage, Progress } from './common';
 
-/** The category banner. Changes apply at once, unlike the form around it. */
-export function CategoryImage({
-  category: { id, imageUrl },
+/** One image of a saved record. Changes apply at once, unlike the form around it. */
+export function RecordImage({
+  path,
+  imageUrl,
+  label,
+  hint,
   onChanged,
 }: {
-  category: Category;
+  /** Where to POST a new image and DELETE the current one. */
+  path: string;
+  imageUrl: string | null;
+  /** What the image is, such as `main picture`. */
+  label: string;
+  hint: string;
   onChanged: () => void;
 }) {
-  const path = `/admin/categories/${id}/image`;
   const [percent, setPercent] = useState<number | null>(null);
   const { busy, error, run } = useAction();
 
@@ -42,18 +48,18 @@ export function CategoryImage({
         <Image
           loader={imagekitLoader}
           src={imageUrl}
-          alt="Current banner"
+          alt={`Current ${label}`}
           width={480}
           height={160}
           className="h-32 w-full rounded bg-subtle object-cover"
         />
       )}
       <TextField
-        label={imageUrl ? 'Replace banner' : 'Banner'}
+        label={`${imageUrl ? 'Replace' : 'Add'} ${label}`}
         type="file"
         accept={IMAGE_TYPES.join()}
         disabled={busy}
-        hint="JPG, PNG or WebP up to 5 MB. Saved as soon as you choose it."
+        hint={`${hint} JPG, PNG or WebP up to 5 MB. Saved as soon as you choose it.`}
         onChange={({ target }) => {
           const file = target.files?.[0];
           if (file) void upload(file);
@@ -68,7 +74,7 @@ export function CategoryImage({
           disabled={busy}
           onClick={() => void change(() => api.delete(path))}
         >
-          Remove banner
+          Remove {label}
         </Button>
       )}
     </div>

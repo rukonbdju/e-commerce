@@ -44,7 +44,13 @@ test('the bag and checkout meet WCAG 2.1 AA', async ({ page }) => {
 });
 
 test('the admin pages meet WCAG 2.1 AA', async ({ adminPage }) => {
-  for (const path of ['/admin', '/admin/orders', '/admin/products', '/admin/reports']) {
+  for (const path of [
+    '/admin',
+    '/admin/orders',
+    '/admin/products',
+    '/admin/banners',
+    '/admin/reports',
+  ]) {
     await adminPage.goto(path);
     await expectAccessible(adminPage);
   }

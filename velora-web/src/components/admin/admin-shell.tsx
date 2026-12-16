@@ -43,6 +43,7 @@ const GROUPS: { title: string; pages: Page[] }[] = [
   {
     title: 'Store',
     pages: [
+      ['/admin/banners', 'Banners', 'image'],
       ['/admin/delivery-zones', 'Delivery zones', 'truck'],
       ['/admin/settings', 'Settings', 'gear'],
     ],

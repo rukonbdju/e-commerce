@@ -104,7 +104,8 @@ export interface ProductVariant {
 export interface Product {
   id: number;
   categoryId: number;
-  ageGroupId: number;
+  /** Null for what suits any age. */
+  ageGroupId: number | null;
   brandId: number | null;
   name: string;
   slug: string;
@@ -130,7 +131,7 @@ export interface ProductListItem {
   status: ProductStatus;
   basePrice: number;
   category: { id: number; name: string };
-  ageGroup: { id: number; name: string };
+  ageGroup: { id: number; name: string } | null;
   image: ProductImage | null;
   variantCount: number;
   totalStock: number;
