@@ -54,7 +54,10 @@ export function AccountOrder({ id }: { id: string }) {
   return (
     <div className="space-y-6">
       <OrderSummary order={order} />
-      <section aria-labelledby="address-heading" className="border border-line bg-surface p-5">
+      <section
+        aria-labelledby="address-heading"
+        className="rounded border border-line bg-surface p-5"
+      >
         <h2 id="address-heading" className="heading-sm">
           Delivery
         </h2>

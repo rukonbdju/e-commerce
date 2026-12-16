@@ -1,12 +1,13 @@
 'use client';
 
 import Link from 'next/link';
+import { Icon } from '@/components/ui/icons';
 import { useAuth } from '@/store/auth';
 import { AccountOrders } from './account-orders';
 
 const LINKS = [
-  ['/account/addresses', 'Saved addresses', 'Where we deliver your orders.'],
-  ['/account/profile', 'Profile and password', 'Your name, phone and sign-in details.'],
+  ['/account/addresses', 'Saved addresses', 'Where we deliver your orders.', 'pin'],
+  ['/account/profile', 'Profile and password', 'Your name, phone and sign-in details.', 'user'],
 ] as const;
 
 export function AccountOverview() {
@@ -29,14 +30,19 @@ export function AccountOverview() {
         <AccountOrders latest={3} />
       </section>
       <ul className="grid gap-4 sm:grid-cols-2">
-        {LINKS.map(([href, title, text]) => (
+        {LINKS.map(([href, title, text, icon]) => (
           <li key={href}>
             <Link
               href={href}
-              className="block h-full border border-line bg-surface p-5 hover:border-ink"
+              className="flex h-full items-start gap-4 rounded border border-line bg-surface p-5 hover:border-ink"
             >
-              <span className="font-medium">{title}</span>
-              <span className="mt-1 block body-sm text-ink-soft">{text}</span>
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-subtle text-gold-text">
+                <Icon name={icon} />
+              </span>
+              <span>
+                <span className="font-medium">{title}</span>
+                <span className="mt-1 block body-sm text-ink-soft">{text}</span>
+              </span>
             </Link>
           </li>
         ))}

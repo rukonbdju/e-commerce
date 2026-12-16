@@ -16,11 +16,14 @@ function ToastItem({ id, message, tone }: Toast) {
   return (
     <div
       role={tone === 'error' ? 'alert' : undefined}
-      className={`pointer-events-auto flex items-center justify-between gap-2 rounded pl-4 text-sm text-white shadow-lg ${
-        tone === 'error' ? 'bg-danger' : 'bg-success'
+      className={`pointer-events-auto flex items-center justify-between gap-2 rounded pl-4 text-sm text-white shadow-xl ${
+        tone === 'error' ? 'bg-danger' : 'bg-ink'
       }`}
     >
-      <span className="py-2">{message}</span>
+      <span className="flex items-center gap-3 py-3">
+        <Icon name={tone === 'error' ? 'alert' : 'check'} className="size-4" />
+        {message}
+      </span>
       <button
         type="button"
         aria-label="Dismiss"

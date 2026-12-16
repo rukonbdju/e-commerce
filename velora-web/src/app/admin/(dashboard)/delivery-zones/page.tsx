@@ -32,7 +32,7 @@ const covers = ({ districts, isDefaultOutside }: DeliveryZone) =>
 export default function DeliveryZonesPage() {
   return (
     <>
-      <PageHeader title="Delivery zones" />
+      <PageHeader title="Delivery zones" description="What delivery costs, by district." />
       <RecordManager<DeliveryZone>
         noun="delivery zone"
         path="/admin/delivery-zones"

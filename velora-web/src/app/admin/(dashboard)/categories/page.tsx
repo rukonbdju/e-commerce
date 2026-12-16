@@ -9,7 +9,7 @@ import type { Category } from '@/types/catalog';
 export default function CategoriesPage() {
   return (
     <>
-      <PageHeader title="Categories" />
+      <PageHeader title="Categories" description="How customers browse the shop." />
       <RecordManager<Category & { depth?: number }>
         noun="category"
         path="/admin/categories"

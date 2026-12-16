@@ -13,7 +13,7 @@ import { productHref } from '@/lib/navigation';
 import { useCart } from '@/store/cart';
 import type { Cart, CartItem } from '@/types/cart';
 import { Price } from './price';
-import { ProductImage } from './product-image';
+import { NoPhoto, ProductImage } from './product-image';
 
 function FreeDelivery({ cart }: { cart: Cart }) {
   const { subtotal, freeDeliveryThreshold, qualifiesForFreeDelivery, amountToFreeDelivery } = cart;
@@ -22,15 +22,16 @@ function FreeDelivery({ cart }: { cart: Cart }) {
     ? 100
     : Math.min(100, (subtotal / freeDeliveryThreshold) * 100);
   return (
-    <div className="mb-4">
-      <p aria-live="polite" className="body-sm">
+    <div className="mb-4 rounded bg-subtle p-4">
+      <p aria-live="polite" className="flex items-center gap-2 body-sm font-medium">
+        <Icon name="truck" className="size-4 text-gold-text" />
         {qualifiesForFreeDelivery
           ? 'Your order has free delivery.'
           : `Add ${formatBDT(amountToFreeDelivery)} more for Free Delivery`}
       </p>
-      <div aria-hidden className="mt-2 h-1 overflow-hidden rounded-full bg-line">
+      <div aria-hidden className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-line">
         <div
-          className={`h-full transition-[width] ${qualifiesForFreeDelivery ? 'bg-success' : 'bg-gold'}`}
+          className={`h-full transition-[width] ${qualifiesForFreeDelivery ? 'bg-success' : 'bg-gold-dark'}`}
           style={{ width: `${percent}%` }}
         />
       </div>
@@ -91,10 +92,11 @@ function CartLine({
   const alert = stockMessage(item) ?? error?.message;
 
   return (
-    <li className="flex gap-4 py-4" aria-busy={busy}>
-      <div className="relative aspect-3/4 w-20 shrink-0 self-start overflow-hidden rounded bg-subtle">
+    <li className="flex gap-4 py-5" aria-busy={busy}>
+      <div className="relative aspect-3/4 w-22 shrink-0 self-start overflow-hidden rounded bg-subtle">
+        {!image && <NoPhoto />}
         {image && (
-          <ProductImage src={image.url} alt="" fill sizes="80px" className="object-cover" />
+          <ProductImage src={image.url} alt="" fill sizes="88px" className="object-cover" />
         )}
       </div>
       <div className="min-w-0 grow">
@@ -102,7 +104,7 @@ function CartLine({
           <Link
             href={productHref(product.slug)}
             onClick={onNavigate}
-            className="body-sm hover:text-gold-text"
+            className="body-base leading-snug font-medium hover:text-gold-text"
           >
             {product.name}
           </Link>
@@ -235,7 +237,7 @@ export function CartSummary({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div>
       <p aria-live="polite" className="flex items-baseline justify-between gap-4">
-        <span>Subtotal</span>
+        <span className="font-medium">Subtotal</span>
         <span className="price-lg">{formatBDT(cart.subtotal)}</span>
       </p>
       <p className="mt-1 text-xs text-ink-soft">

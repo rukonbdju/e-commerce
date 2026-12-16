@@ -5,17 +5,18 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { FormError } from '@/components/ui/form-error';
+import { Icon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAction } from '@/hooks/use-api';
 import { logout, restoreSession } from '@/lib/api-client';
 import { useAuth } from '@/store/auth';
 
 const PAGES = [
-  ['/account', 'Overview'],
-  ['/account/orders', 'Orders'],
-  ['/account/wishlist', 'Wishlist'],
-  ['/account/addresses', 'Addresses'],
-  ['/account/profile', 'Profile'],
+  ['/account', 'Overview', 'grid'],
+  ['/account/orders', 'Orders', 'box'],
+  ['/account/wishlist', 'Wishlist', 'heart'],
+  ['/account/addresses', 'Addresses', 'pin'],
+  ['/account/profile', 'Profile', 'user'],
 ] as const;
 
 /**
@@ -60,18 +61,19 @@ export function AccountShell({ children }: { children: ReactNode }) {
     href === '/account' ? pathname === href : pathname.startsWith(href);
 
   return (
-    <div className="lg:grid lg:grid-cols-[220px_1fr] lg:gap-12">
+    <div className="lg:grid lg:grid-cols-[240px_1fr] lg:gap-12">
       <nav
         aria-label="Account"
-        className="mb-6 flex gap-2 overflow-x-auto p-1 lg:mb-0 lg:flex-col lg:self-start"
+        className="mb-6 scroll-strip flex gap-2 p-1 lg:mb-0 lg:flex-col lg:gap-1 lg:self-start lg:rounded lg:border lg:border-line lg:bg-surface lg:p-3"
       >
-        {PAGES.map(([href, label]) => (
+        {PAGES.map(([href, label, icon]) => (
           <Link
             key={href}
             href={href}
             aria-current={isCurrent(href) ? 'page' : undefined}
-            className="flex min-h-11 shrink-0 items-center rounded-full border border-line px-4 body-sm hover:border-ink aria-[current]:border-ink aria-[current]:bg-ink aria-[current]:text-canvas lg:rounded-sm lg:border-transparent"
+            className="flex min-h-11 shrink-0 items-center gap-3 rounded-full border border-line px-4 body-sm font-medium transition-colors hover:border-ink lg:hover:border-transparent lg:hover:bg-subtle aria-[current]:border-ink aria-[current]:bg-ink aria-[current]:text-canvas lg:rounded-sm lg:border-transparent lg:aria-[current]:hover:bg-ink"
           >
+            <Icon name={icon} className="size-4.5" />
             {label}
           </Link>
         ))}
@@ -79,8 +81,9 @@ export function AccountShell({ children }: { children: ReactNode }) {
           type="button"
           disabled={leaving}
           onClick={() => void runLogout(logout)}
-          className="min-h-11 shrink-0 px-4 text-left body-sm underline underline-offset-4"
+          className="flex min-h-11 shrink-0 items-center gap-3 px-4 text-left body-sm font-medium text-ink-soft hover:text-danger"
         >
+          <Icon name="logout" className="size-4.5" />
           Log out
         </button>
       </nav>

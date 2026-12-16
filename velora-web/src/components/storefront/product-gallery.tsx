@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Modal } from '@/components/ui/modal';
 import type { StorefrontImage } from '@/types/storefront';
-import { ProductImage } from './product-image';
+import { NoPhoto, ProductImage } from './product-image';
 
 const MAIN_SIZES = '(min-width: 1360px) 660px, (min-width: 1024px) 50vw, 100vw';
 
@@ -35,7 +35,13 @@ export function ProductGallery({
     if (index >= 0) show(index);
   }, [colorId, images]);
 
-  if (images.length === 0) return <div className="aspect-3/4 rounded bg-subtle" />;
+  if (images.length === 0) {
+    return (
+      <div className="relative aspect-3/4 overflow-hidden rounded bg-subtle">
+        <NoPhoto />
+      </div>
+    );
+  }
 
   const altOf = ({ altText }: StorefrontImage) => altText ?? productName;
 
@@ -76,7 +82,7 @@ export function ProductGallery({
             {images.map(({ id }, index) => (
               <span
                 key={id}
-                className={`size-2 rounded-full border border-ink ${index === current ? 'bg-ink' : 'bg-surface/70'}`}
+                className={`h-1.5 rounded-full transition-all ${index === current ? 'w-6 bg-ink' : 'w-1.5 bg-ink/35'}`}
               />
             ))}
           </div>
@@ -91,7 +97,7 @@ export function ProductGallery({
                 aria-label={`Show image ${index + 1}`}
                 aria-current={index === current || undefined}
                 onClick={() => show(index)}
-                className="relative block aspect-3/4 w-full overflow-hidden rounded border border-transparent bg-subtle aria-[current]:border-ink"
+                className="relative block aspect-3/4 w-full overflow-hidden rounded bg-subtle opacity-70 ring-ink ring-offset-2 ring-offset-canvas transition-opacity hover:opacity-100 aria-[current]:opacity-100 aria-[current]:ring-1"
               >
                 <ProductImage src={image.url} alt="" fill sizes="80px" className="object-cover" />
               </button>

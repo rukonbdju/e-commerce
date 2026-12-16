@@ -62,6 +62,7 @@ test('cancelling the order for the last item puts it back on sale', async ({
   const status = adminPage.getByRole('region', { name: 'Order status' });
   await status.getByLabel('New status').selectOption({ label: 'Cancelled' });
   await status.getByRole('button', { name: 'Update status' }).click();
+  await adminPage.getByRole('dialog').getByRole('button', { name: 'Change status' }).click();
   await expect(status.getByText('This order is closed.')).toBeVisible();
   expect(await product.stockNow()).toBe(1);
   await addToBag(page, product.slug);

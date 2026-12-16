@@ -13,11 +13,11 @@ const SIZES = {
   /** Compact, for the admin pages. */
   sm: 'min-h-11 text-sm md:min-h-9',
   /** iOS zooms into inputs with text under 16px. */
-  md: 'min-h-12 text-base md:min-h-11 md:text-[0.9375rem]',
+  md: 'min-h-12 text-base md:text-[0.9375rem]',
 };
 
 export const controlClass = (size: keyof typeof SIZES = 'sm') =>
-  `w-full rounded-sm border border-line bg-surface px-3 py-1.5 placeholder:text-ink-muted focus:border-ink disabled:bg-subtle aria-invalid:border-danger ${SIZES[size]}`;
+  `w-full rounded-sm border border-line bg-surface px-3 py-1.5 transition-[border-color,box-shadow] placeholder:text-ink-muted hover:border-ink-muted focus:border-ink focus:ring-3 focus:ring-gold/25 focus:outline-none disabled:border-line disabled:bg-subtle aria-invalid:border-danger ${SIZES[size]}`;
 
 export function Field({
   id,
@@ -29,7 +29,7 @@ export function Field({
 }: Omit<FieldProps, 'size'> & { id: string; children: ReactNode }) {
   return (
     <div>
-      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'mb-1 block text-sm font-medium'}>
+      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'mb-1.5 block text-sm font-medium'}>
         {label}
       </label>
       {children}
@@ -101,7 +101,7 @@ export function SelectField({
   const field = { label, error, hint, hideLabel };
   return (
     <Field id={id} {...field}>
-      <select className={controlClass(size)} {...props} {...described(id, field)}>
+      <select className={`${controlClass(size)} select-arrow`} {...props} {...described(id, field)}>
         {options.map(({ value, label }) => (
           <option key={value} value={value}>
             {label}
@@ -112,14 +112,24 @@ export function SelectField({
   );
 }
 
+/** A switch is for what takes effect at once, such as publishing a row of a table. */
+const CHECKBOX = {
+  box: 'size-[1.125rem] shrink-0 accent-ink',
+  switch:
+    'relative h-5 w-9 shrink-0 appearance-none rounded-full bg-ink-muted/60 transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-4 before:rounded-full before:bg-white before:shadow-sm before:transition-transform checked:bg-success checked:before:translate-x-4 disabled:opacity-50',
+};
+
 export function CheckboxField({
   label,
   hideLabel,
+  look = 'box',
   ...props
-}: Pick<FieldProps, 'label' | 'hideLabel'> & ComponentProps<'input'>) {
+}: Pick<FieldProps, 'label' | 'hideLabel'> & {
+  look?: keyof typeof CHECKBOX;
+} & ComponentProps<'input'>) {
   return (
-    <label className="inline-flex min-h-11 items-center gap-2 text-sm md:min-h-9">
-      <input type="checkbox" className="size-4 accent-ink" {...props} />
+    <label className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-sm has-disabled:cursor-not-allowed md:min-h-9">
+      <input type="checkbox" className={CHECKBOX[look]} {...props} />
       <span className={hideLabel ? 'sr-only' : ''}>{label}</span>
     </label>
   );

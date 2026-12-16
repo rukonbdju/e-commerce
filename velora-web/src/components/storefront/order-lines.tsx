@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { formatBDT } from '@/lib/formatters';
 import type { CartItem } from '@/types/cart';
 import type { OrderTotals as Totals, TrackedOrder } from '@/types/order';
-import { ProductImage } from './product-image';
+import { NoPhoto, ProductImage } from './product-image';
 
 type Line = Pick<CartItem, 'id' | 'size' | 'color' | 'quantity' | 'lineTotal'> & {
   product: { name: string };
@@ -34,6 +34,7 @@ export function OrderLines<T extends Line>({
         return (
           <li key={item.id} className="flex gap-3 py-3">
             <div className="relative aspect-3/4 w-14 shrink-0 self-start overflow-hidden rounded bg-subtle">
+              {!item.image && <NoPhoto />}
               {item.image && (
                 <ProductImage
                   src={item.image.url}
@@ -45,7 +46,7 @@ export function OrderLines<T extends Line>({
               )}
             </div>
             <div className="min-w-0 grow">
-              <p className="body-sm">{item.product.name}</p>
+              <p className="body-sm font-medium">{item.product.name}</p>
               <p className="text-xs text-ink-soft">
                 {item.size} · {item.color} × {item.quantity}
               </p>

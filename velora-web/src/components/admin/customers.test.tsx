@@ -9,6 +9,9 @@ import type { AdminReview } from '@/types/review';
 import { PhoneBlacklist } from './phone-blacklist';
 
 const params = vi.hoisted(() => ({ current: '' }));
+import { confirmAction } from '@/store/confirm';
+
+vi.mock('@/store/confirm', () => ({ confirmAction: vi.fn() }));
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(params.current),
 }));
@@ -58,7 +61,7 @@ const answer = (data: unknown[]) =>
 beforeEach(() => {
   vi.clearAllMocks();
   params.current = '';
-  vi.spyOn(window, 'confirm').mockReturnValue(true);
+  vi.mocked(confirmAction).mockResolvedValue(true);
   for (const method of [api.post, api.patch, api.delete]) {
     vi.mocked(method).mockResolvedValue({ data: {} });
   }
@@ -138,7 +141,7 @@ describe('ReviewsPage', () => {
   it('asks before deleting', async () => {
     params.current = 'status=APPROVED';
     answer([{ ...review, status: 'APPROVED' }]);
-    vi.mocked(window.confirm).mockReturnValueOnce(false);
+    vi.mocked(confirmAction).mockResolvedValueOnce(false);
     render(<ReviewsPage />);
     const button = await screen.findByRole('button', { name: 'Delete' });
     expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument();

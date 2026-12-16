@@ -1,9 +1,11 @@
 import type { ComponentProps, MouseEvent } from 'react';
 
 const VARIANTS = {
-  primary: 'bg-ink text-canvas not-disabled:hover:bg-[#333333]',
+  primary: 'bg-ink text-canvas not-disabled:hover:bg-[#333333] not-disabled:active:bg-black',
   secondary: 'border border-ink not-disabled:hover:bg-ink not-disabled:hover:text-canvas',
   danger: 'bg-danger text-white not-disabled:hover:bg-danger/90',
+  /** Quiet, for actions that repeat in every row. */
+  ghost: 'text-ink-soft not-disabled:hover:bg-subtle not-disabled:hover:text-ink',
   icon: 'text-lg not-disabled:hover:text-gold-text',
   link: 'underline underline-offset-4 not-disabled:hover:text-gold-text',
 };
@@ -11,12 +13,26 @@ const VARIANTS = {
 const SIZES = {
   /** Compact, for the admin pages. */
   sm: 'min-h-11 text-sm font-medium md:min-h-9',
-  md: 'min-h-12 label-micro tracking-[0.12em] md:min-h-11',
+  md: 'min-h-12 label-micro tracking-[0.1em]',
 };
 
 const PADDING = {
-  sm: { primary: 'px-4', secondary: 'px-4', danger: 'px-4', icon: 'min-w-9 px-4', link: 'px-1' },
-  md: { primary: 'px-6', secondary: 'px-6', danger: 'px-6', icon: 'min-w-11', link: 'px-1' },
+  sm: {
+    primary: 'px-4',
+    secondary: 'px-4',
+    danger: 'px-4',
+    ghost: 'px-3',
+    icon: 'min-w-9 px-4',
+    link: 'px-1',
+  },
+  md: {
+    primary: 'px-7',
+    secondary: 'px-7',
+    danger: 'px-7',
+    ghost: 'px-4',
+    icon: 'min-w-11',
+    link: 'px-1',
+  },
 };
 
 interface ButtonStyle {

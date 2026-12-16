@@ -48,7 +48,7 @@ function describeDiscount({ discountType, discountValue, maxDiscountCap }: Coupo
 export default function CouponsPage() {
   return (
     <>
-      <PageHeader title="Coupons" />
+      <PageHeader title="Coupons" description="Discount codes for the checkout." />
       <RecordManager<Coupon>
         noun="coupon"
         path="/admin/coupons"

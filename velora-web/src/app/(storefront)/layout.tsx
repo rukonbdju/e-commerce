@@ -52,7 +52,13 @@ export default async function StorefrontLayout({ children }: { children: ReactNo
       <main id="content" tabIndex={-1} className="grow outline-none">
         {children}
       </main>
-      <Footer storeName={settings.storeName} tagline={settings.tagline} links={FOOTER_LINKS} />
+      <Footer
+        storeName={settings.storeName}
+        tagline={settings.tagline}
+        shopLinks={links.map(({ label, href }) => ({ label, href }))}
+        links={FOOTER_LINKS}
+        contact={settings}
+      />
       <CartSync />
       <WishlistSync />
       <CartDrawer />

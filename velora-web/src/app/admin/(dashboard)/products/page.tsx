@@ -7,6 +7,7 @@ import { ProductStatusSelect, STATUS_OPTIONS } from '@/components/admin/product-
 import { SearchBox } from '@/components/admin/search-box';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonClass } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icons';
 import { SelectField } from '@/components/ui/field';
 import { Pagination } from '@/components/ui/pagination';
 import { useAction, useQuery } from '@/hooks/use-api';
@@ -16,6 +17,7 @@ import { api } from '@/lib/api-client';
 import { formatBDT } from '@/lib/formatters';
 import { imagekitLoader } from '@/lib/imagekit';
 import type { Category, ProductListItem } from '@/types/catalog';
+import { confirmAction } from '@/store/confirm';
 
 export default function ProductsPage() {
   const filters = useUrlFilters();
@@ -36,19 +38,30 @@ export default function ProductsPage() {
     list.reload();
   }
 
-  function remove({ id, name }: ProductListItem) {
-    if (!window.confirm(`Delete "${name}"? You cannot restore it here.`)) return;
+  async function remove({ id, name }: ProductListItem) {
+    if (
+      !(await confirmAction({
+        title: `Delete “${name}”?`,
+        text: 'You cannot restore it here.',
+        action: 'Delete',
+      }))
+    )
+      return;
     void change(() => api.delete(`/admin/products/${id}`));
   }
 
   return (
     <>
-      <PageHeader title="Products">
+      <PageHeader
+        title="Products"
+        description="Everything you sell, with its price, stock and status."
+      >
         <Link href="/admin/products/new" className={buttonClass()}>
+          <Icon name="plus" className="size-4" />
           Add product
         </Link>
       </PageHeader>
-      <div className="mb-4 grid items-end gap-3 sm:grid-cols-[2fr_1fr_1fr]">
+      <div className="rounded-lg border border-line bg-surface p-4 shadow-xs mb-4 grid items-end gap-3 sm:grid-cols-[2fr_1fr_1fr]">
         <SearchBox
           key={q}
           label="Search by name or SKU"
@@ -72,6 +85,7 @@ export default function ProductsPage() {
       <ListState list={list} empty="No products found.">
         <Table
           label="Products"
+          hideOnPhones="max-md:[&_:is(td,th):nth-child(3)]:hidden max-md:[&_:is(td,th):nth-child(4)]:hidden max-md:[&_:is(td,th):nth-child(5)]:hidden"
           head={[
             'Image',
             'Name',
@@ -132,11 +146,11 @@ export default function ProductsPage() {
               </td>
               <td>
                 <Button
-                  variant="link"
-                  className="text-danger"
+                  variant="ghost"
+                  className="text-danger! not-disabled:hover:bg-danger/10!"
                   aria-label={`Delete ${product.name}`}
                   disabled={busy}
-                  onClick={() => remove(product)}
+                  onClick={() => void remove(product)}
                 >
                   Delete
                 </Button>

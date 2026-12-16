@@ -3,10 +3,12 @@
 import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { CheckboxField } from '@/components/ui/field';
+import { Icon } from '@/components/ui/icons';
 import { useAction, useQuery } from '@/hooks/use-api';
 import { api } from '@/lib/api-client';
 import { ErrorMessage, ListState, Table } from './common';
 import { RecordModal, type RecordField } from './record-modal';
+import { confirmAction } from '@/store/confirm';
 
 interface ManagedRecord {
   id: number;
@@ -47,8 +49,15 @@ export function RecordManager<T extends ManagedRecord>({
     list.reload();
   }
 
-  function remove(record: T) {
-    if (!window.confirm(`Delete "${titleOf(record)}"? This cannot be undone.`)) return;
+  async function remove(record: T) {
+    if (
+      !(await confirmAction({
+        title: `Delete “${titleOf(record)}”?`,
+        text: 'This cannot be undone.',
+        action: 'Delete',
+      }))
+    )
+      return;
     void change(() => api.delete(`${path}/${record.id}`));
   }
 
@@ -56,6 +65,7 @@ export function RecordManager<T extends ManagedRecord>({
     <>
       <div className="mb-4 flex justify-end">
         <Button disabled={!list.data} onClick={() => setEditingId('new')}>
+          <Icon name="plus" className="size-4" />
           Add {noun}
         </Button>
       </div>
@@ -81,6 +91,7 @@ export function RecordManager<T extends ManagedRecord>({
                   label={`${titleOf(record)} is active`}
                   hideLabel
                   checked={record.isActive}
+                  look="switch"
                   disabled={busy}
                   onChange={({ target }) =>
                     void change(() =>
@@ -91,18 +102,18 @@ export function RecordManager<T extends ManagedRecord>({
               </td>
               <td className="text-right whitespace-nowrap">
                 <Button
-                  variant="link"
+                  variant="ghost"
                   aria-label={`Edit ${titleOf(record)}`}
                   onClick={() => setEditingId(record.id)}
                 >
                   Edit
                 </Button>
                 <Button
-                  variant="link"
-                  className="ml-2 text-danger"
+                  variant="ghost"
+                  className="text-danger! not-disabled:hover:bg-danger/10!"
                   aria-label={`Delete ${titleOf(record)}`}
                   disabled={busy}
-                  onClick={() => remove(record)}
+                  onClick={() => void remove(record)}
                 >
                   Delete
                 </Button>

@@ -36,7 +36,10 @@ export function CreateAccount({ attempt }: { attempt: CheckoutAttempt }) {
   }
 
   return (
-    <section aria-labelledby="account-heading" className="border border-line bg-surface p-5">
+    <section
+      aria-labelledby="account-heading"
+      className="rounded border border-line bg-surface p-5"
+    >
       <h2 id="account-heading" className="heading-sm">
         Save your details?
       </h2>

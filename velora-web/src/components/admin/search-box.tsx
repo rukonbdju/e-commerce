@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/field';
+import { Icon } from '@/components/ui/icons';
 
 /** Searches on submit. Give it the current search as `key` so it follows the Back button. */
 export function SearchBox({
@@ -34,6 +35,7 @@ export function SearchBox({
         />
       </div>
       <Button type="submit" variant="secondary">
+        <Icon name="search" className="size-4" />
         Search
       </Button>
     </form>

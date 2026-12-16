@@ -56,7 +56,7 @@ export function AddressBook() {
               return (
                 <li
                   key={address.id}
-                  className="flex flex-col border border-line bg-surface p-5 wrap-anywhere"
+                  className="flex flex-col rounded border border-line bg-surface p-5 wrap-anywhere"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="font-medium">{name}</h2>

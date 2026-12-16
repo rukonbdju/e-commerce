@@ -28,7 +28,7 @@ export function Modal({
     <dialog
       {...dialogProps}
       aria-labelledby={titleId}
-      className={`m-auto overflow-auto overscroll-contain bg-surface p-5 text-ink shadow-xl backdrop:bg-ink/50 ${SIZES[size]}`}
+      className={`m-auto overflow-auto overscroll-contain bg-surface p-5 text-ink md:p-6 shadow-xl backdrop:bg-ink/50 ${SIZES[size]}`}
     >
       <DialogHeader id={titleId} title={title} onClose={onClose} />
       {children}

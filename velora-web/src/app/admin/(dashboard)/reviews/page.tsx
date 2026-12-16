@@ -12,6 +12,7 @@ import { useUrlFilters } from '@/hooks/use-url-filters';
 import { api } from '@/lib/api-client';
 import { formatDateTime } from '@/lib/formatters';
 import type { AdminReview, ReviewStatus } from '@/types/review';
+import { confirmAction } from '@/store/confirm';
 
 const TABS: { id: ReviewStatus; label: string }[] = [
   { id: 'PENDING', label: 'Pending' },
@@ -24,7 +25,10 @@ export default function ReviewsPage() {
   const active = TABS.find(({ id }) => id === filters.get('status'))?.id ?? 'PENDING';
   return (
     <>
-      <PageHeader title="Reviews" />
+      <PageHeader
+        title="Reviews"
+        description="Reviews from verified buyers appear in the shop once you approve them."
+      />
       <Tabs<ReviewStatus>
         label="Review status"
         active={active}
@@ -48,8 +52,15 @@ function ReviewList({ status }: { status: ReviewStatus }) {
   const moderate = (id: number, next: ReviewStatus) =>
     change(() => api.patch(`/admin/reviews/${id}`, { status: next }));
 
-  function remove(id: number) {
-    if (!window.confirm('Delete this review? The customer can then write a new one.')) return;
+  async function remove(id: number) {
+    if (
+      !(await confirmAction({
+        title: 'Delete this review?',
+        text: 'The customer can then write a new one.',
+        action: 'Delete',
+      }))
+    )
+      return;
     void change(() => api.delete(`/admin/reviews/${id}`));
   }
 
@@ -76,10 +87,10 @@ function ReviewList({ status }: { status: ReviewStatus }) {
                   </Button>
                 )}
                 <Button
-                  variant="link"
-                  className="text-danger"
+                  variant="ghost"
+                  className="text-danger! not-disabled:hover:bg-danger/10!"
                   disabled={busy}
-                  onClick={() => remove(review.id)}
+                  onClick={() => void remove(review.id)}
                 >
                   Delete
                 </Button>

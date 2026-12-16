@@ -37,7 +37,6 @@ export const test = base.extend<Fixtures>({
     });
     const page = await context.newPage();
     const problems = watch(page);
-    page.on('dialog', (dialog) => void dialog.accept());
     await page.goto('/admin/login');
     await page.getByLabel('Email').fill(ADMIN.email);
     await page.getByLabel('Password').fill(ADMIN.password);

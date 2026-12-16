@@ -11,6 +11,7 @@ import { api, ApiError, uploadFile } from '@/lib/api-client';
 import { imagekitLoader } from '@/lib/imagekit';
 import type { Color, Product, ProductImage } from '@/types/catalog';
 import { Card, ErrorMessage, Progress } from './common';
+import { confirmAction } from '@/store/confirm';
 
 interface Upload {
   key: number;
@@ -78,10 +79,16 @@ export function ImageUploader({
       }
     });
 
+  async function remove(id: number) {
+    const text = 'It disappears from the shop, too.';
+    if (!(await confirmAction({ title: 'Delete this image?', text, action: 'Delete' }))) return;
+    await change(() => api.delete(`${path}/${id}`));
+  }
+
   return (
     <div className="space-y-5">
       <Card
-        className="border-dashed"
+        className="border-2 border-dashed bg-subtle/30 [&_input]:h-auto [&_input]:cursor-pointer [&_input]:border-0 [&_input]:bg-transparent [&_input]:p-0 [&_input]:py-2 [&_input]:text-ink-soft [&_input]:file:mr-4 [&_input]:file:min-h-11 [&_input]:file:cursor-pointer [&_input]:file:rounded-sm [&_input]:file:bg-ink [&_input]:file:px-5 [&_input]:file:text-sm [&_input]:file:font-medium [&_input]:file:text-white"
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
           event.preventDefault();
@@ -127,7 +134,7 @@ export function ImageUploader({
             onDrop={() => {
               if (draggedIndex !== null && draggedIndex !== index) move(draggedIndex, index);
             }}
-            className={`rounded-lg border bg-surface p-3 ${
+            className={`rounded-lg border bg-surface p-3 shadow-xs ${
               index === draggedIndex ? 'border-gold opacity-60' : 'border-line'
             }`}
           >
@@ -182,15 +189,11 @@ export function ImageUploader({
                 {image.isPrimary ? '★' : '☆'}
               </Button>
               <Button
-                variant="link"
-                className="text-danger"
+                variant="ghost"
+                className="text-danger! not-disabled:hover:bg-danger/10!"
                 aria-label={`Delete image ${index + 1}`}
                 disabled={busy}
-                onClick={() => {
-                  if (window.confirm('Delete this image?')) {
-                    void change(() => api.delete(`${path}/${image.id}`));
-                  }
-                }}
+                onClick={() => void remove(image.id)}
               >
                 Delete
               </Button>

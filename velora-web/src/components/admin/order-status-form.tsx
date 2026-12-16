@@ -8,6 +8,7 @@ import { api } from '@/lib/api-client';
 import { formatEnum } from '@/lib/formatters';
 import type { AdminOrder, OrderStatus } from '@/types/order';
 import { Card, ErrorMessage } from './common';
+import { confirmAction } from '@/store/confirm';
 
 /** These end the order and put its items back in stock. */
 const ENDINGS: readonly OrderStatus[] = ['CANCELLED', 'FAILED_DELIVERY', 'RETURNED'];
@@ -23,8 +24,12 @@ export function OrderStatusForm({
   const { busy, error, fields, run } = useAction();
 
   async function update(status: OrderStatus, details: Record<string, string>) {
-    const question = `Change this order to "${formatEnum(status)}"? Its items go back in stock, and you cannot undo this.`;
-    if (ENDINGS.includes(status) && !window.confirm(question)) return;
+    const question = {
+      title: `Change this order to “${formatEnum(status)}”?`,
+      text: 'Its items go back in stock, and you cannot undo this.',
+      action: 'Change status',
+    };
+    if (ENDINGS.includes(status) && !(await confirmAction(question))) return;
     const failed = await run(() =>
       api.patch(`/admin/orders/${order.id}/status`, { status, ...details }),
     );

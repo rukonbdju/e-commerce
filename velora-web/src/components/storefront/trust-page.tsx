@@ -11,10 +11,16 @@ export function TrustPage({
   children: ReactNode;
 }) {
   return (
-    <article className="container-page max-w-[768px]! py-12">
-      <h1 className="heading-lg">{title}</h1>
-      {intro && <p className="mt-3 body-base text-ink-soft">{intro}</p>}
-      <div className="mt-8 space-y-8 body-base">{children}</div>
+    <article>
+      <header className="border-b border-line bg-linear-to-r from-subtle to-sand">
+        <div className="container-page max-w-[768px]! py-12 md:py-16">
+          <h1 className="heading-lg">{title}</h1>
+          {intro && <p className="mt-4 text-base leading-relaxed text-ink-soft">{intro}</p>}
+        </div>
+      </header>
+      <div className="container-page max-w-[768px]! space-y-10 py-10 body-base leading-relaxed md:py-12">
+        {children}
+      </div>
     </article>
   );
 }

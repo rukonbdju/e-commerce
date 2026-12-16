@@ -97,36 +97,40 @@ export async function CategoryView({
   ]);
 
   return (
-    <div className="container-page py-4">
-      <Breadcrumbs links={parents} current={name} />
-      <header className="mt-2 mb-4">
-        <h1 className="heading-lg">{name}</h1>
-        {description && <p className="mt-1 max-w-2xl body-base text-ink-soft">{description}</p>}
-        {pills.length > 0 && (
-          <nav aria-label="Subcategories" className="mt-4">
-            <ul className="flex gap-2 overflow-x-auto pb-1">
-              {pills.map(({ label, href }) => (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    className="flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-sm whitespace-nowrap -outline-offset-2 hover:border-ink"
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+    <>
+      <header className="border-b border-line bg-linear-to-r from-subtle to-sand">
+        <div className="container-page pt-4 pb-8 md:pb-10">
+          <Breadcrumbs links={parents} current={name} />
+          <h1 className="mt-3 heading-lg">{name}</h1>
+          {description && <p className="mt-1 max-w-2xl body-base text-ink-soft">{description}</p>}
+          {pills.length > 0 && (
+            <nav aria-label="Subcategories" className="mt-6">
+              <ul className="scroll-strip -mx-4 flex gap-2 px-4 md:mx-0 md:flex-wrap md:px-0">
+                {pills.map(({ label, href }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      className="flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-sm font-medium whitespace-nowrap -outline-offset-2 transition-colors hover:border-ink hover:bg-ink hover:text-canvas"
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </div>
       </header>
-      <Listing
-        basePath={categoryHref(slug)}
-        scope={scope}
-        filters={filters}
-        facets={facets}
-        results={results}
-        taxonomy={taxonomy}
-      />
-    </div>
+      <div className="container-page py-6 lg:py-8">
+        <Listing
+          basePath={categoryHref(slug)}
+          scope={scope}
+          filters={filters}
+          facets={facets}
+          results={results}
+          taxonomy={taxonomy}
+        />
+      </div>
+    </>
   );
 }

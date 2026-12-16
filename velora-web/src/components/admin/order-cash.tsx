@@ -9,6 +9,7 @@ import { api } from '@/lib/api-client';
 import { formatBDT, formatDateTime } from '@/lib/formatters';
 import type { AdminOrder } from '@/types/order';
 import { Card, ErrorMessage } from './common';
+import { confirmAction } from '@/store/confirm';
 
 /** Cash can be recorded, or a mistake undone, only while the order is delivered. */
 export function OrderCash({ order, onChanged }: { order: AdminOrder; onChanged: () => void }) {
@@ -27,8 +28,11 @@ export function OrderCash({ order, onChanged }: { order: AdminOrder; onChanged: 
     void save({ isCashCollected: true, cashCollectedAmount: Number(amount) });
   }
 
-  function undo() {
-    if (window.confirm('Mark the cash as not collected?')) void save({ isCashCollected: false });
+  async function undo() {
+    const title = 'Mark the cash as not collected?';
+    if (await confirmAction({ title, action: 'Mark as not collected' })) {
+      await save({ isCashCollected: false });
+    }
   }
 
   return (
@@ -42,7 +46,7 @@ export function OrderCash({ order, onChanged }: { order: AdminOrder; onChanged: 
             {cashCollectedAt && ` on ${formatDateTime(cashCollectedAt)}`}
           </p>
           {delivered && (
-            <Button variant="link" disabled={busy} onClick={undo}>
+            <Button variant="link" disabled={busy} onClick={() => void undo()}>
               Undo
             </Button>
           )}
