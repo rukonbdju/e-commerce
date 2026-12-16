@@ -155,9 +155,9 @@ export function ProductEditor({
       <SelectField
         label="Age group"
         value={form.ageGroupId}
-        error={fields.ageGroupId && 'Choose an age group.'}
+        error={fields.ageGroupId}
         options={[
-          { value: '', label: 'Choose an age group' },
+          { value: '', label: 'Any age' },
           ...(ageGroups.data ?? []).map(({ id, name }) => ({ value: id, label: name })),
         ]}
         onChange={({ target }) => set({ ageGroupId: target.value })}

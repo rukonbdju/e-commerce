@@ -1,7 +1,7 @@
 'use client';
 
-import { CategoryImage } from '@/components/admin/category-image';
 import { PageHeader } from '@/components/admin/common';
+import { RecordImage } from '@/components/admin/record-image';
 import { RecordManager } from '@/components/admin/record-manager';
 import { categoryOptions, flattenCategories, subtreeIds } from '@/lib/admin-catalog';
 import type { Category } from '@/types/catalog';
@@ -26,7 +26,7 @@ export default function CategoriesPage() {
             ),
           },
           { label: 'Slug', render: ({ slug }) => slug },
-          { label: 'Banner', render: ({ imageUrl }) => (imageUrl ? 'Yes' : 'No') },
+          { label: 'Picture', render: ({ imageUrl }) => (imageUrl ? 'Yes' : 'No') },
           { label: 'Sort order', render: ({ sortOrder }) => sortOrder },
         ]}
         fields={(record, all) => {
@@ -54,8 +54,14 @@ export default function CategoriesPage() {
             { name: 'isActive', label: 'Active', type: 'checkbox' },
           ];
         }}
-        renderModalExtra={(category, reload) => (
-          <CategoryImage category={category} onChanged={reload} />
+        renderModalExtra={({ id, imageUrl }, reload) => (
+          <RecordImage
+            path={`/admin/categories/${id}/image`}
+            imageUrl={imageUrl}
+            label="picture"
+            hint="Square, shown on the home page."
+            onChanged={reload}
+          />
         )}
       />
     </>

@@ -12,7 +12,7 @@ class ActivatableDto {
   isActive?: boolean;
 }
 
-class SortableDto extends ActivatableDto {
+export class SortableDto extends ActivatableDto {
   @MayOmit()
   @IsInt()
   @Min(0)

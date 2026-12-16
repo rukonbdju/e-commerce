@@ -11,7 +11,11 @@ const LINK = 'flex min-h-11 items-center transition-colors hover:text-gold-text'
 const TOP_LINK = `${LINK} relative label-micro after:absolute after:inset-x-0 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-gold-dark after:transition-transform hover:after:scale-x-100`;
 
 /** A menu link whose panel opens on hover, or with the button next to it. */
-function PanelItem({ item: { label, href, sections = [] } }: { item: NavItem }) {
+function PanelItem({
+  item: { label, href, allLabel = `Shop all ${label}`, sections = [] },
+}: {
+  item: NavItem;
+}) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const hovered = useRef(false);
@@ -69,41 +73,43 @@ function PanelItem({ item: { label, href, sections = [] } }: { item: NavItem }) 
               onClick={close}
               className={`${LINK} mt-2 gap-2 text-sm underline underline-offset-4`}
             >
-              Shop all {label}
+              {allLabel}
               <Icon name="arrow" className="size-4" />
             </Link>
           </div>
-          {sections.map((section) => (
-            <div key={section.href}>
-              <Link href={section.href} onClick={close} className={`${LINK} label-micro`}>
-                {section.label}
-              </Link>
-              <ul>
-                {section.links.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      onClick={close}
-                      className={`${LINK} min-h-9! body-base text-ink-soft`}
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <div className="col-span-3 grid grid-cols-3 content-start gap-x-8 gap-y-6">
+            {sections.map((section) => (
+              <div key={section.href}>
+                <Link href={section.href} onClick={close} className={`${LINK} label-micro`}>
+                  {section.label}
+                </Link>
+                <ul>
+                  {section.links.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        onClick={close}
+                        className={`${LINK} min-h-9! body-base text-ink-soft`}
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </li>
   );
 }
 
-/** The desktop menu. Phones and tablets use `MobileMenu`. */
+/** The desktop menu. Narrower screens have no room for it and use `MobileMenu`. */
 export function MainNav({ links }: { links: NavItem[] }) {
   return (
-    <nav aria-label="Main" className="hidden lg:block">
-      <ul className="flex items-center justify-center gap-5 xl:gap-7">
+    <nav aria-label="Main" className="hidden xl:block">
+      <ul className="flex items-center justify-center gap-5 2xl:gap-7">
         {links.map((item) =>
           item.sections?.length ? (
             <PanelItem key={item.href} item={item} />

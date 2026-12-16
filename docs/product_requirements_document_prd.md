@@ -144,8 +144,8 @@ Priority definitions:
 | PRD ID | Requirement Summary | Priority |
 | :--- | :--- | :---: |
 | **PRD-FR-001** | **Configurable Store Identity:** Store name (default `VELORA`), logo, tagline, support email, phone, and order prefix (`VLR-`) are loaded from store configuration without hardcoding. | P0 |
-| **PRD-FR-002** | **Editorial Homepage:** Displays hero banner, shop-by-age-group cards (Baby, Kids, Teens, Adults), featured category highlights, New Arrivals, and Best Sellers/Featured products. | P0 |
-| **PRD-FR-003** | **Hierarchical Navigation & Mega Menu:** Desktop mega menu and mobile slide-out drawer organized by Age Group (Baby, Kids, Teens, Adults) → Product Type (Clothing, Footwear, Accessories), plus Accessories and Sale links. | P0 |
+| **PRD-FR-002** | **Homepage:** Displays a slider of banners that the Admin uploads (never full screen), top-level category tiles, New Arrivals, On Sale and Featured products, and a product row per category. Age groups are not shown here. | P0 |
+| **PRD-FR-003** | **Hierarchical Navigation & Mega Menu:** Desktop mega menu and mobile slide-out drawer organized by the Admin's own top-level categories → subcategories, plus a Sale link. Categories without products are left out. Age Group is a filter, not a menu. | P0 |
 | **PRD-FR-004** | **Category & Subcategory Listing Pages:** Dedicated SEO-friendly pages for categories (`/categories/[slug]`) and subcategories with pagination. | P0 |
 | **PRD-FR-005** | **Search & Multi-Facet Filtering:** Keyword search (title, category, SKU, optional brand) and combinable filters (Category, Age Group, Gender/Unisex, Size, Color, Price Range in BDT, In-Stock Only, plus optional secondary Brand filter) and sorting (Newest, Price Low–High, Price High–Low). | P0 |
 | **PRD-FR-006** | **Product Detail Page (PDP):** Displays ImageKit-optimized photo gallery (with zoom/thumbnails), Product title, VAT-inclusive BDT price & sale price, interactive Color swatches & Size buttons, live variant stock status, Size Guide modal, product attributes (material, fit, season, optional brand in details tab), and description. | P0 |

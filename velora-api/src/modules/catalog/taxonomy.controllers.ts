@@ -17,8 +17,8 @@ import { slugFor } from '../../common/utils/slug.util';
 import { definedOnly, findOrFail } from '../../database/model-helpers';
 import { AgeGroup, Brand, Category, Color, Size } from '../../database/models';
 import { ImagesInterceptor } from '../media/images-interceptor';
+import { RecordImagesService, type ImageColumns } from '../media/record-images.service';
 import { ClearsStorefront } from '../revalidation/clears-storefront';
-import { CategoryImagesService } from './category-images.service';
 import {
   CreateAgeGroupDto,
   CreateBrandDto,
@@ -51,11 +51,13 @@ async function removeRow<M extends Model>(model: ModelStatic<M>, id: number): Pr
   await (await findOrFail(model, id)).destroy();
 }
 
+const CATEGORY_IMAGE: ImageColumns<Category> = { url: 'imageUrl', fileId: 'imagekitFileId' };
+
 @Controller('admin/categories')
 @AdminOnly()
 @ClearsStorefront('categories', 'products')
 export class AdminCategoriesController {
-  constructor(private readonly images: CategoryImagesService) {}
+  constructor(private readonly images: RecordImagesService) {}
 
   @Get()
   list() {
@@ -80,7 +82,7 @@ export class AdminCategoriesController {
 
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {
-    return this.images.removeCategory(id);
+    return this.images.removeRecord(Category, id, [CATEGORY_IMAGE]);
   }
 
   @Post(':id/image')
@@ -89,12 +91,15 @@ export class AdminCategoriesController {
     @Param('id', ParseIntPipe) id: number,
     @UploadedFiles() files: Express.Multer.File[] | undefined,
   ) {
-    return this.images.upload(id, files ?? []);
+    return this.images.upload(Category, id, CATEGORY_IMAGE, files ?? [], ({ slug }) => ({
+      folder: `/velora/categories/${id}`,
+      name: slug,
+    }));
   }
 
   @Delete(':id/image')
   removeImage(@Param('id', ParseIntPipe) id: number) {
-    return this.images.remove(id);
+    return this.images.remove(Category, id, CATEGORY_IMAGE);
   }
 
   private async assertNoCycle(id: number, parentId: number): Promise<void> {

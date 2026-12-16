@@ -13,7 +13,7 @@ const WISHLIST: NavLink = { label: 'Wishlist', href: '/account/wishlist' };
 /** Wide screens have room to search from any page; others get a link to the search page. */
 function HeaderSearch() {
   return (
-    <Form action="/search" className="relative mr-1 hidden xl:block">
+    <Form action="/search" className="relative mr-1 hidden 2xl:block">
       <Icon
         name="search"
         className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-soft"
@@ -34,8 +34,8 @@ function HeaderSearch() {
 export function Header({ storeName, links }: { storeName: string; links: NavItem[] }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/95 backdrop-blur">
-      <div className="container-page grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 lg:grid-cols-[auto_1fr_auto] lg:gap-8">
-        <div className="-ml-3 flex lg:hidden">
+      <div className="container-page grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:gap-8">
+        <div className="-ml-3 flex xl:hidden">
           <MobileMenu links={[...links, TRACK_ORDER, WISHLIST]} />
           <IconLink href="/search" label="Search" icon="search" />
         </div>
@@ -48,9 +48,9 @@ export function Header({ storeName, links }: { storeName: string; links: NavItem
         <MainNav links={links} />
         <div className="-mr-3 flex items-center justify-end">
           <HeaderSearch />
-          <IconLink href="/search" label="Search" icon="search" className="hidden lg:max-xl:grid" />
-          <IconLink {...TRACK_ORDER} icon="truck" className="hidden lg:grid" />
-          <IconLink {...WISHLIST} icon="heart" className="hidden lg:grid" />
+          <IconLink href="/search" label="Search" icon="search" className="hidden xl:max-2xl:grid" />
+          <IconLink {...TRACK_ORDER} icon="truck" className="hidden xl:grid" />
+          <IconLink {...WISHLIST} icon="heart" className="hidden xl:grid" />
           <IconLink href="/account" label="Account" icon="user" />
           <BagLink />
         </div>

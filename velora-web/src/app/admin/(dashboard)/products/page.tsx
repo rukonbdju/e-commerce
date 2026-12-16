@@ -124,7 +124,7 @@ export default function ProductsPage() {
                 </Link>
               </td>
               <td>{product.category.name}</td>
-              <td>{product.ageGroup.name}</td>
+              <td>{product.ageGroup?.name ?? '–'}</td>
               <td className="tabular-nums">{formatBDT(product.basePrice)}</td>
               <td className="whitespace-nowrap">
                 <Badge tone={product.totalStock === 0 ? 'danger' : 'neutral'}>

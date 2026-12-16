@@ -120,7 +120,8 @@ The system supports **Cash on Delivery (COD) ONLY**.
 | Method | Path | Purpose | Auth |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/settings/public` | Get configurable store name, logo, tagline, COD cap, free delivery threshold. | Public |
-| `GET` | `/categories` | Get active nested category tree + age groups for Mega Menu. | Public |
+| `GET` | `/banners` | Get active homepage banners that have an image, in order: `{ id, name, link, imageUrl, mobileImageUrl }`. | Public |
+| `GET` | `/categories` | Get active nested category tree for the Mega Menu + age groups for the filters. | Public |
 | `GET` | `/products` | Paginated product listing, search & multi-facet filter. | Public |
 | `GET` | `/products/filters` | Get available filter facets (categories, sizes, colors, optional brands, min/max BDT price) for a category/search. | Public |
 | `GET` | `/products/:slug` | Get full PDP data: category, optional brand metadata, ordered ImageKit images, attributes, active variants, rating summary. | Public |
@@ -297,8 +298,10 @@ The system supports **Cash on Delivery (COD) ONLY**.
 | :--- | :--- | :--- |
 | `GET` / `POST` / `PATCH` / `DELETE` | `/admin/categories` (`/:id`) | Category & subcategory CRUD. |
 | `POST` / `DELETE` | `/admin/categories/:id/image` | Upload or replace the banner (one file, form field `image`, ≤ 5 MB, JPG/PNG/WEBP), or remove it. The old file is deleted from ImageKit.io. |
+| `GET` / `POST` / `PATCH` / `DELETE` | `/admin/banners` (`/:id`) | Homepage banner CRUD (`name`, `link`, `sortOrder`, `isActive`). `link` must be a path in this shop. |
+| `POST` / `DELETE` | `/admin/banners/:id/image`, `/admin/banners/:id/mobile-image` | Upload, replace or remove the main (1920×600) or phone (1200×800) image. Same rules as category images. |
 | `GET` / `POST` / `PATCH` / `DELETE` | `/admin/attributes/[age-groups|sizes|colors|brands]` | Manage configurable age groups, sizes, colors, and optional brand reference list. |
-| `GET` / `POST` / `PATCH` / `DELETE` | `/admin/products` (`/:id`) | Product CRUD (with optional `brandId`) + attributes + size guide JSON (`{ columns: string[], rows: string[][], note?: string }`, one cell per column in every row). |
+| `GET` / `POST` / `PATCH` / `DELETE` | `/admin/products` (`/:id`) | Product CRUD (with optional `brandId` and `ageGroupId`) + attributes + size guide JSON (`{ columns: string[], rows: string[][], note?: string }`, one cell per column in every row). |
 | `POST` / `PATCH` / `DELETE` | `/admin/products/:id/variants` (`/:variantId`) | Variant CRUD (SKU, Size, Color, Price, Sale Price, Stock). |
 | `POST` | `/admin/products/:id/images` | `multipart/form-data` upload → NestJS validates (≤ 5 MB, JPG/PNG/WEBP) → uploads to ImageKit.io → saves `fileId` & `url`. |
 | `PATCH` / `DELETE` | `/admin/products/:id/images/:imageId` | Set `isPrimary` / `sortOrder`, or delete from both ImageKit.io and MariaDB. |

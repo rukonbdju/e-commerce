@@ -5,7 +5,7 @@ import { getSettings } from '@/lib/api-server';
 
 export const metadata: Metadata = {
   title: 'About us',
-  description: 'Curated clothing, footwear and accessories for every generation of the family.',
+  description: 'Clothing, footwear, accessories and more, delivered across Bangladesh.',
   alternates: { canonical: '/about' },
 };
 
@@ -14,13 +14,13 @@ export default async function AboutPage() {
   return (
     <TrustPage
       title={`About ${storeName}`}
-      intro="Clothing, footwear and accessories for the whole family, from newborns to grandparents."
+      intro="Clothing, footwear, accessories and more, all in one place."
     >
-      <TextSection title="Chosen for families">
+      <TextSection title="Chosen with care">
         <p>
-          Shopping for a family often means visiting many shops. We bring everyday and special
-          occasion pieces for babies, kids, teens and adults together in one place, and choose them
-          for comfort, fit and how well they last.
+          Finding good things often means visiting many shops. We bring everyday and special
+          occasion pieces together in one place, and choose them for comfort, fit and how well they
+          last.
         </p>
       </TextSection>
       <TextSection title="Checked before it ships">

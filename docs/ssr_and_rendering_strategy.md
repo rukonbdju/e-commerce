@@ -221,6 +221,7 @@ When the Admin updates a product, changes a price, marks an order that drops sto
    * Product created/updated/deleted → revalidate `['home', 'products', 'product:${slug}', 'category:${catSlug}']`.
    * Variant stock hits `0` or restocks from `0` → revalidate `['product:${slug}']`.
    * Store settings updated → revalidate `['settings', 'home']`.
+   * Homepage banner created/updated/deleted → revalidate `['home']`.
 
 ---
 

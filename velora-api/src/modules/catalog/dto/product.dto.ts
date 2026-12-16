@@ -90,8 +90,10 @@ export class CreateProductDto {
   @IsId()
   categoryId!: number;
 
+  /** Null for what suits any age, such as a bag. */
+  @IsOptional()
   @IsId()
-  ageGroupId!: number;
+  ageGroupId?: number | null;
 
   @IsOptional()
   @IsId()

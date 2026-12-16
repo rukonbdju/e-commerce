@@ -2,10 +2,12 @@ import ImageKit from '@imagekit/nodejs';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { FILE_STORE, MediaService, type FileStore } from './media.service';
+import { RecordImagesService } from './record-images.service';
 
 @Module({
   providers: [
     MediaService,
+    RecordImagesService,
     {
       provide: FILE_STORE,
       inject: [ConfigService],
@@ -16,6 +18,6 @@ import { FILE_STORE, MediaService, type FileStore } from './media.service';
         }).files,
     },
   ],
-  exports: [MediaService],
+  exports: [MediaService, RecordImagesService],
 })
 export class MediaModule {}

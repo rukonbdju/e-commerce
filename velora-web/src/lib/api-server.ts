@@ -1,6 +1,7 @@
 // For Server Components only: caches what it fetches and knows the server's secret.
 import { REVIEWS_PER_PAGE, type ProductReview } from '@/types/review';
 import type {
+  BannerData,
   Facets,
   ProductCardData,
   ProductDetail,
@@ -69,6 +70,14 @@ export const getTaxonomy = async () =>
   (
     await orFallback(fetchApi<Taxonomy>('/categories', { revalidate: 300, tags: ['categories'] }), {
       data: { categories: [], ageGroups: [] },
+    })
+  ).data;
+
+/** The pictures at the top of the home page. */
+export const getBanners = async () =>
+  (
+    await orFallback(fetchApi<BannerData[]>('/banners', { revalidate: 300, tags: ['home'] }), {
+      data: [],
     })
   ).data;
 

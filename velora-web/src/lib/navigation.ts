@@ -1,4 +1,4 @@
-import type { AgeGroupSummary, CategoryNode, Taxonomy } from '@/types/storefront';
+import type { CategoryNode } from '@/types/storefront';
 
 export interface NavLink {
   label: string;
@@ -11,6 +11,8 @@ export interface NavSection extends NavLink {
 
 /** A link in the main menu; with sections it opens a panel. */
 export interface NavItem extends NavLink {
+  /** What to call the link itself inside the panel. */
+  allLabel?: string;
   sections?: NavSection[];
 }
 
@@ -49,35 +51,37 @@ function pruneCategories(categories: CategoryNode[], stockedIds: Set<number>): C
   });
 }
 
-/** The categories that have products for an age group, linking to just those products. */
-export function ageGroupSections(
-  categories: CategoryNode[],
-  ageGroup: AgeGroupSummary,
-  stockedIds: number[],
-): NavSection[] {
-  const link = ({ name, slug }: CategoryNode): NavLink => ({
-    label: name,
-    href: `${categoryHref(slug)}?ageGroup=${ageGroup.slug}`,
-  });
-  return pruneCategories(categories, new Set(stockedIds)).map((category) => ({
-    ...link(category),
-    links: category.children.map(link),
-  }));
-}
+/** More top level categories than this do not fit next to the logo. */
+const MENU_SIZE = 5;
 
-/** @param stockedIds the IDs of the categories with products, by age group slug */
-export function buildNavigation(
-  { categories, ageGroups }: Taxonomy,
-  stockedIds: Record<string, number[]>,
-): NavItem[] {
-  const accessories = categories.find(({ slug }) => slug === 'accessories');
-  return [
-    ...ageGroups.map((ageGroup) => ({
-      label: ageGroup.name,
-      href: categoryHref(ageGroup.slug),
-      sections: ageGroupSections(categories, ageGroup, stockedIds[ageGroup.slug] ?? []),
-    })),
-    ...(accessories ? [{ label: accessories.name, href: categoryHref(accessories.slug) }] : []),
-    { label: 'Sale', href: '/search?onSale=true' },
-  ];
+const categoryLink = ({ name, slug }: CategoryNode): NavLink => ({
+  label: name,
+  href: categoryHref(slug),
+});
+
+const categorySections = (categories: CategoryNode[]): NavSection[] =>
+  categories.map((category) => ({
+    ...categoryLink(category),
+    links: category.children.map(categoryLink),
+  }));
+
+/** @param stockedIds the IDs of the categories with products; the menu leaves out the others */
+export function buildNavigation(categories: CategoryNode[], stockedIds: number[]): NavItem[] {
+  const stocked = pruneCategories(categories, new Set(stockedIds));
+  // A "More" for a single category would take as much room as the category itself.
+  const count = stocked.length > MENU_SIZE + 1 ? MENU_SIZE : stocked.length;
+  const others = stocked.slice(count);
+  const menu: NavItem[] = stocked.slice(0, count).map((category) => ({
+    ...categoryLink(category),
+    sections: categorySections(category.children),
+  }));
+  if (others.length > 0) {
+    menu.push({
+      label: 'More',
+      href: '/search',
+      allLabel: 'All products',
+      sections: categorySections(others),
+    });
+  }
+  return [...menu, { label: 'Sale', href: '/search?onSale=true' }];
 }

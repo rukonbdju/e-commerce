@@ -24,17 +24,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function getNavigation() {
-  const taxonomy = await getTaxonomy();
-  const stocked = await Promise.all(
-    taxonomy.ageGroups.map(async ({ slug }) => {
-      const { categories } = await getFacets(
-        { ageGroup: slug },
-        { revalidate: 300, tags: ['products', 'categories'] },
-      );
-      return [slug, categories.map(({ id }) => id)] as const;
-    }),
+  const [{ categories }, stocked] = await Promise.all([
+    getTaxonomy(),
+    getFacets({}, { revalidate: 300, tags: ['products', 'categories'] }),
+  ]);
+  return buildNavigation(
+    categories,
+    stocked.categories.map(({ id }) => id),
   );
-  return buildNavigation(taxonomy, Object.fromEntries(stocked));
 }
 
 export default async function StorefrontLayout({ children }: { children: ReactNode }) {
@@ -55,7 +52,7 @@ export default async function StorefrontLayout({ children }: { children: ReactNo
       <Footer
         storeName={settings.storeName}
         tagline={settings.tagline}
-        shopLinks={links.map(({ label, href }) => ({ label, href }))}
+        shopLinks={links.map(({ label, href, allLabel = label }) => ({ label: allLabel, href }))}
         links={FOOTER_LINKS}
         contact={settings}
       />

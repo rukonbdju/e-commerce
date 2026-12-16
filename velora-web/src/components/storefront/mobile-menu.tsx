@@ -30,14 +30,14 @@ export function MobileMenu({ links }: { links: NavItem[] }) {
         <Drawer title="Menu" side="left" onClose={close}>
           <nav aria-label="Main">
             <ul className="divide-y divide-line">
-              {links.map(({ label, href, sections = [] }) =>
+              {links.map(({ label, href, allLabel = `All ${label}`, sections = [] }) =>
                 sections.length === 0 ? (
                   <li key={href}>{menuLink({ label, href })}</li>
                 ) : (
                   <li key={href}>
                     <Accordion title={label}>
                       <ul>
-                        <li>{menuLink({ label: `All ${label}`, href })}</li>
+                        <li>{menuLink({ label: allLabel, href })}</li>
                         {sections.map((section) => (
                           <li key={section.href}>
                             {menuLink(section)}

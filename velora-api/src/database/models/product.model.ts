@@ -51,8 +51,8 @@ export class Product extends Model<InferAttributes<Product>, InferCreationAttrib
   declare categoryId: number;
 
   @ForeignKey(() => AgeGroup)
-  @Column({ type: DataType.BIGINT.UNSIGNED, allowNull: false })
-  declare ageGroupId: number;
+  @Column(DataType.BIGINT.UNSIGNED)
+  declare ageGroupId: CreationOptional<number | null>;
 
   @Column({ type: DataType.STRING(200), allowNull: false })
   declare name: string;
@@ -109,7 +109,7 @@ export class Product extends Model<InferAttributes<Product>, InferCreationAttrib
   declare category?: NonAttribute<Category>;
 
   @BelongsTo(() => AgeGroup)
-  declare ageGroup?: NonAttribute<AgeGroup>;
+  declare ageGroup?: NonAttribute<AgeGroup | null>;
 
   @HasMany(() => ProductAttribute)
   declare attributes?: NonAttribute<ProductAttribute[]>;
