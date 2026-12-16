@@ -36,7 +36,9 @@ export function tokenHeader(): Record<string, string> {
 
 /** Puts a cart on screen, and keeps the prices of only the items in it. */
 function show(cart: Cart, prices = readPrices()): void {
-  if (!isCustomer()) writeStored('local', CART_TOKEN_KEY, cart.cartToken);
+  // Only a guest's cart has a token. The session may have come back while the request was on its
+  // way: the token is then kept for the sync that follows, which merges the cart.
+  if (cart.cartToken || !isCustomer()) writeStored('local', CART_TOKEN_KEY, cart.cartToken);
   const addedPrices = Object.fromEntries(
     cart.items.flatMap(({ variantId }) => {
       const price = prices[variantId];
