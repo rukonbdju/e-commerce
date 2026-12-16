@@ -12,6 +12,7 @@ import {
   AgeGroup,
   DeliveryZone,
   DeliveryZoneDistrict,
+  Notification,
   PasswordResetToken,
   RefreshToken,
   Size,
@@ -290,6 +291,27 @@ describe('Auth', () => {
       await register();
       sendMail.mockRejectedValue(new Error('SMTP down'));
       expect(await requestReset()).not.toBe('');
+    });
+
+    it.each([
+      ['SENT', null],
+      ['FAILED', 'SMTP down'],
+    ])('records the email as %s', async (status, errorMessage) => {
+      await register();
+      if (errorMessage) sendMail.mockRejectedValue(new Error(errorMessage));
+      await requestReset();
+      for (let wait = 0; wait < 100 && (await Notification.count()) === 0; wait += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+      expect(await Notification.findAll()).toMatchObject([
+        {
+          orderId: null,
+          recipientEmail: rahim.email,
+          templateType: 'PASSWORD_RESET',
+          status,
+          errorMessage,
+        },
+      ]);
     });
 
     it('expires after 30 minutes', async () => {

@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
 import { apiError } from './common/api-error';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { frontendOrigin } from './common/guards/origin.guard';
@@ -28,6 +29,18 @@ function errorCode(errors: ValidationError[]): string {
 export function configureApp(app: NestExpressApplication): void {
   app.set('trust proxy', 1); // Plesk's Nginx: gives rate limiting the visitor's real IP
   app.setGlobalPrefix('api/v1');
+  app.use(
+    helmet({
+      // Only JSON, CSV and the like come from here, so a browser need not load anything.
+      contentSecurityPolicy: {
+        useDefaults: false,
+        directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
+      },
+      strictTransportSecurity: { maxAge: 31_536_000, includeSubDomains: true },
+      frameguard: { action: 'deny' },
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    }),
+  );
   app.enableCors({ origin: frontendOrigin(app.get(ConfigService)), credentials: true });
   app.use(cookieParser());
   app.useGlobalPipes(

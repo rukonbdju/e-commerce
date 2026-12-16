@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Notification, Order, OrderAddress, OrderItem, User } from '../../database/models';
+import { Order, OrderAddress, OrderItem, User } from '../../database/models';
 import type { OrderStatus } from '../../database/models/order.model';
-import { MailService, type MailMessage } from '../mail/mail.service';
+import { MailService } from '../mail/mail.service';
 
 /** Emails about orders. A failure is recorded in `notifications` and never reaches the caller. */
 @Injectable()
@@ -33,44 +33,28 @@ export class OrderNotificationsService {
   private async sendForStatus(orderId: number, status: OrderStatus): Promise<void> {
     const { order, email } = await this.load(orderId);
     if (!email) return;
-    await this.send(orderId, `ORDER_${status}`, () =>
+    await this.mail.send(
+      `ORDER_${status}`,
       this.mail.orderStatusUpdate(order, status, email),
+      orderId,
     );
   }
 
   private async sendForNewOrder(orderId: number): Promise<void> {
     const { order, email } = await this.load(orderId);
     const results = await Promise.allSettled([
-      this.send(orderId, 'NEW_ORDER_ALERT', () => this.mail.newOrderAlert(order)),
+      this.sendAlert(order),
       email &&
-        this.send(orderId, 'ORDER_CONFIRMATION', () => this.mail.orderConfirmation(order, email)),
+        this.mail.send('ORDER_CONFIRMATION', this.mail.orderConfirmation(order, email), orderId),
     ]);
     for (const result of results) {
       if (result.status === 'rejected') this.logFailure(orderId, result.reason);
     }
   }
 
-  private async send(
-    orderId: number,
-    templateType: string,
-    write: () => MailMessage,
-  ): Promise<void> {
-    const mail = write();
-    let errorMessage: string | null = null;
-    try {
-      await this.mail.send(mail);
-    } catch (error) {
-      errorMessage = error instanceof Error ? error.message : String(error);
-      this.logFailure(orderId, error);
-    }
-    await Notification.create({
-      orderId,
-      recipientEmail: mail.to,
-      templateType,
-      subject: mail.subject,
-      status: errorMessage === null ? 'SENT' : 'FAILED',
-      errorMessage,
-    });
+  /** Async, so a missing ADMIN_ALERT_EMAIL doesn't stop the customer's email. */
+  private async sendAlert(order: Order): Promise<void> {
+    await this.mail.send('NEW_ORDER_ALERT', this.mail.newOrderAlert(order), order.id);
   }
 
   private logFailure(orderId: number, error: unknown): void {

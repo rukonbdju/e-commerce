@@ -1,5 +1,5 @@
 import { Equals } from 'class-validator';
-import { IsBdPhone, IsText, MayOmit, withCode } from '../../common/dto/field-decorators';
+import { IsBdPhone, IsPlainText, IsText, MayOmit, withCode } from '../../common/dto/field-decorators';
 import { IsAccountEmail } from '../auth/dto/field-decorators';
 
 export class PreviewOrderDto {
@@ -44,7 +44,7 @@ export class PlaceOrderDto extends PreviewOrderDto {
   postalCode?: string;
 
   @MayOmit()
-  @IsText(500)
+  @IsPlainText(500)
   customerNote?: string;
 
   /** Cash on delivery is the only way to pay. */

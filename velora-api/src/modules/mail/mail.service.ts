@@ -1,7 +1,7 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { formatBdt } from '../../common/utils/money.util';
-import type { Order } from '../../database/models';
+import { Notification, type Order } from '../../database/models';
 import type { OrderStatus } from '../../database/models/order.model';
 
 export const MAIL_TRANSPORT = 'MAIL_TRANSPORT';
@@ -83,6 +83,8 @@ const toBody = (paragraphs: string[][]) => ({
 
 @Injectable()
 export class MailService {
+  private readonly logger = new Logger(MailService.name);
+
   constructor(
     @Inject(MAIL_TRANSPORT) private readonly transport: MailTransport,
     private readonly config: ConfigService,
@@ -94,7 +96,7 @@ export class MailService {
     const expiry = 'This link works once and expires in 30 minutes.';
     const ignore = 'If you did not ask for this, you can ignore this email.';
 
-    await this.transport.sendMail({
+    await this.send('PASSWORD_RESET', {
       from: this.config.getOrThrow<string>('MAIL_FROM'),
       to: user.email,
       subject: 'Reset your VELORA password',
@@ -149,15 +151,37 @@ export class MailService {
     };
   }
 
-  /** For callers that record the outcome themselves. */
-  async send(message: MailMessage): Promise<void> {
-    await this.transport.sendMail(message);
+  /** Sends an email and records the outcome in `notifications`. Throws if it was not sent. */
+  async send(templateType: string, message: MailMessage, orderId?: number): Promise<void> {
+    const record = async (status: 'SENT' | 'FAILED', errorMessage: string | null) => {
+      const { to: recipientEmail, subject } = message;
+      try {
+        await Notification.create({
+          orderId,
+          recipientEmail,
+          templateType,
+          subject,
+          status,
+          errorMessage,
+        });
+      } catch (error) {
+        this.logger.error(`Could not record a ${templateType} email`, error); // it may be sent
+      }
+    };
+
+    try {
+      await this.transport.sendMail(message);
+    } catch (error) {
+      await record('FAILED', error instanceof Error ? error.message : String(error));
+      throw error;
+    }
+    await record('SENT', null);
   }
 
   /** Sends a visitor's message to the store owner, who can reply to it directly. */
   async sendContactMessage({ name, email, phone, message }: ContactMessage): Promise<void> {
     const details = [`Name: ${name}`, `Email: ${email}`, ...(phone ? [`Phone: ${phone}`] : [])];
-    await this.transport.sendMail({
+    await this.send('CONTACT_MESSAGE', {
       from: this.config.getOrThrow<string>('MAIL_FROM'),
       to: this.config.getOrThrow<string>('ADMIN_ALERT_EMAIL'),
       replyTo: email,

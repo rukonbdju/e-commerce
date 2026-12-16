@@ -33,6 +33,7 @@
     "class-validator": "^0.14.2",
     "cookie-parser": "^1.4.7",
     "dotenv": "^17.4.2",
+    "helmet": "^9.0.0",
     "mysql2": "^3.26.6",
     "nodemailer": "^10.6.6",
     "reflect-metadata": "^0.2.2",
