@@ -150,18 +150,19 @@ To satisfy **Section 9** without hardcoding age groups or sizes in application l
 
 * **Editorial Display / Headings:** `Cormorant Garamond` (weights `500`, `600`) — loaded via `next/font/google`.
 * **UI / Body / Numerals:** `Inter` (weights `400`, `500`, `600`) with `tabular-nums` for all BDT (`৳`) prices and order totals.
+* **Taka sign:** Inter has no `৳`, so `Anek Bangla` draws it.
 
 | Token | Font Family | Mobile Size / Line Height | Desktop Size / Line Height | Tracking | Usage |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `display-xl` | Cormorant Garamond | `36px / 1.15` | `56px / 1.1` | `-0.02em` | Homepage Hero headline |
-| `heading-lg` | Cormorant Garamond | `28px / 1.2` | `40px / 1.15` | `-0.01em` | Section titles, Category titles |
-| `heading-md` | Cormorant Garamond | `22px / 1.25` | `28px / 1.2` | `0` | PDP Product Title, Modal titles |
+| `display-xl` | Cormorant Garamond | `44px / 1.05` | `72px / 1.0` | `-0.02em` | Homepage Hero headline |
+| `heading-lg` | Cormorant Garamond | `32px / 1.15` | `44px / 1.1` | `-0.01em` | Section titles, Category titles |
+| `heading-md` | Cormorant Garamond | `26px / 1.2` | `34px / 1.15` | `0` | PDP Product Title, Modal titles |
 | `heading-sm` | Inter SemiBold | `16px / 1.4` | `18px / 1.4` | `0` | Subheadings, Checkout step titles, Admin card headers |
 | `body-base` | Inter Regular | `14px / 1.6` | `15px / 1.6` | `0` | Descriptions, form values, policy copy |
 | `body-sm` | Inter Regular | `13px / 1.5` | `13px / 1.5` | `0` | Product card title, helper text, table rows |
-| `label-micro` | Inter Medium (UPPERCASE) | `11px / 1.2` | `11px / 1.2` | `+0.10em` | Nav links, badges, form labels |
-| `price-lg` | Inter SemiBold (`tabular-nums`) | `20px / 1.2` | `22px / 1.2` | `0` | PDP price (`৳3,450`) |
-| `price-sm` | Inter Medium (`tabular-nums`) | `14px / 1.2` | `14px / 1.2` | `0` | Product card price |
+| `label-micro` | Inter SemiBold (UPPERCASE) | `12px / 1.2` | `12px / 1.2` | `+0.10em` | Nav links, badges, form labels |
+| `price-lg` | Inter SemiBold (`tabular-nums`) | `20px / 1.2` | `24px / 1.2` | `0` | PDP price (`৳3,450`) |
+| `price-sm` | Inter SemiBold (`tabular-nums`) | `15px / 1.2` | `15px / 1.2` | `0` | Product card price |
 
 ### 5.3 Spacing, Radii & Grid System
 
