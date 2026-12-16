@@ -1,6 +1,7 @@
 import { Address } from './address.model';
 import { AgeGroup } from './age-group.model';
 import { AuditLog } from './audit-log.model';
+import { Banner } from './banner.model';
 import { BlacklistedPhone } from './blacklisted-phone.model';
 import { Brand } from './brand.model';
 import { CartItem } from './cart-item.model';
@@ -34,6 +35,7 @@ export const models = [
   Address,
   AgeGroup,
   AuditLog,
+  Banner,
   BlacklistedPhone,
   Brand,
   Cart,
@@ -67,6 +69,7 @@ export {
   Address,
   AgeGroup,
   AuditLog,
+  Banner,
   BlacklistedPhone,
   Brand,
   Cart,

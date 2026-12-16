@@ -6,6 +6,7 @@ import { isWebServerRead } from './common/web-server';
 import { DatabaseModule } from './database/database.module';
 import { AccountModule } from './modules/account/account.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { BannersModule } from './modules/banners/banners.module';
 import { CartModule } from './modules/cart/cart.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { ContactModule } from './modules/contact/contact.module';
@@ -37,6 +38,7 @@ import { WishlistModule } from './modules/wishlist/wishlist.module';
     DatabaseModule,
     AccountModule,
     AuthModule,
+    BannersModule,
     CartModule,
     CatalogModule,
     ContactModule,
