@@ -108,6 +108,25 @@ describe('cart', () => {
     expect(localStorage.getItem(CART_TOKEN_KEY)).toBe('t');
   });
 
+  it('keeps an item added as a guest while the session of a customer was coming back', async () => {
+    let answerAdd = (_response: Response) => {};
+    fetchMock.mockImplementationOnce(() => new Promise((resolve) => (answerAdd = resolve)));
+    const added = addToCart({ id: 4, effectivePrice: 1000 });
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+    setSession(session('CUSTOMER'));
+    const synced = syncCart(); // what CartSync does for the new customer ID
+    answerAdd(ok(cart('new-token', 1)));
+    fetchMock.mockImplementation(async (url) =>
+      ok(cart(null, String(url).endsWith('/cart/merge') ? 1 : 0)),
+    );
+    await Promise.all([added, synced]);
+    expect(sent().slice(1)).toEqual([
+      { request: 'POST /cart/merge', token: 'new-token', body: undefined },
+    ]);
+    expect(useCart.getState().cart?.itemsCount).toBe(1);
+    expect(localStorage.getItem(CART_TOKEN_KEY)).toBeNull();
+  });
+
   it('treats an admin as a guest, and goes on as one when the session has ended', async () => {
     localStorage.setItem(CART_TOKEN_KEY, 't');
     setSession(session('ADMIN'));
