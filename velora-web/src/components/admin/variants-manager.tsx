@@ -10,6 +10,7 @@ import type { Product, ProductVariant } from '@/types/catalog';
 import { AdjustStockModal } from './adjust-stock-modal';
 import { Swatch, Table } from './common';
 import { VariantGenerator } from './variant-generator';
+import { confirmAction } from '@/store/confirm';
 
 export function VariantsManager({
   product,
@@ -116,8 +117,15 @@ function VariantRow({
       onChanged();
     });
 
-  function remove() {
-    if (!window.confirm(`Delete ${variant.sku}?`)) return;
+  async function remove() {
+    if (
+      !(await confirmAction({
+        title: `Delete ${variant.sku}?`,
+        text: 'This cannot be undone.',
+        action: 'Delete',
+      }))
+    )
+      return;
     void run(async () => {
       await api.delete(path);
       onChanged();
@@ -180,6 +188,7 @@ function VariantRow({
         <CheckboxField
           label={`${title} is active`}
           hideLabel
+          look="switch"
           checked={values.isActive}
           disabled={busy}
           onChange={({ target }) => edit({ isActive: target.checked })}
@@ -195,11 +204,11 @@ function VariantRow({
           Save
         </Button>
         <Button
-          variant="link"
-          className="ml-2 text-danger"
+          variant="ghost"
+          className="text-danger! not-disabled:hover:bg-danger/10!"
           aria-label={`Delete ${title}`}
           disabled={busy}
-          onClick={remove}
+          onClick={() => void remove()}
         >
           Delete
         </Button>

@@ -61,7 +61,10 @@ export default function AttributesPage() {
   const [tab, setTab] = useState<TabId>('age-groups');
   return (
     <>
-      <PageHeader title="Attributes" />
+      <PageHeader
+        title="Attributes"
+        description="The age groups, sizes, colors and brands that products use."
+      />
       <Tabs
         label="Attribute types"
         active={tab}

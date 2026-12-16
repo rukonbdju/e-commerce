@@ -9,6 +9,9 @@ import type { AdminSettings } from '@/types/storefront';
 import { OrderDetails } from './order-details';
 
 const params = vi.hoisted(() => ({ current: '' }));
+import { confirmAction } from '@/store/confirm';
+
+vi.mock('@/store/confirm', () => ({ confirmAction: vi.fn() }));
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(params.current),
 }));
@@ -146,12 +149,12 @@ describe('order details', () => {
   });
 
   it('asks before cancelling', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    vi.mocked(confirmAction).mockResolvedValue(false);
     const { user } = show();
     await user.selectOptions(screen.getByLabelText('New status'), 'CANCELLED');
     await user.click(screen.getByRole('button', { name: 'Update status' }));
     expect(api.patch).not.toHaveBeenCalled();
-    confirm.mockReturnValue(true);
+    vi.mocked(confirmAction).mockResolvedValue(true);
     await user.click(screen.getByRole('button', { name: 'Update status' }));
     expect(api.patch).toHaveBeenCalledWith('/admin/orders/9/status', { status: 'CANCELLED' });
   });

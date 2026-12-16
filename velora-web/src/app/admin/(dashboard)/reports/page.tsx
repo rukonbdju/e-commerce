@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { ErrorMessage, PageHeader, StatCard, Table } from '@/components/admin/common';
+import { ErrorMessage, PageHeader, StatCard, Table, Loading } from '@/components/admin/common';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/field';
 import { OrderBadge } from '@/components/ui/order-badge';
@@ -28,13 +28,13 @@ export default function ReportsPage() {
 
   return (
     <>
-      <PageHeader title="Reports">
+      <PageHeader title="Reports" description="Sales, deliveries and cash over a period.">
         <Button loading={busy} onClick={() => void exportCsv()}>
           Export CSV
         </Button>
       </PageHeader>
       <ErrorMessage error={exportError} />
-      <div className="mb-2 grid max-w-md grid-cols-2 gap-3">
+      <div className="rounded-lg border border-line bg-surface p-4 shadow-xs grid max-w-md grid-cols-2 gap-3">
         <TextField
           label="From"
           type="date"
@@ -50,12 +50,12 @@ export default function ReportsPage() {
           onChange={({ target }) => filters.set({ to: target.value })}
         />
       </div>
-      <p className="mb-5 text-sm text-ink-soft">
+      <p className="mt-2 mb-5 text-sm text-ink-soft">
         Covers orders placed on these days, with their status and cash as of now.
       </p>
       <div aria-busy={loading}>
         {error && !loading && <ErrorMessage error={error} onRetry={reload} />}
-        {!data && loading && <p className="text-sm text-ink-soft">Loading…</p>}
+        {!data && loading && <Loading />}
         {data && (
           <div className={loading ? 'opacity-60' : ''}>
             <Report report={data} />
@@ -75,35 +75,49 @@ function Report({ report }: { report: SalesReport }) {
   return (
     <div className="space-y-6">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Orders" value={ordersCount} />
+        <StatCard label="Orders" icon="receipt" value={ordersCount} />
         <StatCard
           label="Delivered"
+          icon="truck"
+          tone="success"
           value={share(statusCounts.DELIVERED)}
           note={`${statusCounts.DELIVERED} orders`}
         />
         <StatCard
           label="Cancelled, returned or failed"
+          icon="return"
+          tone={lost > 0 ? 'danger' : 'neutral'}
           value={share(lost)}
           note={`${lost} orders`}
         />
         <StatCard
           label="Gross revenue"
+          icon="chart"
           value={formatBDT(report.grossRevenue)}
           note="Every order placed, with delivery"
         />
         <StatCard
           label="Net revenue"
+          icon="chart"
           value={formatBDT(report.netRevenue)}
           note={`Without cancelled, returned and failed orders. Includes ${formatBDT(report.deliveryCharges)} for delivery`}
         />
-        <StatCard label="COD collected" value={formatBDT(report.cashCollected)} />
+        <StatCard
+          label="COD collected"
+          icon="cash"
+          tone="success"
+          value={formatBDT(report.cashCollected)}
+        />
         <StatCard
           label="COD receivable"
+          icon="cash"
+          tone="warning"
           value={formatBDT(report.cashReceivable)}
           note="Shipped or delivered, not collected yet"
         />
         <StatCard
           label="Collected on returned orders"
+          icon="cash"
           value={formatBDT(report.cashOnReturned)}
           note="Not part of COD collected"
         />
@@ -123,7 +137,17 @@ function Report({ report }: { report: SalesReport }) {
                     <OrderBadge status={status} />
                   </td>
                   <td className="tabular-nums">{statusCounts[status]}</td>
-                  <td className="tabular-nums">{share(statusCounts[status])}</td>
+                  <td className="w-1/2 tabular-nums">
+                    <span className="flex items-center gap-3">
+                      <span aria-hidden className="h-2 grow overflow-hidden rounded-full bg-subtle">
+                        <span
+                          className="block h-full rounded-full bg-ink"
+                          style={{ width: share(statusCounts[status]) }}
+                        />
+                      </span>
+                      <span className="w-12 text-right">{share(statusCounts[status])}</span>
+                    </span>
+                  </td>
                 </tr>
               ))}
             </Table>
@@ -154,7 +178,7 @@ function Report({ report }: { report: SalesReport }) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-2 font-semibold">{title}</h2>
+      <h2 className="mb-3 font-semibold">{title}</h2>
       {children}
     </section>
   );

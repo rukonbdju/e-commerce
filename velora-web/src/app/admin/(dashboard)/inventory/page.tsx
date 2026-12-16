@@ -21,7 +21,10 @@ export default function InventoryPage() {
   const filters = useUrlFilters();
   return (
     <>
-      <PageHeader title="Inventory" />
+      <PageHeader
+        title="Inventory"
+        description="Stock of every size and color, and each change to it."
+      />
       <Tabs<TabId>
         label="Inventory views"
         active={filters.get('tab') === 'movements' ? 'movements' : 'stock'}
@@ -48,7 +51,7 @@ function StockList() {
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-end gap-x-6 gap-y-3">
+      <div className="rounded-lg border border-line bg-surface p-4 shadow-xs mb-4 flex flex-wrap items-end gap-x-6 gap-y-3">
         <div className="min-w-64 flex-1">
           <SearchBox
             key={q}
@@ -155,7 +158,7 @@ function MovementLog() {
 
   return (
     <>
-      <div className="mb-4 grid items-end gap-3 sm:grid-cols-4">
+      <div className="rounded-lg border border-line bg-surface p-4 shadow-xs mb-4 grid items-end gap-3 sm:grid-cols-4">
         <SelectField
           label="Type"
           value={type}

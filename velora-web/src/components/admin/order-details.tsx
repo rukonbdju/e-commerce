@@ -13,23 +13,36 @@ import { OrderCash } from './order-cash';
 import { OrderInvoice } from './order-invoice';
 import { OrderStatusForm } from './order-status-form';
 import { PhoneBlacklist } from './phone-blacklist';
+import { Icon } from '@/components/ui/icons';
+import { OrderProgress } from '@/components/storefront/order-progress';
 
 export function OrderDetails({ order, onChanged }: { order: AdminOrder; onChanged: () => void }) {
+  const timeline = order.history.map(({ toStatus, createdAt }) => ({
+    status: toStatus,
+    createdAt,
+  }));
   return (
     <>
       <div className="print:hidden">
         <Link
           href="/admin/orders"
-          className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+          className="mb-1 inline-flex min-h-11 items-center gap-1.5 text-sm text-ink-soft hover:text-ink md:min-h-9"
         >
-          ← Orders
+          <Icon name="chevron" className="size-4 rotate-90" />
+          Orders
         </Link>
-        <PageHeader title={order.orderNumber}>
+        <PageHeader
+          title={order.orderNumber}
+          description={`Placed on ${formatDateTime(order.createdAt)}`}
+        >
           <OrderBadge status={order.status} />
           <Button variant="secondary" onClick={() => window.print()}>
             Print invoice
           </Button>
         </PageHeader>
+        <Card aria-label="Progress" className="mb-4">
+          <OrderProgress status={order.status} timeline={timeline} />
+        </Card>
         <div className="grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
           <div className="space-y-4">
             <Items order={order} />
@@ -110,30 +123,37 @@ function Delivery({ order, onChanged }: { order: AdminOrder; onChanged: () => vo
   const { address, user, deliveryZone } = order;
   const email = order.guestEmail ?? user?.email;
   return (
-    <Card aria-label="Customer and delivery" className="space-y-2 text-sm">
+    <Card aria-label="Customer and delivery" className="space-y-3 text-sm">
       <h2 className="text-base font-semibold">Customer and delivery</h2>
-      <p>
-        {address.recipientName} ·{' '}
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Icon name="user" className="size-4 text-ink-soft" />
+        <span className="font-medium">{address.recipientName}</span>
         <a href={`tel:${address.phone}`} className="underline underline-offset-4">
           {address.phone}
         </a>
-        {email && ` · ${email}`}
+        {email && <span className="text-ink-soft">{email}</span>}
       </p>
-      <p>
-        {address.streetAddress}, {address.area}, {address.district}
-        {address.postalCode && ` ${address.postalCode}`}, {address.division}
+      <p className="flex items-start gap-3">
+        <Icon name="pin" className="mt-0.5 size-4 text-ink-soft" />
+        <span>
+          {address.streetAddress}, {address.area}, {address.district}
+          {address.postalCode && ` ${address.postalCode}`}, {address.division}
+        </span>
       </p>
       {deliveryZone && (
-        <p className="text-ink-soft">
-          Zone: {deliveryZone.name}
-          {deliveryZone.estimatedDays && ` (${deliveryZone.estimatedDays})`}
+        <p className="flex items-start gap-3 text-ink-soft">
+          <Icon name="truck" className="mt-0.5 size-4" />
+          <span>
+            Zone: {deliveryZone.name}
+            {deliveryZone.estimatedDays && ` (${deliveryZone.estimatedDays})`}
+          </span>
         </p>
       )}
       <p className="text-ink-soft">
         {user ? `Ordered with the account of ${user.fullName}` : 'Ordered as a guest'}
       </p>
       {order.customerNote && (
-        <p className="rounded bg-subtle p-3 whitespace-pre-line">
+        <p className="rounded-sm border border-gold/40 bg-gold/10 p-3 whitespace-pre-line">
           <span className="font-medium">Customer’s note:</span> {order.customerNote}
         </p>
       )}
@@ -153,7 +173,10 @@ function Timeline({ history }: { history: OrderStatusChange[] }) {
       <h2 className="mb-3 font-semibold">Status history</h2>
       <ol className="space-y-3 text-sm">
         {history.map((change) => (
-          <li key={change.id} className="border-l-2 border-line pl-3">
+          <li
+            key={change.id}
+            className="relative border-l border-line pb-1 pl-5 before:absolute before:top-1.5 before:-left-[0.3125rem] before:size-2.5 before:rounded-full before:bg-ink-muted first:before:bg-gold-dark"
+          >
             <Badge>{change.fromStatus ? formatEnum(change.toStatus) : 'Order placed'}</Badge>
             <p className="mt-1 text-xs text-ink-soft">
               {formatDateTime(change.createdAt)} · {who(change)}

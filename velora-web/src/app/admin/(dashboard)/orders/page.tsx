@@ -28,7 +28,7 @@ export default function OrdersPage() {
   const filters = useUrlFilters();
   return (
     <>
-      <PageHeader title="Orders" />
+      <PageHeader title="Orders" description="Confirm, ship and close Cash on Delivery orders." />
       <Tabs<string>
         label="Order status"
         active={filters.get('status')}
@@ -56,7 +56,7 @@ function OrderList({ status }: { status: string }) {
 
   return (
     <>
-      <div className="mb-4 grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+      <div className="rounded-lg border border-line bg-surface p-4 shadow-xs mb-4 grid items-end grid-cols-2 gap-3 *:first:col-span-2 *:last:col-span-2 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:*:first:col-span-1 lg:*:last:col-span-1">
         <SearchBox
           key={q}
           label="Search by order number or phone"
@@ -91,7 +91,8 @@ function OrderList({ status }: { status: string }) {
       <ListState list={list} empty="No orders found.">
         <Table
           label="Orders"
-          head={['Order', 'Placed', 'Customer', 'Area', 'Items', 'Total', 'Cash', 'Status']}
+          hideOnPhones="max-md:[&_:is(td,th):nth-child(3)]:hidden max-md:[&_:is(td,th):nth-child(5)]:hidden max-md:[&_:is(td,th):nth-child(6)]:hidden max-md:[&_:is(td,th):nth-child(8)]:hidden"
+          head={['Order', 'Status', 'Placed', 'Customer', 'Area', 'Items', 'Total', 'Cash']}
         >
           {list.data?.map(({ id, address, ...order }) => (
             <tr key={id}>
@@ -102,6 +103,9 @@ function OrderList({ status }: { status: string }) {
                 >
                   {order.orderNumber}
                 </Link>
+              </td>
+              <td className="whitespace-nowrap">
+                <OrderBadge status={order.status} />
               </td>
               <td className="whitespace-nowrap">{formatDateTime(order.createdAt)}</td>
               <td className="min-w-36">
@@ -119,9 +123,6 @@ function OrderList({ status }: { status: string }) {
                 ) : (
                   order.status === 'DELIVERED' && <Badge tone="warning">Not collected</Badge>
                 )}
-              </td>
-              <td className="whitespace-nowrap">
-                <OrderBadge status={order.status} />
               </td>
             </tr>
           ))}

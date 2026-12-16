@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { use } from 'react';
-import { Card, ErrorMessage, PageHeader, Table } from '@/components/admin/common';
+import { Card, ErrorMessage, PageHeader, Table, Loading } from '@/components/admin/common';
 import { Badge } from '@/components/ui/badge';
 import { OrderBadge } from '@/components/ui/order-badge';
 import { useQuery } from '@/hooks/use-api';
@@ -23,7 +23,7 @@ export default function CustomerPage({ params }: PageProps<'/admin/customers/[id
         ← Customers
       </Link>
       {error && !loading && <ErrorMessage error={error} onRetry={reload} />}
-      {!data && loading && <p className="text-sm text-ink-soft">Loading…</p>}
+      {!data && loading && <Loading />}
       {data && <Details customer={data} />}
     </>
   );

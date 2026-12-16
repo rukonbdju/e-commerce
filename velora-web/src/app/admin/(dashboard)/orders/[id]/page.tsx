@@ -1,7 +1,7 @@
 'use client';
 
 import { use } from 'react';
-import { ErrorMessage } from '@/components/admin/common';
+import { ErrorMessage, Loading } from '@/components/admin/common';
 import { OrderDetails } from '@/components/admin/order-details';
 import { useQuery } from '@/hooks/use-api';
 import type { AdminOrder } from '@/types/order';
@@ -14,7 +14,7 @@ export default function OrderPage({ params }: PageProps<'/admin/orders/[id]'>) {
   return (
     <>
       {error && !loading && <ErrorMessage error={error} onRetry={reload} />}
-      {!data && loading && <p className="text-sm text-ink-soft">Loading…</p>}
+      {!data && loading && <Loading />}
       {data && <OrderDetails order={data} onChanged={reload} />}
     </>
   );

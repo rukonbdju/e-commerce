@@ -14,12 +14,16 @@ import { useUrlFilters } from '@/hooks/use-url-filters';
 import { api } from '@/lib/api-client';
 import { formatDate } from '@/lib/formatters';
 import type { BlacklistEntry, Customer } from '@/types/commerce';
+import { confirmAction } from '@/store/confirm';
 
 export default function CustomersPage() {
   const filters = useUrlFilters();
   return (
     <>
-      <PageHeader title="Customers" />
+      <PageHeader
+        title="Customers"
+        description="People with an account, and phone numbers that may not order."
+      />
       <Tabs<string>
         label="Customers"
         active={filters.get('tab')}
@@ -39,7 +43,7 @@ function CustomerList() {
   const list = useQuery<Customer[]>('/admin/customers', { q, page: filters.page });
   return (
     <>
-      <div className="mb-4 max-w-xl">
+      <div className="rounded-lg border border-line bg-surface p-4 shadow-xs mb-4">
         <SearchBox
           key={q}
           label="Search by name, email or phone"
@@ -97,14 +101,21 @@ function Blacklist() {
   const [adding, setAdding] = useState(false);
 
   async function remove({ id, phone }: BlacklistEntry) {
-    if (!window.confirm(`Let ${phone} order again?`)) return;
+    if (
+      !(await confirmAction({
+        title: `Let ${phone} order again?`,
+        text: 'The number comes off the blacklist.',
+        action: 'Remove',
+      }))
+    )
+      return;
     await run(() => api.delete(`/admin/blacklist/${id}`));
     list.reload();
   }
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <div className="rounded-lg border border-line bg-surface p-4 shadow-xs mb-4 flex flex-wrap items-end justify-between gap-3">
         <SearchBox
           key={q}
           label="Search by phone or reason"
