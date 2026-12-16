@@ -234,6 +234,20 @@ describe('Public catalog', () => {
       expect(body.data[0]).toMatchObject({ price: 3850, inStock: false, colors: [{}] });
     });
 
+    it('goes by category alone for a product without an age group', async () => {
+      const { clothing } = taxonomy;
+      await create('bag', { ageGroupId: null });
+      await create('other-bag', { ageGroupId: null });
+      await create('kids-bag');
+      await create('unrelated', { categoryId: clothing.id, ageGroupId: null });
+      const slugs = async (slug: string) => (await related(slug)).body.data.map((c) => c.slug);
+      expect(await slugs('bag')).toEqual(['kids-bag', 'other-bag']);
+      expect(await slugs('kids-bag')).toEqual(['other-bag', 'bag']);
+      const { status, body } = await client.send('get', '/products/bag');
+      expect(status).toBe(200);
+      expect(body.data.ageGroup).toBeNull();
+    });
+
     it('returns 8 at most, and 404 for a hidden product', async () => {
       for (let i = 0; i < 10; i += 1) await create(`product-${i}`);
       await create('draft', { status: 'DRAFT' });

@@ -179,6 +179,22 @@ describe('Admin catalog', () => {
       basePrice: 1250.5,
     });
 
+    it('lets a product have no age group', async () => {
+      const { ageGroupId, ...bag } = input();
+      const created = await admin.send<{ id: number }>('post', '/admin/products', bag);
+      expect(created).toMatchObject({ status: 201, body: { data: { ageGroup: null } } });
+      const path = `/admin/products/${created.body.data.id}`;
+      expect((await admin.send('patch', path, { ageGroupId })).body.data).toMatchObject({
+        ageGroup: { name: 'Kids' },
+      });
+      expect((await admin.send('patch', path, { ageGroupId: null })).body.data).toMatchObject({
+        ageGroup: null,
+      });
+      expect((await admin.send('get', '/admin/products')).body.data).toMatchObject([
+        { ageGroup: null },
+      ]);
+    });
+
     it('creates a draft without a brand (TC-PRD-01)', async () => {
       const sizeGuide = { columns: ['Age', 'Chest'], rows: [['0-3M', '40 cm']] };
       const res = await admin.send('post', '/admin/products', {

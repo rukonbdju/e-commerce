@@ -174,12 +174,14 @@ export class CatalogService {
   /** Others of the same category or age group: best match first, then newest. */
   async related(slug: string) {
     const product = await this.findActive(slug);
+    // Either side can be NULL, which would spoil the sum below.
+    const sameAge = 'COALESCE(p.age_group_id = :ageGroupId, 0)';
     const rows = await this.select<PricedId>(
       `SELECT p.id, MIN(${EFFECTIVE_PRICE}) AS price ${FROM}
        WHERE ${PUBLISHED.join(' AND ')} AND p.id <> :id
-         AND (p.category_id = :categoryId OR p.age_group_id = :ageGroupId)
+         AND (p.category_id = :categoryId OR ${sameAge})
        GROUP BY p.id
-       ORDER BY (p.category_id = :categoryId) + (p.age_group_id = :ageGroupId) DESC,
+       ORDER BY (p.category_id = :categoryId) + ${sameAge} DESC,
          p.category_id = :categoryId DESC, MAX(p.created_at) DESC, p.id DESC
        LIMIT :limit`,
       {
@@ -215,7 +217,7 @@ export class CatalogService {
       ...summary(product),
       brand: brand ? summary(brand) : null,
       category: summary(category!),
-      ageGroup: { ...summary(ageGroup!), ageRangeLabel: ageGroup!.ageRangeLabel },
+      ageGroup: ageGroup ? { ...summary(ageGroup), ageRangeLabel: ageGroup.ageRangeLabel } : null,
       gender: product.gender,
       productType: product.productType,
       shortDescription: product.shortDescription,
